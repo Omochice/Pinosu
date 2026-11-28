@@ -18,6 +18,7 @@ testExecutionTime:
 
 comment:
   hideFooterLink: false
+  updatePrevious: true
 
 diff:
   datastores:
