@@ -8,6 +8,8 @@ import io.github.omochice.pinosu.feature.feed.data.repository.LocalReadItemRepos
 import io.github.omochice.pinosu.feature.feed.data.repository.LocalReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
+import io.github.omochice.pinosu.feature.feed.domain.usecase.MarkFeedReadUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.MarkFeedReadUseCaseImpl
 
 /** Hilt module for which feed items the user has read */
 @Module
@@ -18,4 +20,6 @@ interface ReadItemModule {
 
   @Binds
   fun bindReadItemVisibility(impl: LocalReadItemVisibilityRepository): ReadItemVisibilityRepository
+
+  @Binds fun bindMarkFeedReadUseCase(impl: MarkFeedReadUseCaseImpl): MarkFeedReadUseCase
 }
