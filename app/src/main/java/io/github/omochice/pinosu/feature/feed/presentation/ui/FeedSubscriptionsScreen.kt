@@ -80,7 +80,8 @@ fun FeedSubscriptionsScreen(
   MarkFeedReadMessage(
       outcome = markReadState.outcome,
       snackbarHostState = snackbarHostState,
-      onShown = callbacks.onMarkReadOutcomeShown)
+      onShown = callbacks.onMarkReadOutcomeShown,
+      onUndo = callbacks.onUndoMarkAllRead)
 
   Scaffold(
       topBar = {
@@ -298,4 +299,5 @@ private val previewCallbacks =
         onDismissDialog = {},
         onMessageShown = {},
         onMarkAllRead = {},
-        onMarkReadOutcomeShown = {})
+        onMarkReadOutcomeShown = {},
+        onUndoMarkAllRead = {})

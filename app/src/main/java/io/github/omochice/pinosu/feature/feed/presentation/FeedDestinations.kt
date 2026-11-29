@@ -232,7 +232,8 @@ private fun FeedSubscriptionsDestination(
             onDismissDialog = viewModel::dismissDialog,
             onMessageShown = viewModel::dismissMessage,
             onMarkAllRead = markFeedReadViewModel::markAllRead,
-            onMarkReadOutcomeShown = markFeedReadViewModel::dismissOutcome)
+            onMarkReadOutcomeShown = markFeedReadViewModel::dismissOutcome,
+            onUndoMarkAllRead = markFeedReadViewModel::undo)
       }
 
   LaunchedEffect(isLoggedIn) {

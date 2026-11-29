@@ -3,6 +3,7 @@ package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.usecase.MarkFeedReadUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,24 @@ class MarkFeedReadViewModel @Inject constructor(private val markFeedRead: MarkFe
             outcome = outcome,
             hasChangedReadItems = it.hasChangedReadItems || hasMarked)
       }
+    }
+  }
+
+  /**
+   * Take back the marking the user is being told about
+   *
+   * Nothing happens unless that marking is still the one on offer, so that an undo cannot reach a
+   * marking the user is no longer shown.
+   *
+   * @param items Items the marking reported
+   */
+  fun undo(items: Set<FeedItemKey>) {
+    val state = _uiState.value
+    if (state.isWorking || state.outcome != MarkFeedReadOutcome.Marked(items)) return
+    _uiState.update { it.copy(isWorking = true, outcome = null) }
+    viewModelScope.launch {
+      markFeedRead.undo(items)
+      _uiState.update { it.copy(isWorking = false) }
     }
   }
 

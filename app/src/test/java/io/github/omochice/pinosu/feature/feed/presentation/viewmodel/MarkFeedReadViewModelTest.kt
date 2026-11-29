@@ -2,8 +2,10 @@ package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.usecase.MarkFeedReadUseCase
+import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.just
 import io.mockk.mockk
 import java.io.IOException
 import kotlin.test.AfterTest
@@ -143,6 +145,75 @@ class MarkFeedReadViewModelTest {
     runCurrent()
 
     assertNull(viewModel.uiState.value.outcome)
+  }
+
+  @Test
+  fun `undoing the marking on offer takes back exactly the items it marked`() = runTest {
+    coEvery { markFeedRead.mark(FEED_URL) } returns Result.success(setOf(ITEM, OTHER_ITEM))
+    coEvery { markFeedRead.undo(any()) } just Runs
+    val viewModel = createViewModel()
+    viewModel.markAllRead(FEED_URL)
+    advanceUntilIdle()
+
+    viewModel.undo(setOf(ITEM, OTHER_ITEM))
+    advanceUntilIdle()
+
+    coVerify(exactly = 1) { markFeedRead.undo(setOf(ITEM, OTHER_ITEM)) }
+    assertNull(viewModel.uiState.value.outcome, "an undone marking cannot be undone again")
+    assertFalse(viewModel.uiState.value.isWorking)
+    assertTrue(viewModel.uiState.value.hasChangedReadItems, "the timeline still has to reload")
+  }
+
+  @Test
+  fun `undoing is shown as working until the items are taken back`() = runTest {
+    coEvery { markFeedRead.mark(FEED_URL) } returns Result.success(setOf(ITEM))
+    val undone = CompletableDeferred<Unit>()
+    coEvery { markFeedRead.undo(any()) } coAnswers { undone.await() }
+    val viewModel = createViewModel()
+    viewModel.markAllRead(FEED_URL)
+    advanceUntilIdle()
+
+    viewModel.undo(setOf(ITEM))
+    runCurrent()
+
+    assertTrue(viewModel.uiState.value.isWorking)
+
+    viewModel.markAllRead(OTHER_FEED_URL)
+    undone.complete(Unit)
+    advanceUntilIdle()
+
+    assertFalse(viewModel.uiState.value.isWorking)
+    coVerify(exactly = 0) { markFeedRead.mark(OTHER_FEED_URL) }
+  }
+
+  @Test
+  fun `an undo for a marking that is no longer on offer does nothing`() = runTest {
+    coEvery { markFeedRead.mark(FEED_URL) } returns Result.success(setOf(ITEM))
+    coEvery { markFeedRead.undo(any()) } just Runs
+    val viewModel = createViewModel()
+    viewModel.markAllRead(FEED_URL)
+    advanceUntilIdle()
+    viewModel.dismissOutcome()
+
+    viewModel.undo(setOf(ITEM))
+    advanceUntilIdle()
+
+    coVerify(exactly = 0) { markFeedRead.undo(any()) }
+  }
+
+  @Test
+  fun `an undo of other items than the ones on offer does nothing`() = runTest {
+    coEvery { markFeedRead.mark(FEED_URL) } returns Result.success(setOf(ITEM))
+    coEvery { markFeedRead.undo(any()) } just Runs
+    val viewModel = createViewModel()
+    viewModel.markAllRead(FEED_URL)
+    advanceUntilIdle()
+
+    viewModel.undo(setOf(OTHER_ITEM))
+    advanceUntilIdle()
+
+    coVerify(exactly = 0) { markFeedRead.undo(any()) }
+    assertEquals(MarkFeedReadOutcome.Marked(setOf(ITEM)), viewModel.uiState.value.outcome)
   }
 
   private companion object {

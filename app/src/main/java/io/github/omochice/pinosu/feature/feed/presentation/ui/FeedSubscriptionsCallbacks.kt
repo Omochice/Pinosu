@@ -1,5 +1,7 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
+
 /**
  * Grouped callbacks for the feed subscription screen
  *
@@ -15,6 +17,8 @@ package io.github.omochice.pinosu.feature.feed.presentation.ui
  * @property onMarkAllRead Callback with the URL of the feed whose items the user marks read
  * @property onMarkReadOutcomeShown Callback once the user has been told how marking a feed read
  *   ended
+ * @property onUndoMarkAllRead Callback with the items a marking reported when the user asks to undo
+ *   it
  */
 data class FeedSubscriptionsCallbacks(
     val onNavigateUp: () -> Unit,
@@ -27,4 +31,5 @@ data class FeedSubscriptionsCallbacks(
     val onMessageShown: () -> Unit,
     val onMarkAllRead: (feedUrl: String) -> Unit,
     val onMarkReadOutcomeShown: () -> Unit,
+    val onUndoMarkAllRead: (Set<FeedItemKey>) -> Unit,
 )
