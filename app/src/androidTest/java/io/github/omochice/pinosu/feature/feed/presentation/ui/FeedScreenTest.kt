@@ -1,16 +1,21 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -19,6 +24,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
@@ -30,11 +36,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
@@ -157,6 +166,27 @@ class FeedScreenTest {
           (0 until pixels.height).map { y -> pixels[x, y].luminance() }
         }
     return luminances.max() - luminances.min()
+  }
+
+  /** A screen too short for a centered message and its button once the text is twice as large */
+  @Composable
+  private fun ShortScreenWithLargeText(content: @Composable () -> Unit) {
+    val density = LocalDensity.current.density
+    CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 2f)) {
+      Box(modifier = Modifier.size(width = 320.dp, height = 180.dp)) { content() }
+    }
+  }
+
+  /**
+   * Scroll to the node showing [text] and check that none of it is cut off or squeezed below
+   * [minHeight]
+   */
+  private fun assertCanBeScrolledIntoView(text: String, minHeight: Dp = 0.dp) {
+    composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+    val node = composeTestRule.onNodeWithText(text).performScrollTo()
+    assertEquals(
+        node.getUnclippedBoundsInRoot(), node.getBoundsInRoot(), "\"$text\" should not be cut off")
+    node.assertHeightIsAtLeast(minHeight)
   }
 
   private fun onBookmarkAction() =
@@ -967,6 +997,59 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `the button of the all read notice can be scrolled to on a short screen with large text`() {
+    composeTestRule.setContent {
+      ShortScreenWithLargeText { FeedScreen(uiState = loaded(item).hiding(item), onRefresh = {}) }
+    }
+
+    assertCanBeScrolledIntoView(getTestString(R.string.message_feed_all_read))
+    assertCanBeScrolledIntoView(getTestString(R.string.button_show_all_feed_items), BUTTON_HEIGHT)
+  }
+
+  @Test
+  fun `the all read notice under a failed feed can be scrolled to on a short screen`() {
+    val failure = FeedFetchFailure("https://broken.example/feed", IOException("timeout"))
+    composeTestRule.setContent {
+      ShortScreenWithLargeText {
+        FeedScreen(
+            uiState = loaded(item, failedFeeds = listOf(failure)).hiding(item), onRefresh = {})
+      }
+    }
+
+    assertCanBeScrolledIntoView("https://broken.example/feed")
+    assertCanBeScrolledIntoView(getTestString(R.string.button_show_all_feed_items), BUTTON_HEIGHT)
+  }
+
+  @Test
+  fun `the button of the empty state can be scrolled to on a short screen with large text`() {
+    composeTestRule.setContent {
+      ShortScreenWithLargeText {
+        FeedScreen(uiState = FeedUiState(content = FeedUiState.Content.Empty), onRefresh = {})
+      }
+    }
+
+    assertCanBeScrolledIntoView(getTestString(R.string.message_no_feeds))
+    assertCanBeScrolledIntoView(getTestString(R.string.button_add_first_feed), BUTTON_HEIGHT)
+  }
+
+  @Test
+  fun `the retry button of an error can be scrolled to on a short screen with large text`() {
+    composeTestRule.setContent {
+      ShortScreenWithLargeText {
+        FeedScreen(
+            uiState = FeedUiState(content = FeedUiState.Content.Error(FeedLoadError.NoUserRelays)),
+            onRefresh = {})
+      }
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_no_user_relays))
+        .performScrollTo()
+        .assertIsDisplayed()
+    assertCanBeScrolledIntoView(getTestString(R.string.button_retry), BUTTON_HEIGHT)
+  }
+
+  @Test
   fun `empty state says there are no feeds yet`() {
     composeTestRule.setContent {
       FeedScreen(uiState = FeedUiState(content = FeedUiState.Content.Empty), onRefresh = {})
@@ -1491,6 +1574,7 @@ class FeedScreenTest {
   companion object {
     private const val NO_IMAGE = "NO IMAGE"
     private const val PULL_START_FRACTION = 0.3f
+    private val BUTTON_HEIGHT = 40.dp
     private const val UNDO_OFFER_TIMEOUT_MILLIS = 15_000L
   }
 }
