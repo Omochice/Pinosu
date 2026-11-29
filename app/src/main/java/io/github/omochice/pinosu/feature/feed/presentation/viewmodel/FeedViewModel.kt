@@ -179,9 +179,9 @@ constructor(
           val timeline = loadFeedTimeline(mode)
           val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
           val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
-          loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
           timeline.onSuccess { readItemWrites.forgetDeparted(it) }
           readItemWrites.whenStored { read ->
+            loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
             _uiState.update { current ->
               val selected = current.selectedCategory?.takeIf { it in categories }
               current.copy(

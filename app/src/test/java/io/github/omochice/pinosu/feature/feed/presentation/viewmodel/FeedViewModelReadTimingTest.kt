@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.setMain
 class FeedViewModelReadTimingTest {
 
   private val loadFeedTimeline = mockk<LoadFeedTimelineUseCase>()
+  private val loadedItems = LoadedFeedItems()
   private val readItems = FakeReadItemRepository()
   private val readItemVisibility = FakeReadItemVisibilityRepository()
   private val observeDisplayMode = mockk<ObserveDisplayModeUseCase>()
@@ -55,7 +56,7 @@ class FeedViewModelReadTimingTest {
   private fun TestScope.loadedViewModel(): FeedViewModel {
     val viewModel =
         FeedViewModel(
-            loadFeedTimeline, LoadedFeedItems(), readItems, readItemVisibility, observeDisplayMode)
+            loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
     advanceUntilIdle()
     return viewModel
   }
@@ -284,6 +285,28 @@ class FeedViewModelReadTimingTest {
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `the reader still opens the items on screen while a reload reads the store`() = runTest {
+    val viewModel = loadedViewModel()
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList()))
+    val answered = CompletableDeferred<Unit>()
+    readItems.beforeAnswering = answered
+
+    viewModel.refresh()
+    runCurrent()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel), "still on screen")
+    assertEquals(ITEM, loadedItems.find(ITEM.feedUrl, ITEM.id), "so it can still be opened")
+
+    answered.complete(Unit)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertNull(loadedItems.find(ITEM.feedUrl, ITEM.id), "gone with the timeline that held it")
+    assertEquals(OTHER_ITEM, loadedItems.find(OTHER_ITEM.feedUrl, OTHER_ITEM.id))
   }
 
   private companion object {
