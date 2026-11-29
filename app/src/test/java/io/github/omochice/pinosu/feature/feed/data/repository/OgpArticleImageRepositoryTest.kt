@@ -2,8 +2,9 @@ package io.github.omochice.pinosu.feature.feed.data.repository
 
 import io.github.omochice.pinosu.core.metadata.UrlMetadata
 import io.github.omochice.pinosu.core.metadata.UrlMetadataFetcher
-import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageDataStoreFile
+import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageLookupsSerializer
 import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageStore
+import io.github.omochice.pinosu.feature.feed.data.local.DataStoreFile
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -32,7 +33,7 @@ class OgpArticleImageRepositoryTest {
   }
 
   private val fetcher = mockk<UrlMetadataFetcher>()
-  private val storeFile = ArticleImageDataStoreFile()
+  private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
   private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }

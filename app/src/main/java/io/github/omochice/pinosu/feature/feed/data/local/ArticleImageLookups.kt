@@ -1,5 +1,6 @@
 package io.github.omochice.pinosu.feature.feed.data.local
 
+import androidx.datastore.core.Serializer
 import kotlinx.serialization.Serializable
 
 /**
@@ -9,6 +10,13 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class ArticleImageLookups(val lookups: Map<String, ArticleImageLookup> = emptyMap())
+
+/** DataStore serializer storing [ArticleImageLookups] as JSON */
+val ArticleImageLookupsSerializer: Serializer<ArticleImageLookups> =
+    JsonDataStoreSerializer(
+        serializer = ArticleImageLookups.serializer(),
+        description = "article images",
+        defaultValue = ArticleImageLookups())
 
 /**
  * What an article page declared as its image when it was read

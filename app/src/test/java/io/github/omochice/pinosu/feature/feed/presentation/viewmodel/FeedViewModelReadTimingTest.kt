@@ -1,0 +1,327 @@
+package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
+
+import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
+import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import java.time.Instant
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+
+/** When the timeline answers what the user does to the read items, whatever the store is doing */
+@OptIn(ExperimentalCoroutinesApi::class)
+class FeedViewModelReadTimingTest {
+
+  private val loadFeedTimeline = mockk<LoadFeedTimelineUseCase>()
+  private val loadedItems = LoadedFeedItems()
+  private val readItems = FakeReadItemRepository()
+  private val readItemVisibility = FakeReadItemVisibilityRepository()
+  private val observeDisplayMode = mockk<ObserveDisplayModeUseCase>()
+
+  @BeforeTest
+  fun setup() {
+    Dispatchers.setMain(StandardTestDispatcher())
+    every { observeDisplayMode() } returns MutableStateFlow(BookmarkDisplayMode.List)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), emptyList()))
+  }
+
+  @AfterTest
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
+
+  /** A view model whose timeline of three unread items has loaded */
+  private fun TestScope.loadedViewModel(): FeedViewModel {
+    val viewModel =
+        FeedViewModel(
+            loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
+    advanceUntilIdle()
+    return viewModel
+  }
+
+  private fun shownIn(viewModel: FeedViewModel): List<FeedItem> =
+      (viewModel.uiState.value.contentIn(null) as FeedUiState.Content.Loaded).items
+
+  @Test
+  fun `an item marked read leaves the timeline at the tap`() = runTest {
+    val viewModel = loadedViewModel()
+
+    viewModel.markRead(ITEM)
+
+    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+  }
+
+  @Test
+  fun `an opened item is shown as read at the tap`() = runTest {
+    val viewModel = loadedViewModel()
+
+    viewModel.markOpened(ITEM)
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `an item marked read leaves the timeline while an earlier marking is being stored`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        val stored = CompletableDeferred<Unit>()
+        readItems.beforeStoring = stored
+        viewModel.markRead(ITEM)
+        runCurrent()
+
+        viewModel.markRead(OTHER_ITEM)
+
+        assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
+        assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead)
+        assertEquals(emptySet(), readItems.readItems(), "nothing is stored yet")
+
+        stored.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
+        assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
+      }
+
+  @Test
+  fun `an item marked read while a refresh reads the store leaves at once and stays hidden`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        val answered = CompletableDeferred<Unit>()
+        readItems.beforeAnswering = answered
+        viewModel.refresh()
+        runCurrent()
+
+        viewModel.markRead(ITEM)
+
+        assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+
+        answered.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+        assertEquals(setOf(ITEM.key), readItems.readItems())
+        assertFalse(viewModel.uiState.value.isRefreshing)
+      }
+
+  @Test
+  fun `a marking undone while a refresh reads the store comes back at once and stays`() = runTest {
+    val viewModel = loadedViewModel()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+    val answered = CompletableDeferred<Unit>()
+    readItems.beforeAnswering = answered
+    viewModel.refresh()
+    runCurrent()
+
+    viewModel.undoMarkRead(ITEM.key)
+
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+
+    answered.complete(Unit)
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    assertEquals(emptySet(), readItems.readItems())
+  }
+
+  @Test
+  fun `changes made in a row are stored in the order they were made`() = runTest {
+    val viewModel = loadedViewModel()
+
+    viewModel.markRead(ITEM)
+    viewModel.undoMarkRead(ITEM.key)
+    viewModel.markRead(OTHER_ITEM)
+    viewModel.undoMarkRead(OTHER_ITEM.key)
+    viewModel.markRead(OTHER_ITEM)
+    advanceUntilIdle()
+
+    assertEquals(setOf(OTHER_ITEM.key), readItems.readItems())
+    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `an undo tapped on the offer that is showing is carried out`() = runTest {
+    val viewModel = loadedViewModel()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+    val stored = CompletableDeferred<Unit>()
+    readItems.beforeStoring = stored
+    viewModel.markOpened(THIRD_ITEM)
+    runCurrent()
+    viewModel.markRead(OTHER_ITEM)
+
+    val offered = requireNotNull(viewModel.uiState.value.undoableRead)
+    viewModel.undoMarkRead(offered)
+    stored.complete(Unit)
+    advanceUntilIdle()
+
+    assertTrue(offered !in viewModel.uiState.value.readItems, "the undo of $offered was dropped")
+    assertTrue(offered !in readItems.readItems(), "the undo of $offered was not stored")
+  }
+
+  @Test
+  fun `choosing to show read items takes effect at the tap`() = runTest {
+    readItems.markRead(ITEM.key)
+    val viewModel = loadedViewModel()
+
+    viewModel.showReadItems(true)
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `two taps on the switch leave read items hidden as they were`() = runTest {
+    val viewModel = loadedViewModel()
+
+    viewModel.toggleReadItems()
+    viewModel.toggleReadItems()
+
+    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertFalse(readItemVisibility.showsReadItems())
+  }
+
+  @Test
+  fun `a tap on the switch shows read items and is remembered`() = runTest {
+    readItems.markRead(ITEM.key)
+    val viewModel = loadedViewModel()
+
+    viewModel.toggleReadItems()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertTrue(readItemVisibility.showsReadItems(), "the choice outlives the screen")
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `a tap on the switch takes effect while a marking is being stored`() = runTest {
+    val viewModel = loadedViewModel()
+    readItems.beforeStoring = CompletableDeferred()
+    viewModel.markOpened(ITEM)
+    runCurrent()
+
+    viewModel.toggleReadItems()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+  }
+
+  @Test
+  fun `opening the item whose marking is on offer ends the offer`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    val viewModel = loadedViewModel()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertNull(viewModel.uiState.value.undoableRead)
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "an article just read")
+    assertEquals(setOf(ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `opening another item keeps the offer to undo`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    val viewModel = loadedViewModel()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.markOpened(OTHER_ITEM)
+    advanceUntilIdle()
+
+    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+  }
+
+  @Test
+  fun `items marked read from another screen are hidden once the timeline is told to reload`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
+
+        viewModel.reloadAfterOutsideChange()
+        advanceUntilIdle()
+
+        assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
+        assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+      }
+
+  @Test
+  fun `a marking undone from another screen shows its items again after the reload`() = runTest {
+    readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
+    val viewModel = loadedViewModel()
+    readItems.markUnread(setOf(OTHER_ITEM.key))
+
+    viewModel.reloadAfterOutsideChange()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `the reader still opens the items on screen while a reload reads the store`() = runTest {
+    val viewModel = loadedViewModel()
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList()))
+    val answered = CompletableDeferred<Unit>()
+    readItems.beforeAnswering = answered
+
+    viewModel.refresh()
+    runCurrent()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel), "still on screen")
+    assertEquals(ITEM, loadedItems.find(ITEM.feedUrl, ITEM.id), "so it can still be opened")
+
+    answered.complete(Unit)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertNull(loadedItems.find(ITEM.feedUrl, ITEM.id), "gone with the timeline that held it")
+    assertEquals(OTHER_ITEM, loadedItems.find(OTHER_ITEM.feedUrl, OTHER_ITEM.id))
+  }
+
+  private companion object {
+    val ITEM = feedItem(publishedAt = Instant.parse("2026-01-03T00:00:00Z"))
+    val OTHER_ITEM =
+        ITEM.copy(
+            id = "2",
+            title = "Second",
+            link = "https://a.example/2",
+            publishedAt = Instant.parse("2026-01-02T00:00:00Z"))
+    val THIRD_ITEM =
+        ITEM.copy(
+            id = "3",
+            title = "Third",
+            link = "https://a.example/3",
+            publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
+  }
+}

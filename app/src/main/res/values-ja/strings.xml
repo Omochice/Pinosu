@@ -112,11 +112,27 @@
     <string name="error_feed_unreachable">どのリレーにも接続できず、フィードの一覧を読み込めませんでした。</string>
     <string name="error_feed_load_failed">フィードの読み込みに失敗しました</string>
     <string name="cd_bookmark_feed_item">この記事をブックマーク</string>
+    <string name="cd_mark_feed_item_read">既読にする</string>
+    <string name="message_feed_item_marked_read">既読にしました</string>
+    <string name="button_undo">元に戻す</string>
+    <string name="state_feed_item_read">既読</string>
+    <string name="cd_show_read_feed_items">既読の記事を表示</string>
+    <string name="cd_hide_read_feed_items">既読の記事を隠す</string>
+    <string name="message_feed_all_read">ここにある記事はすべて読みました</string>
+    <string name="button_show_all_feed_items">すべての記事を表示</string>
     <string name="title_feed_subscriptions">購読中のフィード</string>
     <string name="cd_manage_feed_subscriptions">購読中のフィードを管理</string>
     <string name="button_add_first_feed">フィードを追加</string>
     <string name="cd_add_feed">フィードを追加</string>
     <string name="cd_remove_feed">フィードを削除</string>
+    <string name="cd_mark_feed_all_read">このフィードの記事をすべて既読にする</string>
+    <plurals name="message_feed_marked_read">
+        <item quantity="other">%d件の記事を既読にしました</item>
+    </plurals>
+    <string name="message_feed_nothing_to_mark_read">このフィードの記事はすべて既読です</string>
+    <string name="error_feed_mark_read_failed">フィードを読み込めなかったため、既読にしませんでした</string>
+    <string name="error_feed_mark_read_not_saved">この端末に保存できなかったため、既読にしませんでした</string>
+    <string name="error_feed_mark_read_not_undone">この端末に保存できなかったため、記事は既読のままです</string>
     <string name="dialog_title_add_feed">フィードを追加</string>
     <string name="label_feed_url">フィードまたはサイトのURL</string>
     <string name="button_add_feed">追加</string>

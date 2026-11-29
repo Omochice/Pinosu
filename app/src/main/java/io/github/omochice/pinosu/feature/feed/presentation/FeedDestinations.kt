@@ -26,6 +26,7 @@ import io.github.omochice.pinosu.core.navigation.defaultExitTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedItemReaderScreen
+import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedReadCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedScreen
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsScreen
@@ -33,8 +34,9 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.ArticleImag
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedItemReaderViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedViewModel
+import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadViewModel
 
-private const val KEY_SUBSCRIPTIONS_CHANGED = "feed_subscriptions_changed"
+private const val KEY_TIMELINE_OUTDATED = "feed_timeline_outdated"
 
 /**
  * Add the feed timeline destination and the subscribed feeds and item reader destinations opened
@@ -102,9 +104,9 @@ private fun FeedTimelineDestination(
   val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
   val articleImageViewModel: ArticleImageViewModel = hiltViewModel()
   val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
-  val hasSubscriptionsChanged by
+  val isTimelineOutdated by
       backStackEntry.savedStateHandle
-          .getStateFlow(KEY_SUBSCRIPTIONS_CHANGED, false)
+          .getStateFlow(KEY_TIMELINE_OUTDATED, false)
           .collectAsStateWithLifecycle()
 
   LaunchedEffect(isLoggedIn) {
@@ -113,12 +115,22 @@ private fun FeedTimelineDestination(
     }
   }
 
-  LaunchedEffect(hasSubscriptionsChanged) {
-    if (hasSubscriptionsChanged) {
-      backStackEntry.savedStateHandle[KEY_SUBSCRIPTIONS_CHANGED] = false
-      feedViewModel.reloadAfterSubscriptionChange()
+  LaunchedEffect(isTimelineOutdated) {
+    if (isTimelineOutdated) {
+      backStackEntry.savedStateHandle[KEY_TIMELINE_OUTDATED] = false
+      feedViewModel.reloadAfterOutsideChange()
     }
   }
+
+  val readCallbacks =
+      remember(feedViewModel) {
+        FeedReadCallbacks(
+            onShowReadItems = feedViewModel::showReadItems,
+            onToggleReadItems = feedViewModel::toggleReadItems,
+            onMarkRead = feedViewModel::markRead,
+            onUndoMarkRead = feedViewModel::undoMarkRead,
+            onUndoDismissed = feedViewModel::dismissUndo)
+      }
 
   FeedScreen(
       uiState = feedUiState,
@@ -130,13 +142,15 @@ private fun FeedTimelineDestination(
       },
       isReadOnly = isReadOnly,
       onOpenItem = { item ->
+        feedViewModel.markOpened(item)
         navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
           launchSingleTop = true
         }
       },
       onSelectCategory = feedViewModel::selectCategory,
       articleImages = articleImages,
-      onLoadArticleImage = articleImageViewModel::load)
+      onLoadArticleImage = articleImageViewModel::load,
+      readCallbacks = readCallbacks)
 }
 
 @Composable
@@ -198,6 +212,8 @@ private fun FeedSubscriptionsDestination(
 ) {
   val viewModel: FeedSubscriptionsViewModel = hiltViewModel()
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val markFeedReadViewModel: MarkFeedReadViewModel = hiltViewModel()
+  val markReadState by markFeedReadViewModel.uiState.collectAsStateWithLifecycle()
   val lifecycleOwner = LocalLifecycleOwner.current
   val signLauncher =
       rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
@@ -205,7 +221,7 @@ private fun FeedSubscriptionsDestination(
         viewModel.processSignedEvent(result.resultCode, result.data)
       }
   val callbacks =
-      remember(viewModel) {
+      remember(viewModel, markFeedReadViewModel) {
         FeedSubscriptionsCallbacks(
             onNavigateUp = { navController.navigateUp() },
             onRetry = viewModel::reload,
@@ -214,7 +230,10 @@ private fun FeedSubscriptionsDestination(
             onSetCategory = viewModel::setCategory,
             onConfirmPublicNotice = viewModel::confirmPublicNotice,
             onDismissDialog = viewModel::dismissDialog,
-            onMessageShown = viewModel::dismissMessage)
+            onMessageShown = viewModel::dismissMessage,
+            onMarkAllRead = markFeedReadViewModel::markAllRead,
+            onMarkReadOutcomeShown = markFeedReadViewModel::dismissOutcome,
+            onUndoMarkAllRead = markFeedReadViewModel::undo)
       }
 
   LaunchedEffect(isLoggedIn) {
@@ -229,11 +248,16 @@ private fun FeedSubscriptionsDestination(
     }
   }
 
-  LaunchedEffect(uiState.hasPublished) {
-    if (uiState.hasPublished) {
-      navController.previousBackStackEntry?.savedStateHandle?.set(KEY_SUBSCRIPTIONS_CHANGED, true)
+  val isTimelineOutdated = uiState.hasPublished || markReadState.hasChangedReadItems
+  LaunchedEffect(isTimelineOutdated) {
+    if (isTimelineOutdated) {
+      navController.previousBackStackEntry?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
     }
   }
 
-  FeedSubscriptionsScreen(uiState = uiState, callbacks = callbacks, isReadOnly = isReadOnly)
+  FeedSubscriptionsScreen(
+      uiState = uiState,
+      callbacks = callbacks,
+      isReadOnly = isReadOnly,
+      markReadState = markReadState)
 }

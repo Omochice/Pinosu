@@ -19,7 +19,7 @@ import kotlinx.coroutines.test.runTest
 
 class ArticleImageStoreTest {
 
-  private val storeFile = ArticleImageDataStoreFile()
+  private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
 
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
 

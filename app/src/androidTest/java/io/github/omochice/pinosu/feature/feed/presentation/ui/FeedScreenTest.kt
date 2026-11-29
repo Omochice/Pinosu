@@ -1,37 +1,55 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
 import io.github.omochice.pinosu.getTestString
@@ -82,6 +100,9 @@ class FeedScreenTest {
           link = "https://art.example/gallery",
           feedCategory = "Art")
 
+  private val secondItem =
+      item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
+
   private val categorized
     get() =
         loaded(newsItem, techItem, artItem, item).copy(categories = listOf("News", "Tech", "Art"))
@@ -110,6 +131,73 @@ class FeedScreenTest {
     val half = (screen.right - screen.left) / 2
     assertTrue(abs((tab.right - tab.left - half).value) < 1f, "$name tab was $tab")
   }
+
+  /** This state after a load that found [read] already read */
+  private fun FeedUiState.hiding(vararg read: FeedItem): FeedUiState {
+    val keys = read.map { it.key }.toSet()
+    return copy(readItems = keys, hiddenItems = keys)
+  }
+
+  /** Height of the card of [item] while it is unread, and once it has become read in place */
+  private fun cardHeightUnreadThenRead(unread: FeedUiState, isReadOnly: Boolean): Pair<Dp, Dp> {
+    var uiState by mutableStateOf(unread)
+    composeTestRule.setContent {
+      FeedScreen(uiState = uiState, onRefresh = {}, isReadOnly = isReadOnly)
+    }
+    val unreadHeight = composeTestRule.onNodeWithText("Hello feeds").getBoundsInRoot().height
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    return unreadHeight to onReadCard("Hello feeds").assertIsDisplayed().getBoundsInRoot().height
+  }
+
+  /** How far apart the lightest and the darkest pixel of the text node showing [text] are */
+  private fun contrastOf(text: String): Float =
+      contrastOf(
+          composeTestRule
+              .onNodeWithText(text, useUnmergedTree = true)
+              .captureToImage()
+              .toPixelMap())
+
+  private fun contrastOf(pixels: PixelMap): Float {
+    val luminances =
+        (0 until pixels.width).flatMap { x ->
+          (0 until pixels.height).map { y -> pixels[x, y].luminance() }
+        }
+    return luminances.max() - luminances.min()
+  }
+
+  /** A screen too short for a centered message and its button once the text is twice as large */
+  @Composable
+  private fun ShortScreenWithLargeText(content: @Composable () -> Unit) {
+    val density = LocalDensity.current.density
+    CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 2f)) {
+      Box(modifier = Modifier.size(width = 320.dp, height = 180.dp)) { content() }
+    }
+  }
+
+  /**
+   * Scroll to the node showing [text] and check that none of it is cut off or squeezed below
+   * [minHeight]
+   */
+  private fun assertCanBeScrolledIntoView(text: String, minHeight: Dp = 0.dp) {
+    composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+    val node = composeTestRule.onNodeWithText(text).performScrollTo()
+    assertEquals(
+        node.getUnclippedBoundsInRoot(), node.getBoundsInRoot(), "\"$text\" should not be cut off")
+    node.assertHeightIsAtLeast(minHeight)
+  }
+
+  private fun onBookmarkAction() =
+      composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_bookmark_feed_item))
+
+  private fun onMarkReadAction() =
+      composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_item_read))
+
+  private fun onReadCard(title: String) =
+      composeTestRule.onNode(
+          hasText(title) and hasStateDescription(getTestString(R.string.state_feed_item_read)))
 
   private fun onItemImage() =
       composeTestRule.onNodeWithContentDescription("Hello feeds", useUnmergedTree = true)
@@ -282,6 +370,683 @@ class FeedScreenTest {
     composeTestRule.onNodeWithText("Hello feeds").performClick()
 
     assertEquals(item.id, opened?.id)
+  }
+
+  @Test
+  fun `card of a read item is described as read`() {
+    val unread = item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, unread).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onReadCard("Second post").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `grid card of a read item is described as read`() {
+    val unread = item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item, unread).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onReadCard("Second post").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item with the id of a read item of another feed is not described as read`() {
+    val sameIdOtherFeed = item.copy(feedUrl = "https://other.example/feed", title = "Second post")
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, sameIdOtherFeed).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onReadCard("Second post").assertDoesNotExist()
+  }
+
+  @Test
+  fun `a read item can still be opened`() {
+    var opened: FeedItem? = null
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).copy(readItems = setOf(item.key)),
+          onRefresh = {},
+          onOpenItem = { opened = it })
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").performClick()
+
+    assertEquals(item.key, opened?.key)
+  }
+
+  @Test
+  fun `a hidden item is not shown`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, secondItem).hiding(item), onRefresh = {})
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `a hidden item is not shown in grid mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item, secondItem).hiding(item), onRefresh = {})
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `a read item is shown as read when read items are shown`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item).copy(showsReadItems = true),
+          onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item read since the timeline loaded stays shown as read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+  }
+
+  @Test
+  fun `the top bar offers to show read items while they are hidden`() {
+    var taps = 0
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }))
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
+        .assertDoesNotExist()
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .performClick()
+
+    assertEquals(1, taps)
+  }
+
+  @Test
+  fun `the top bar offers to hide read items while they are shown`() {
+    var taps = 0
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).copy(showsReadItems = true),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }))
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .assertDoesNotExist()
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
+        .performClick()
+
+    assertEquals(1, taps)
+  }
+
+  @Test
+  fun `two taps on the switch before the screen shows the new choice are two taps`() {
+    var taps = 0
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item),
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onShowReadItems = { chosen.add(it) }, onToggleReadItems = { taps++ }))
+    }
+
+    repeat(2) {
+      composeTestRule
+          .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+          .performClick()
+    }
+
+    assertEquals(2, taps)
+    assertTrue(chosen.isEmpty(), "the switch does not ask for one choice twice: $chosen")
+  }
+
+  @Test
+  fun `read items can be shown in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `a timeline whose every item is read says so and offers to show all articles`() {
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).hiding(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.message_no_feeds)).assertDoesNotExist()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.button_add_first_feed))
+        .assertDoesNotExist()
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.button_show_all_feed_items))
+        .performClick()
+
+    assertEquals(listOf(true), chosen)
+  }
+
+  @Test
+  fun `a grid whose every item is read says so and offers to show all articles`() {
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = grid(item).hiding(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsDisplayed()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.button_show_all_feed_items))
+        .performClick()
+
+    assertEquals(listOf(true), chosen)
+  }
+
+  @Test
+  fun `feeds that failed are still listed above the all read notice`() {
+    val failure = FeedFetchFailure("https://broken.example/feed", IOException("timeout"))
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, failedFeeds = listOf(failure)).hiding(item), onRefresh = {})
+    }
+
+    val notice = composeTestRule.onNodeWithText("https://broken.example/feed").getBoundsInRoot()
+    val allRead =
+        composeTestRule
+            .onNodeWithText(getTestString(R.string.message_feed_all_read))
+            .assertIsDisplayed()
+            .getBoundsInRoot()
+    assertTrue(notice.bottom <= allRead.top, "notice  should be above ")
+  }
+
+  @Test
+  fun `a timeline with an unread item left does not say that all is read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, secondItem).hiding(item), onRefresh = {})
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertDoesNotExist()
+  }
+
+  @Test
+  fun `only the page of the category whose every item is read says so`() {
+    var uiState by mutableStateOf(categorized.hiding(techItem))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          onSelectCategory = { uiState = uiState.copy(selectedCategory = it) })
+    }
+
+    composeTestRule.onNodeWithText("Election results").assertIsDisplayed()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsNotDisplayed()
+
+    onTab("Tech").performClick()
+    composeTestRule.waitForIdle()
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `a category page without any item does not say that all is read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState =
+              loaded(item)
+                  .hiding(item)
+                  .copy(categories = listOf("Quiet"), selectedCategory = "Quiet"),
+          onRefresh = {})
+    }
+
+    composeTestRule.onNodeWithText("Quiet").assertIsSelected()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsNotDisplayed()
+  }
+
+  @Test
+  fun `pulling down on the all read notice refreshes the timeline`() {
+    var refreshed = false
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item).hiding(item), onRefresh = { refreshed = true })
+    }
+
+    composeTestRule.onRoot().performTouchInput {
+      swipeDown(startY = height * PULL_START_FRACTION, endY = bottom)
+    }
+    composeTestRule.waitForIdle()
+
+    assertTrue(refreshed, "pulling down should refresh")
+  }
+
+  @Test
+  fun `an unread card offers to mark the item read below its bookmark action`() {
+    composeTestRule.setContent { FeedScreen(uiState = loaded(item), onRefresh = {}) }
+
+    val bookmark = onBookmarkAction().assertIsDisplayed().getBoundsInRoot()
+    val markRead = onMarkReadAction().assertIsDisplayed().getBoundsInRoot()
+    assertTrue(markRead.top >= bookmark.bottom, " should be below ")
+    assertTrue(abs((markRead.left - bookmark.left).value) < 1f, ", ")
+  }
+
+  @Test
+  fun `an unread grid card offers to mark the item read left of its bookmark action`() {
+    composeTestRule.setContent { FeedScreen(uiState = grid(item), onRefresh = {}) }
+
+    val bookmark = onBookmarkAction().assertIsDisplayed().getBoundsInRoot()
+    val markRead = onMarkReadAction().assertIsDisplayed().getBoundsInRoot()
+    assertTrue(markRead.right <= bookmark.left, " should be left of ")
+    assertTrue(abs((markRead.top - bookmark.top).value) < 1f, ", ")
+  }
+
+  @Test
+  fun `marking an item read reports that item`() {
+    val marked = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }))
+    }
+
+    composeTestRule
+        .onAllNodesWithContentDescription(getTestString(R.string.cd_mark_feed_item_read))[1]
+        .performClick()
+
+    assertEquals(listOf(secondItem.key), marked)
+  }
+
+  @Test
+  fun `marking an item read from a grid card reports that item`() {
+    val marked = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = grid(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }))
+    }
+
+    onMarkReadAction().performClick()
+
+    assertEquals(listOf(item.key), marked)
+  }
+
+  @Test
+  fun `marking an item read does not open it`() {
+    var opened: FeedItem? = null
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, onOpenItem = { opened = it })
+    }
+
+    onMarkReadAction().performClick()
+
+    assertNull(opened, "the item should not open")
+  }
+
+  @Test
+  fun `a read card does not offer to mark the item read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item).hiding(item).copy(showsReadItems = true), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onMarkReadAction().assertDoesNotExist()
+    onBookmarkAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `a read grid card does not offer to mark the item read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item).hiding(item).copy(showsReadItems = true), onRefresh = {})
+    }
+
+    onMarkReadAction().assertDoesNotExist()
+    onBookmarkAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item can be marked read in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    onBookmarkAction().assertDoesNotExist()
+    onMarkReadAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item without a link can be marked read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item.copy(link = null)), onRefresh = {})
+    }
+
+    onBookmarkAction().assertDoesNotExist()
+    onMarkReadAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `the mark read action takes the place of a hidden bookmark action`() {
+    var isReadOnly by mutableStateOf(false)
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = isReadOnly)
+    }
+    val bookmark = onBookmarkAction().getBoundsInRoot()
+
+    isReadOnly = true
+    composeTestRule.waitForIdle()
+
+    assertEquals(bookmark, onMarkReadAction().getBoundsInRoot())
+  }
+
+  @Test
+  fun `a grid card can be marked read in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    onBookmarkAction().assertDoesNotExist()
+    onMarkReadAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `a marking that can be undone is announced with an offer to undo it`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_item_marked_read))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(item.key), undone)
+    assertTrue(dismissed.isEmpty(), "an undone marking is not also reported as run out")
+  }
+
+  @Test
+  fun `an offer to undo ends when its snackbar leaves the screen`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    var isShown by mutableStateOf(true)
+    composeTestRule.setContent {
+      if (isShown) {
+        FeedScreen(
+            uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+            onRefresh = {},
+            readCallbacks =
+                FeedReadCallbacks(
+                    onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+      }
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    isShown = false
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(item.key), dismissed)
+    assertTrue(undone.isEmpty(), "leaving the screen undoes nothing")
+  }
+
+  @Test
+  fun `leaving the screen with nothing to undo reports nothing`() {
+    val dismissed = mutableListOf<FeedItemKey>()
+    var isShown by mutableStateOf(true)
+    composeTestRule.setContent {
+      if (isShown) {
+        FeedScreen(
+            uiState = loaded(item),
+            onRefresh = {},
+            readCallbacks = FeedReadCallbacks(onUndoDismissed = { dismissed.add(it) }))
+      }
+    }
+
+    isShown = false
+    composeTestRule.waitForIdle()
+
+    assertTrue(dismissed.isEmpty(), "nothing was on offer: $dismissed")
+  }
+
+  @Test
+  fun `nothing is announced when no marking can be undone`() {
+    composeTestRule.setContent { FeedScreen(uiState = loaded(item), onRefresh = {}) }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_item_marked_read))
+        .assertDoesNotExist()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the offer to undo goes away by itself and is reported as run out`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    composeTestRule.waitUntil(UNDO_OFFER_TIMEOUT_MILLIS) { dismissed.isNotEmpty() }
+
+    assertEquals(listOf(item.key), dismissed)
+    assertTrue(undone.isEmpty(), "nothing is undone without the user asking")
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `undo after a second marking undoes the second one only`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    var uiState by
+        mutableStateOf(loaded(item, secondItem).hiding(item).copy(undoableRead = item.key))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    uiState = uiState.hiding(item, secondItem).copy(undoableRead = secondItem.key)
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(secondItem.key), undone)
+    assertTrue(dismissed.isEmpty(), "the replaced offer is not reported as run out: ")
+  }
+
+  @Test
+  fun `a list card keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(loaded(item), isReadOnly = false)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `a list card without a bookmark action keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(loaded(item), isReadOnly = true)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `a grid card keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(grid(item), isReadOnly = false)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `a grid card without a bookmark action keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(grid(item), isReadOnly = true)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `the title and the image of a read card are drawn fainter than when it was unread`() {
+    var uiState by mutableStateOf(loaded(item))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          articleImages = mapOf("https://blog.example/hello" to null))
+    }
+    val unreadTitle = contrastOf("Hello feeds")
+    val unreadImage = contrastOf(NO_IMAGE)
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    assertTrue(contrastOf("Hello feeds") < unreadTitle, "the title should be fainter")
+    assertTrue(contrastOf(NO_IMAGE) < unreadImage, "the image should be fainter")
+  }
+
+  @Test
+  fun `the title and the image of a read grid card are drawn fainter than when it was unread`() {
+    var uiState by mutableStateOf(grid(item))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          articleImages = mapOf("https://blog.example/hello" to null))
+    }
+    val unreadTitle = contrastOf("Hello feeds")
+    val unreadImage = contrastOf(NO_IMAGE)
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    assertTrue(contrastOf("Hello feeds") < unreadTitle, "the title should be fainter")
+    assertTrue(contrastOf(NO_IMAGE) < unreadImage, "the image should be fainter")
+  }
+
+  @Test
+  fun `the actions of a read card are drawn as strongly as when it was unread`() {
+    var uiState by mutableStateOf(loaded(item))
+    composeTestRule.setContent { FeedScreen(uiState = uiState, onRefresh = {}) }
+    val unread = onBookmarkAction().captureToImage().toPixelMap().let(::contrastOf)
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    assertEquals(unread, onBookmarkAction().captureToImage().toPixelMap().let(::contrastOf))
+  }
+
+  @Test
+  fun `the button of the all read notice can be scrolled to on a short screen with large text`() {
+    composeTestRule.setContent {
+      ShortScreenWithLargeText { FeedScreen(uiState = loaded(item).hiding(item), onRefresh = {}) }
+    }
+
+    assertCanBeScrolledIntoView(getTestString(R.string.message_feed_all_read))
+    assertCanBeScrolledIntoView(getTestString(R.string.button_show_all_feed_items), BUTTON_HEIGHT)
+  }
+
+  @Test
+  fun `the all read notice under a failed feed can be scrolled to on a short screen`() {
+    val failure = FeedFetchFailure("https://broken.example/feed", IOException("timeout"))
+    composeTestRule.setContent {
+      ShortScreenWithLargeText {
+        FeedScreen(
+            uiState = loaded(item, failedFeeds = listOf(failure)).hiding(item), onRefresh = {})
+      }
+    }
+
+    assertCanBeScrolledIntoView("https://broken.example/feed")
+    assertCanBeScrolledIntoView(getTestString(R.string.button_show_all_feed_items), BUTTON_HEIGHT)
+  }
+
+  @Test
+  fun `the button of the empty state can be scrolled to on a short screen with large text`() {
+    composeTestRule.setContent {
+      ShortScreenWithLargeText {
+        FeedScreen(uiState = FeedUiState(content = FeedUiState.Content.Empty), onRefresh = {})
+      }
+    }
+
+    assertCanBeScrolledIntoView(getTestString(R.string.message_no_feeds))
+    assertCanBeScrolledIntoView(getTestString(R.string.button_add_first_feed), BUTTON_HEIGHT)
+  }
+
+  @Test
+  fun `the retry button of an error can be scrolled to on a short screen with large text`() {
+    composeTestRule.setContent {
+      ShortScreenWithLargeText {
+        FeedScreen(
+            uiState = FeedUiState(content = FeedUiState.Content.Error(FeedLoadError.NoUserRelays)),
+            onRefresh = {})
+      }
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_no_user_relays))
+        .performScrollTo()
+        .assertIsDisplayed()
+    assertCanBeScrolledIntoView(getTestString(R.string.button_retry), BUTTON_HEIGHT)
   }
 
   @Test
@@ -809,5 +1574,7 @@ class FeedScreenTest {
   companion object {
     private const val NO_IMAGE = "NO IMAGE"
     private const val PULL_START_FRACTION = 0.3f
+    private val BUTTON_HEIGHT = 40.dp
+    private const val UNDO_OFFER_TIMEOUT_MILLIS = 15_000L
   }
 }

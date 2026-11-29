@@ -3,6 +3,7 @@ package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionLoadResult
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException
@@ -38,6 +39,8 @@ class FeedViewModelTest {
 
   private lateinit var loadFeedTimeline: LoadFeedTimelineUseCase
   private lateinit var loadedItems: LoadedFeedItems
+  private lateinit var readItems: FakeReadItemRepository
+  private lateinit var readItemVisibility: FakeReadItemVisibilityRepository
   private val displayMode = MutableStateFlow(BookmarkDisplayMode.List)
   private val observeDisplayMode = mockk<ObserveDisplayModeUseCase>()
 
@@ -48,6 +51,8 @@ class FeedViewModelTest {
     Dispatchers.setMain(testDispatcher)
     loadFeedTimeline = mockk()
     loadedItems = LoadedFeedItems()
+    readItems = FakeReadItemRepository()
+    readItemVisibility = FakeReadItemVisibilityRepository()
     every { observeDisplayMode() } returns displayMode
   }
 
@@ -56,7 +61,9 @@ class FeedViewModelTest {
     Dispatchers.resetMain()
   }
 
-  private fun createViewModel() = FeedViewModel(loadFeedTimeline, loadedItems, observeDisplayMode)
+  private fun createViewModel() =
+      FeedViewModel(
+          loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
 
   @Test
   fun `shows loading until the first load completes`() = runTest {
@@ -143,7 +150,7 @@ class FeedViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.reloadAfterSubscriptionChange()
+    viewModel.reloadAfterOutsideChange()
     advanceUntilIdle()
 
     coVerify(exactly = 2) { loadFeedTimeline(FeedFetchMode.Normal) }
@@ -174,7 +181,7 @@ class FeedViewModelTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList()))
 
-        viewModel.reloadAfterSubscriptionChange()
+        viewModel.reloadAfterOutsideChange()
         advanceUntilIdle()
         stale.complete(Result.success(FeedTimeline(listOf(ITEM), emptyList())))
         advanceUntilIdle()
@@ -439,7 +446,7 @@ class FeedViewModelTest {
         FeedTimeline(listOf(TECH_ITEM, ITEM), listOf(TECH_FAILURE), categories = listOf("Tech"))
     coEvery { loadFeedTimeline(any()) } returns Result.success(withoutNews)
 
-    viewModel.reloadAfterSubscriptionChange()
+    viewModel.reloadAfterOutsideChange()
     advanceUntilIdle()
 
     assertNull(viewModel.uiState.value.selectedCategory)
@@ -508,9 +515,152 @@ class FeedViewModelTest {
     assertEquals(BookmarkDisplayMode.Grid, viewModel.uiState.value.displayMode, "after refresh")
   }
 
+  @Test
+  fun `no item is read in a timeline whose items were never opened`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `items read in an earlier run of the app are read once the timeline loads`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `opening an item marks it read and keeps it in the timeline`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), readItems.readItems(), "the item stays read after a restart")
+    assertEquals(
+        FeedUiState.Content.Loaded(listOf(ITEM, OTHER_ITEM), emptyList()),
+        viewModel.uiState.value.content)
+  }
+
+  @Test
+  fun `an item with the same id in another feed stays unread when one is opened`() = runTest {
+    val sameIdOtherFeed = ITEM.copy(feedUrl = "https://b.example/feed")
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, sameIdOtherFeed), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `an opened item is still read after a refresh`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `an item opened while a refresh reads the read items is read once the refresh ends`() =
+      runTest {
+        coEvery { loadFeedTimeline(any()) } returns
+            Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        val beforeOpening = CompletableDeferred<Unit>()
+        readItems.beforeAnswering = beforeOpening
+
+        viewModel.refresh()
+        runCurrent()
+        viewModel.markOpened(ITEM)
+        runCurrent()
+        beforeOpening.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+      }
+
+  @Test
+  fun `a refresh forgets read items the device no longer keeps`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    readItems.forgetEverything()
+
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `a loaded timeline tells which items its feeds hold and which feeds failed`() = runTest {
+    val failure = FeedFetchFailure("https://broken.example/feed", IOException("timeout"))
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure)))
+
+    createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        listOf(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure))), readItems.timelines)
+  }
+
+  @Test
+  fun `read items forgotten because they left their feeds are not read once the load ends`() =
+      runTest {
+        readItems.markRead(ITEM.key)
+        readItems.markRead(DEPARTED)
+        readItems.forgetsAbsentItems = true
+        coEvery { loadFeedTimeline(any()) } returns
+            Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+      }
+
+  @Test
+  fun `a timeline that could not be loaded tells nothing about which items feeds hold`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns Result.failure(IOException("offline"))
+
+    createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(emptyList(), readItems.timelines)
+  }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")
+    val DEPARTED = FeedItemKey(ITEM.feedUrl, "departed")
     val TECH_ITEM =
         ITEM.copy(
             id = "t", feedUrl = "https://tech.example/feed", title = "Tech", feedCategory = "Tech")

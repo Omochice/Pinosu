@@ -6,6 +6,8 @@ Date: 2026-11-23
 
 Accepted
 
+Amended by [Hiding Read Feed Items](hide-read-feed-items.md)
+
 ## Context
 
 Pinosu is going to show RSS and Atom feeds and let users bookmark their items.

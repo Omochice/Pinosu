@@ -1,5 +1,8 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -17,11 +20,15 @@ import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.core.model.UnsignedNostrEvent
 import io.github.omochice.pinosu.core.nip.nip78.Nip78
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedCandidate
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsDialog
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsMessage
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsUiState
+import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadOutcome
+import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadUiState
+import io.github.omochice.pinosu.getTestQuantityString
 import io.github.omochice.pinosu.getTestString
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,6 +45,9 @@ class FeedSubscriptionsScreenTest {
   private var confirmed = false
   private var dismissed = false
   private var retried = false
+  private val markedAllRead = mutableListOf<String>()
+  private val undoneMarkings = mutableListOf<Set<FeedItemKey>>()
+  private var markReadOutcomesShown = 0
 
   private val callbacks =
       FeedSubscriptionsCallbacks(
@@ -48,7 +58,10 @@ class FeedSubscriptionsScreenTest {
           onSetCategory = { feedUrl, category -> categorized.add(feedUrl to category) },
           onConfirmPublicNotice = { confirmed = true },
           onDismissDialog = { dismissed = true },
-          onMessageShown = {})
+          onMessageShown = {},
+          onMarkAllRead = { markedAllRead.add(it) },
+          onMarkReadOutcomeShown = { markReadOutcomesShown++ },
+          onUndoMarkAllRead = { undoneMarkings.add(it) })
 
   private val event =
       UnsignedNostrEvent(
@@ -62,9 +75,17 @@ class FeedSubscriptionsScreenTest {
       FeedSubscriptionsUiState(
           content = FeedSubscriptionsUiState.Content.Loaded(feedUrls.map(::FeedSubscription)))
 
-  private fun show(uiState: FeedSubscriptionsUiState, isReadOnly: Boolean = false) {
+  private fun show(
+      uiState: FeedSubscriptionsUiState,
+      isReadOnly: Boolean = false,
+      markReadState: MarkFeedReadUiState = MarkFeedReadUiState(),
+  ) {
     composeTestRule.setContent {
-      FeedSubscriptionsScreen(uiState = uiState, callbacks = callbacks, isReadOnly = isReadOnly)
+      FeedSubscriptionsScreen(
+          uiState = uiState,
+          callbacks = callbacks,
+          isReadOnly = isReadOnly,
+          markReadState = markReadState)
     }
   }
 
@@ -266,6 +287,166 @@ class FeedSubscriptionsScreenTest {
     composeTestRule
         .onNodeWithContentDescription(getTestString(R.string.cd_set_feed_category))
         .assertIsNotEnabled()
+  }
+
+  @Test
+  fun `marking the articles of a feed read passes its url`() {
+    show(loaded(FEED, OTHER_FEED))
+
+    composeTestRule
+        .onAllNodesWithContentDescription(getTestString(R.string.cd_mark_feed_all_read))[1]
+        .performClick()
+
+    assertEquals(listOf(OTHER_FEED), markedAllRead)
+  }
+
+  @Test
+  fun `marking all read is offered in read-only mode`() {
+    show(loaded(FEED), isReadOnly = true)
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_all_read))
+        .performClick()
+
+    assertEquals(listOf(FEED), markedAllRead)
+  }
+
+  @Test
+  fun `marking all read is disabled while a change is in progress`() {
+    show(loaded(FEED).copy(isWorking = true))
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_all_read))
+        .assertIsNotEnabled()
+  }
+
+  @Test
+  fun `every action is disabled while a feed is being marked read`() {
+    show(loaded(FEED), markReadState = MarkFeedReadUiState(isWorking = true))
+
+    listOf(
+            R.string.cd_mark_feed_all_read,
+            R.string.cd_set_feed_category,
+            R.string.cd_remove_feed,
+            R.string.cd_add_feed)
+        .forEach { action ->
+          composeTestRule.onNodeWithContentDescription(getTestString(action)).assertIsNotEnabled()
+        }
+  }
+
+  @Test
+  fun `the user is told how many articles were marked read`() {
+    val marked = setOf(FeedItemKey(FEED, "1"), FeedItemKey(FEED, "2"))
+    show(
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)))
+
+    composeTestRule
+        .onNodeWithText(getTestQuantityString(R.plurals.message_feed_marked_read, 2))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `the user is told when a feed had no article left to mark read`() {
+    show(
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(emptySet())))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_nothing_to_mark_read))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `the user is told when the feed to mark read could not be fetched`() {
+    show(
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.FetchFailed))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_mark_read_failed))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `marking a feed read can be undone from the message that tells about it`() {
+    val marked = setOf(FeedItemKey(FEED, "1"), FeedItemKey(FEED, "2"))
+    show(
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)))
+
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(marked), undoneMarkings)
+    assertEquals(0, markReadOutcomesShown, "an undone marking is not also reported as shown")
+  }
+
+  @Test
+  fun `a feed with no article left to mark offers nothing to undo`() {
+    show(
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(emptySet())))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_nothing_to_mark_read))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `a feed that could not be fetched offers nothing to undo`() {
+    show(
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.FetchFailed))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_mark_read_failed))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the user is told when the marking could not be saved and is offered no undo`() {
+    show(
+        loaded(FEED), markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.SaveFailed))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_mark_read_not_saved))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the user is told when an undo could not be saved`() {
+    show(
+        loaded(FEED), markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.UndoFailed))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_mark_read_not_undone))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the offer to undo ends when the screen is left`() {
+    val marked = setOf(FeedItemKey(FEED, "1"))
+    var isShown by mutableStateOf(true)
+    composeTestRule.setContent {
+      if (isShown) {
+        FeedSubscriptionsScreen(
+            uiState = loaded(FEED),
+            callbacks = callbacks,
+            markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)))
+      }
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    isShown = false
+    composeTestRule.waitForIdle()
+
+    assertEquals(1, markReadOutcomesShown)
+    assertTrue(undoneMarkings.isEmpty(), "leaving the screen undoes nothing")
   }
 
   private fun loadedFeeds(vararg feeds: FeedSubscription) =

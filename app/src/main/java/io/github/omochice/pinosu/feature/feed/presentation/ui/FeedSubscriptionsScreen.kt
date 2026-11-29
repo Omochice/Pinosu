@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,7 +30,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +46,7 @@ import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsUiState
+import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadUiState
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.orderedCategories
 
 private const val FEED_URL_MAX_LINES = 2
@@ -56,6 +57,8 @@ private const val FEED_URL_MAX_LINES = 2
  * @param uiState Subscription screen UI state
  * @param callbacks Callbacks for the user's actions
  * @param isReadOnly Whether to hide adding, removing, and filing feeds for read-only login
+ * @param markReadState UI state of marking every item of a feed read, which is offered in read-only
+ *   login too because it changes nothing but the device
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,35 +66,39 @@ fun FeedSubscriptionsScreen(
     uiState: FeedSubscriptionsUiState,
     callbacks: FeedSubscriptionsCallbacks,
     isReadOnly: Boolean = false,
+    markReadState: MarkFeedReadUiState = MarkFeedReadUiState(),
 ) {
   val snackbarHostState = remember { SnackbarHostState() }
+  val isWorking = uiState.isWorking || markReadState.isWorking
   var isAddDialogOpen by rememberSaveable { mutableStateOf(false) }
   var categoryDialogFeedUrl by rememberSaveable { mutableStateOf<String?>(null) }
-  val messageText = uiState.message?.let { stringResource(it.messageRes()) }
 
-  LaunchedEffect(messageText) {
-    if (messageText != null) {
-      snackbarHostState.showSnackbar(messageText)
-      callbacks.onMessageShown()
-    }
-  }
+  FeedSubscriptionsSnackbar(
+      message = uiState.message,
+      snackbarHostState = snackbarHostState,
+      onShown = callbacks.onMessageShown)
+  MarkFeedReadMessage(
+      outcome = markReadState.outcome,
+      snackbarHostState = snackbarHostState,
+      onShown = callbacks.onMarkReadOutcomeShown,
+      onUndo = callbacks.onUndoMarkAllRead)
 
   Scaffold(
       topBar = {
         FeedSubscriptionsTopBar(
             onNavigateUp = callbacks.onNavigateUp,
             onAdd = { isAddDialogOpen = true }.takeIf { !isReadOnly },
-            isAddEnabled =
-                uiState.content is FeedSubscriptionsUiState.Content.Loaded && !uiState.isWorking)
+            isAddEnabled = uiState.content is FeedSubscriptionsUiState.Content.Loaded && !isWorking)
       },
       snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
-          if (uiState.isWorking) {
+          if (isWorking) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
           }
           FeedSubscriptionsContent(
               content = uiState.content,
               onRetry = callbacks.onRetry,
+              onMarkAllRead = callbacks.onMarkAllRead,
               rowActions =
                   if (isReadOnly) {
                     null
@@ -100,7 +107,7 @@ fun FeedSubscriptionsScreen(
                         onEditCategory = { categoryDialogFeedUrl = it },
                         onRemove = callbacks.onRemove)
                   },
-              isEnabled = !uiState.isWorking)
+              isEnabled = !isWorking)
         }
       }
 
@@ -122,7 +129,7 @@ fun FeedSubscriptionsScreen(
   FeedSubscriptionsDialogHost(dialog = uiState.dialog, callbacks = callbacks)
 }
 
-/** Actions offered on each subscribed feed when the user may change the list */
+/** Actions offered on each subscribed feed only when the user may change the list */
 private data class FeedRowActions(
     val onEditCategory: (feedUrl: String) -> Unit,
     val onRemove: (feedUrl: String) -> Unit,
@@ -179,6 +186,7 @@ private fun FeedCategoryDialogFor(
 private fun FeedSubscriptionsContent(
     content: FeedSubscriptionsUiState.Content,
     onRetry: () -> Unit,
+    onMarkAllRead: (feedUrl: String) -> Unit,
     rowActions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
@@ -197,7 +205,11 @@ private fun FeedSubscriptionsContent(
         } else {
           LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(content.feeds, key = { it.url }) { feed ->
-              FeedSubscriptionRow(feed = feed, actions = rowActions, isEnabled = isEnabled)
+              FeedSubscriptionRow(
+                  feed = feed,
+                  onMarkAllRead = onMarkAllRead,
+                  actions = rowActions,
+                  isEnabled = isEnabled)
             }
           }
         }
@@ -220,6 +232,7 @@ private fun CenteredMessage(text: String, action: (@Composable () -> Unit)? = nu
 @Composable
 private fun FeedSubscriptionRow(
     feed: FeedSubscription,
+    onMarkAllRead: (feedUrl: String) -> Unit,
     actions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
@@ -228,23 +241,27 @@ private fun FeedSubscriptionRow(
         Text(text = feed.url, maxLines = FEED_URL_MAX_LINES, overflow = TextOverflow.Ellipsis)
       },
       supportingContent = feed.category?.let { category -> { Text(text = category) } },
-      trailingContent =
+      trailingContent = {
+        Row {
+          IconButton(onClick = { onMarkAllRead(feed.url) }, enabled = isEnabled) {
+            Icon(
+                imageVector = Icons.Outlined.DoneAll,
+                contentDescription = stringResource(R.string.cd_mark_feed_all_read))
+          }
           actions?.let { rowActions ->
-            {
-              Row {
-                IconButton(onClick = { rowActions.onEditCategory(feed.url) }, enabled = isEnabled) {
-                  Icon(
-                      imageVector = Icons.AutoMirrored.Outlined.Label,
-                      contentDescription = stringResource(R.string.cd_set_feed_category))
-                }
-                IconButton(onClick = { rowActions.onRemove(feed.url) }, enabled = isEnabled) {
-                  Icon(
-                      imageVector = Icons.Outlined.Delete,
-                      contentDescription = stringResource(R.string.cd_remove_feed))
-                }
-              }
+            IconButton(onClick = { rowActions.onEditCategory(feed.url) }, enabled = isEnabled) {
+              Icon(
+                  imageVector = Icons.AutoMirrored.Outlined.Label,
+                  contentDescription = stringResource(R.string.cd_set_feed_category))
             }
-          })
+            IconButton(onClick = { rowActions.onRemove(feed.url) }, enabled = isEnabled) {
+              Icon(
+                  imageVector = Icons.Outlined.Delete,
+                  contentDescription = stringResource(R.string.cd_remove_feed))
+            }
+          }
+        }
+      })
 }
 
 @Preview(showBackground = true)
@@ -280,4 +297,7 @@ private val previewCallbacks =
         onSetCategory = { _, _ -> },
         onConfirmPublicNotice = {},
         onDismissDialog = {},
-        onMessageShown = {})
+        onMessageShown = {},
+        onMarkAllRead = {},
+        onMarkReadOutcomeShown = {},
+        onUndoMarkAllRead = {})
