@@ -32,11 +32,21 @@
       let
         pkgs = import nixpkgs {
           inherit system;
+          config = {
+            allowUnfree = true;
+            android_sdk.accept_license = true;
+          };
           overlays = [
             nur-packages.overlays.default
           ];
         };
         jdk = pkgs.temurin-bin-21;
+        androidSdk =
+          (pkgs.androidenv.composeAndroidPackages {
+            platformVersions = [ "37.2" ];
+            buildToolsVersions = [ "36.0.0" ];
+            includeCmake = false;
+          }).androidsdk;
         # A newer ktfmt formats the same Kotlin differently, so the version stays pinned instead of following nixpkgs.
         # Building 0.51 from source would need its own locked Gradle dependency set, so the released jar is wrapped instead.
         ktfmt =
@@ -199,6 +209,9 @@
           # A single expression, because keep-sorted would sort a trailing `++` line away from its list.
           android = pkgs.lib.concatLists [
             [
+              (exportInDevShell "ANDROID_HOME" "${androidSdk}/libexec/android-sdk")
+              # The Android Gradle plugin refuses to build when this names another SDK, and GitHub's runners set it to their own.
+              (exportInDevShell "ANDROID_SDK_ROOT" "${androidSdk}/libexec/android-sdk")
               # The JDK's own hook keeps a JAVA_HOME that is already set, and GitHub's runners set it to their own JDK.
               (exportInDevShell "JAVA_HOME" jdk.home)
               jdk
