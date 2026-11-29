@@ -14,8 +14,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
   @Test
-  fun `app context should have correct package name`() {
+  fun `debug build should use its own package name beside the release build`() {
     val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-    assertEquals("io.github.omochice.pinosu", appContext.packageName)
+    assertEquals("io.github.omochice.pinosu.debug", appContext.packageName)
   }
 }
