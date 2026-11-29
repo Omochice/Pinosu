@@ -29,7 +29,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,14 +66,11 @@ fun FeedSubscriptionsScreen(
   val snackbarHostState = remember { SnackbarHostState() }
   var isAddDialogOpen by rememberSaveable { mutableStateOf(false) }
   var categoryDialogFeedUrl by rememberSaveable { mutableStateOf<String?>(null) }
-  val messageText = uiState.message?.let { stringResource(it.messageRes()) }
 
-  LaunchedEffect(messageText) {
-    if (messageText != null) {
-      snackbarHostState.showSnackbar(messageText)
-      callbacks.onMessageShown()
-    }
-  }
+  FeedSubscriptionsSnackbar(
+      message = uiState.message,
+      snackbarHostState = snackbarHostState,
+      onShown = callbacks.onMessageShown)
 
   Scaffold(
       topBar = {

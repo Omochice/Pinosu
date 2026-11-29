@@ -1,6 +1,10 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.res.stringResource
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsMessage
 
@@ -21,3 +25,26 @@ internal fun FeedSubscriptionsMessage.messageRes(): Int =
       FeedSubscriptionsMessage.PublishFailed -> R.string.error_feed_list_publish_failed
       FeedSubscriptionsMessage.ChangeFailed -> R.string.error_feed_change_failed
     }
+
+/**
+ * Tells the user about an outcome in a snackbar
+ *
+ * @param message Outcome to tell, or null when there is none
+ * @param snackbarHostState State of the snackbar host of the screen
+ * @param onShown Callback once the outcome has been shown
+ */
+@Composable
+internal fun FeedSubscriptionsSnackbar(
+    message: FeedSubscriptionsMessage?,
+    snackbarHostState: SnackbarHostState,
+    onShown: () -> Unit,
+) {
+  val messageText = message?.let { stringResource(it.messageRes()) }
+
+  LaunchedEffect(messageText) {
+    if (messageText != null) {
+      snackbarHostState.showSnackbar(messageText)
+      onShown()
+    }
+  }
+}
