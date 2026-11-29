@@ -15,19 +15,21 @@ import androidx.compose.ui.unit.dp
  *
  * @param imageUrl Thumbnail image URL, or null to show the placeholder
  * @param contentDescription Accessibility description for the thumbnail
+ * @param imageModifier Modifier applied to the thumbnail before its size
  * @param content What follows the thumbnail; give the text a weight so it takes the remaining width
  */
 @Composable
 fun ThumbnailRow(
     imageUrl: String?,
     contentDescription: String?,
+    imageModifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
   Row(modifier = Modifier.padding(16.dp)) {
     OgpThumbnail(
         imageUrl = imageUrl,
         contentDescription = contentDescription,
-        modifier = Modifier.size(80.dp))
+        modifier = imageModifier.size(80.dp))
     Spacer(modifier = Modifier.width(12.dp))
     content()
   }
