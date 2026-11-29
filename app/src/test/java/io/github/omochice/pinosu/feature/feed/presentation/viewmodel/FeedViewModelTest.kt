@@ -150,7 +150,7 @@ class FeedViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.reloadAfterSubscriptionChange()
+    viewModel.reloadAfterOutsideChange()
     advanceUntilIdle()
 
     coVerify(exactly = 2) { loadFeedTimeline(FeedFetchMode.Normal) }
@@ -181,7 +181,7 @@ class FeedViewModelTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList()))
 
-        viewModel.reloadAfterSubscriptionChange()
+        viewModel.reloadAfterOutsideChange()
         advanceUntilIdle()
         stale.complete(Result.success(FeedTimeline(listOf(ITEM), emptyList())))
         advanceUntilIdle()
@@ -446,7 +446,7 @@ class FeedViewModelTest {
         FeedTimeline(listOf(TECH_ITEM, ITEM), listOf(TECH_FAILURE), categories = listOf("Tech"))
     coEvery { loadFeedTimeline(any()) } returns Result.success(withoutNews)
 
-    viewModel.reloadAfterSubscriptionChange()
+    viewModel.reloadAfterOutsideChange()
     advanceUntilIdle()
 
     assertNull(viewModel.uiState.value.selectedCategory)

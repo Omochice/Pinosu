@@ -111,7 +111,7 @@ class FeedViewModelReadItemsTest {
     viewModel.markOpened(ITEM)
     advanceUntilIdle()
 
-    viewModel.reloadAfterSubscriptionChange()
+    viewModel.reloadAfterOutsideChange()
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))

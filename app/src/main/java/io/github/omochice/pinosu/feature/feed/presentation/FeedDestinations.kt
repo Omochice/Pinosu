@@ -35,7 +35,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedItemRea
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedViewModel
 
-private const val KEY_SUBSCRIPTIONS_CHANGED = "feed_subscriptions_changed"
+private const val KEY_TIMELINE_OUTDATED = "feed_timeline_outdated"
 
 /**
  * Add the feed timeline destination and the subscribed feeds and item reader destinations opened
@@ -103,9 +103,9 @@ private fun FeedTimelineDestination(
   val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
   val articleImageViewModel: ArticleImageViewModel = hiltViewModel()
   val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
-  val hasSubscriptionsChanged by
+  val isTimelineOutdated by
       backStackEntry.savedStateHandle
-          .getStateFlow(KEY_SUBSCRIPTIONS_CHANGED, false)
+          .getStateFlow(KEY_TIMELINE_OUTDATED, false)
           .collectAsStateWithLifecycle()
 
   LaunchedEffect(isLoggedIn) {
@@ -114,10 +114,10 @@ private fun FeedTimelineDestination(
     }
   }
 
-  LaunchedEffect(hasSubscriptionsChanged) {
-    if (hasSubscriptionsChanged) {
-      backStackEntry.savedStateHandle[KEY_SUBSCRIPTIONS_CHANGED] = false
-      feedViewModel.reloadAfterSubscriptionChange()
+  LaunchedEffect(isTimelineOutdated) {
+    if (isTimelineOutdated) {
+      backStackEntry.savedStateHandle[KEY_TIMELINE_OUTDATED] = false
+      feedViewModel.reloadAfterOutsideChange()
     }
   }
 
@@ -244,7 +244,7 @@ private fun FeedSubscriptionsDestination(
 
   LaunchedEffect(uiState.hasPublished) {
     if (uiState.hasPublished) {
-      navController.previousBackStackEntry?.savedStateHandle?.set(KEY_SUBSCRIPTIONS_CHANGED, true)
+      navController.previousBackStackEntry?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
     }
   }
 

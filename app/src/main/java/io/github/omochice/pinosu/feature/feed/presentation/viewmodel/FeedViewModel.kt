@@ -69,12 +69,12 @@ constructor(
   }
 
   /**
-   * Reload the timeline because the subscription list changed
+   * Reload the timeline because something it shows was changed from another screen
    *
-   * Unlike [refresh], a load already running is restarted, because it may have read the list from
+   * Unlike [refresh], a load already running is restarted, because it may have read what was there
    * before the change.
    */
-  fun reloadAfterSubscriptionChange() {
+  fun reloadAfterOutsideChange() {
     loadJob?.cancel()
     _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
     load(FeedFetchMode.Normal)
