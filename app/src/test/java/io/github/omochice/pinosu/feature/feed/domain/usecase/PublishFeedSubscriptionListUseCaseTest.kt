@@ -28,7 +28,8 @@ class PublishFeedSubscriptionListUseCaseTest {
         PublishResult(
             eventId = "abc",
             successfulRelays = listOf("wss://ok.example.com"),
-            failedRelays = listOf("wss://ng.example.com" to "blocked"))
+            failedRelays = listOf("wss://ng.example.com" to "blocked"),
+        )
     coEvery { subscriptionRepository.publishSubscriptionList(SIGNED) } returns
         Result.success(published)
 

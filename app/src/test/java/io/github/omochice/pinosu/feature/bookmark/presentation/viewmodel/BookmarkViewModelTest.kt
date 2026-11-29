@@ -79,7 +79,12 @@ class BookmarkViewModelTest {
           title = "Bookmark $id",
           event =
               BookmarkedEvent(
-                  kind = 39_701, content = "", author = "author", createdAt = createdAt))
+                  kind = 39_701,
+                  content = "",
+                  author = "author",
+                  createdAt = createdAt,
+              ),
+      )
 
   @Test
   fun `initial BookmarkUiState should have default values`() = runTest {
@@ -100,7 +105,8 @@ class BookmarkViewModelTest {
     assertEquals(
         BookmarkFilterMode.Global,
         state.selectedTab,
-        "selectedTab should be Global after selecting")
+        "selectedTab should be Global after selecting",
+    )
   }
 
   @Test
@@ -122,7 +128,11 @@ class BookmarkViewModelTest {
                 title = "Multiple URLs Bookmark",
                 urls =
                     listOf(
-                        "https://example.com/1", "https://example.com/2", "https://example.com/3"))
+                        "https://example.com/1",
+                        "https://example.com/2",
+                        "https://example.com/3",
+                    ),
+            )
 
         viewModel.onBookmarkCardClicked(bookmarkWithMultipleUrls)
         advanceUntilIdle()
@@ -130,11 +140,13 @@ class BookmarkViewModelTest {
         val state = viewModel.uiState.first()
         assertNotNull(
             state.selectedBookmarkForUrlDialog,
-            "selectedBookmarkForUrlDialog should be set for multiple URLs")
+            "selectedBookmarkForUrlDialog should be set for multiple URLs",
+        )
         assertEquals(
             bookmarkWithMultipleUrls,
             state.selectedBookmarkForUrlDialog,
-            "selectedBookmarkForUrlDialog should be the clicked bookmark")
+            "selectedBookmarkForUrlDialog should be the clicked bookmark",
+        )
       }
 
   @Test
@@ -144,7 +156,8 @@ class BookmarkViewModelTest {
             type = "event",
             eventId = "test999",
             title = "Test Dismiss",
-            urls = listOf("https://example.com/a", "https://example.com/b"))
+            urls = listOf("https://example.com/a", "https://example.com/b"),
+        )
 
     viewModel.onBookmarkCardClicked(bookmarkWithMultipleUrls)
     advanceUntilIdle()
@@ -155,7 +168,8 @@ class BookmarkViewModelTest {
     val state = viewModel.uiState.first()
     assertNull(
         state.selectedBookmarkForUrlDialog,
-        "selectedBookmarkForUrlDialog should be null after dismissing")
+        "selectedBookmarkForUrlDialog should be null after dismissing",
+    )
   }
 
   @Test
@@ -343,7 +357,10 @@ class BookmarkViewModelTest {
 
     val state = viewModel.uiState.first()
     assertEquals(
-        15, state.local.items.size, "local items should contain both initial and older items")
+        15,
+        state.local.items.size,
+        "local items should contain both initial and older items",
+    )
     assertFalse(state.local.isLoadingMore, "isLoadingMore should be false after loading")
   }
 
@@ -374,7 +391,8 @@ class BookmarkViewModelTest {
     assertEquals(
         oldestCreatedAt,
         untilSlot.captured,
-        "until should equal the oldest createdAt (inclusive per NIP-01)")
+        "until should equal the oldest createdAt (inclusive per NIP-01)",
+    )
   }
 
   @Test
@@ -438,7 +456,8 @@ class BookmarkViewModelTest {
     assertEquals(
         1,
         loadMoreCallCount,
-        "loadMore should only be called once because hasMoreItems becomes false")
+        "loadMore should only be called once because hasMoreItems becomes false",
+    )
   }
 
   @Test
@@ -542,13 +561,16 @@ class BookmarkViewModelTest {
     advanceUntilIdle()
     assertFalse(
         viewModel.uiState.first().local.hasMoreItems,
-        "hasMoreItems should be false after exhausting")
+        "hasMoreItems should be false after exhausting",
+    )
 
     viewModel.loadTab(BookmarkFilterMode.Local, forceReload = true)
     advanceUntilIdle()
 
     assertTrue(
-        viewModel.uiState.first().local.hasMoreItems, "hasMoreItems should be true after refresh")
+        viewModel.uiState.first().local.hasMoreItems,
+        "hasMoreItems should be true after refresh",
+    )
   }
 
   @Test
@@ -556,7 +578,8 @@ class BookmarkViewModelTest {
     assertEquals(
         BookmarkDisplayMode.List,
         viewModel.uiState.first().displayMode,
-        "Initial display mode should be List")
+        "Initial display mode should be List",
+    )
 
     displayModeFlow.value = BookmarkDisplayMode.Grid
     advanceUntilIdle()
@@ -564,7 +587,8 @@ class BookmarkViewModelTest {
     assertEquals(
         BookmarkDisplayMode.Grid,
         viewModel.uiState.first().displayMode,
-        "Display mode should be updated to Grid")
+        "Display mode should be updated to Grid",
+    )
   }
 
   @Test
@@ -574,7 +598,8 @@ class BookmarkViewModelTest {
             type = "event",
             eventId = "concurrent-test",
             title = "Concurrent Test",
-            urls = listOf("https://example.com/1", "https://example.com/2"))
+            urls = listOf("https://example.com/1", "https://example.com/2"),
+        )
 
     viewModel.onBookmarkCardClicked(multiUrlBookmark)
     viewModel.setUrlOpenError("Test error")

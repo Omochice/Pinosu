@@ -47,7 +47,8 @@ class PostBookmarkUseCaseTest {
             url = "example.com/article",
             title = "Test Article",
             categories = listOf("tech"),
-            comment = "Great article")
+            comment = "Great article",
+        )
 
     assertTrue(result.isFailure)
     val exception = result.exceptionOrNull()
@@ -68,7 +69,8 @@ class PostBookmarkUseCaseTest {
             url = "example.com/article",
             title = "Test Article",
             categories = listOf("tech"),
-            comment = "Great article")
+            comment = "Great article",
+        )
 
     assertTrue(result.isFailure)
     val exception = result.exceptionOrNull()
@@ -86,7 +88,8 @@ class PostBookmarkUseCaseTest {
             createdAt = 1_234_567_890L,
             kind = 39701,
             tags = listOf(listOf("r", "https://example.com/article")),
-            content = "Great article")
+            content = "Great article",
+        )
 
     coEvery { getLoginStateUseCase() } returns User(Pubkey.parse(validNpub)!!)
     coEvery {
@@ -95,7 +98,8 @@ class PostBookmarkUseCaseTest {
           url = "example.com/article",
           title = "Test Article",
           categories = listOf("tech"),
-          comment = "Great article")
+          comment = "Great article",
+      )
     } returns expectedEvent
 
     val result =
@@ -103,7 +107,8 @@ class PostBookmarkUseCaseTest {
             url = "example.com/article",
             title = "Test Article",
             categories = listOf("tech"),
-            comment = "Great article")
+            comment = "Great article",
+        )
 
     assertTrue(result.isSuccess)
     assertEquals(expectedEvent, result.getOrNull())
@@ -114,7 +119,8 @@ class PostBookmarkUseCaseTest {
           url = "example.com/article",
           title = "Test Article",
           categories = listOf("tech"),
-          comment = "Great article")
+          comment = "Great article",
+      )
     }
   }
 
@@ -125,7 +131,8 @@ class PostBookmarkUseCaseTest {
         PublishResult(
             eventId = "abc123",
             successfulRelays = listOf("wss://relay1.example.com"),
-            failedRelays = emptyList())
+            failedRelays = emptyList(),
+        )
 
     coEvery { bookmarkRepository.publishBookmark(signedEventJson) } returns
         Result.success(expectedResult)

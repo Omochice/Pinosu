@@ -43,10 +43,13 @@ fun FeedSubscriptionsDialogHost(
         ChooseFeedDialog(
             candidates = dialog.candidates,
             onPick = callbacks.onAdd,
-            onDismiss = callbacks.onDismissDialog)
+            onDismiss = callbacks.onDismissDialog,
+        )
     is FeedSubscriptionsDialog.ConfirmPublicList ->
         PublicFeedListDialog(
-            onConfirm = callbacks.onConfirmPublicNotice, onDismiss = callbacks.onDismissDialog)
+            onConfirm = callbacks.onConfirmPublicNotice,
+            onDismiss = callbacks.onDismissDialog,
+        )
     null -> Unit
   }
 }
@@ -74,7 +77,8 @@ fun AddFeedDialog(onSubmit: (String) -> Unit, onDismiss: () -> Unit) {
             keyboardOptions =
                 KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { submit() }),
-            modifier = Modifier.fillMaxWidth())
+            modifier = Modifier.fillMaxWidth(),
+        )
       },
       confirmButton = {
         Button(onClick = submit, enabled = input.isNotBlank()) {
@@ -83,7 +87,8 @@ fun AddFeedDialog(onSubmit: (String) -> Unit, onDismiss: () -> Unit) {
       },
       dismissButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
-      })
+      },
+  )
 }
 
 @Composable
@@ -104,13 +109,15 @@ private fun ChooseFeedDialog(
                     candidate.title?.let {
                       { Text(candidate.url, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     },
-                modifier = Modifier.clickable { onPick(candidate.url) })
+                modifier = Modifier.clickable { onPick(candidate.url) },
+            )
           }
         }
       },
       confirmButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
-      })
+      },
+  )
 }
 
 @Composable
@@ -124,5 +131,6 @@ private fun PublicFeedListDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
       },
       dismissButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
-      })
+      },
+  )
 }

@@ -15,7 +15,8 @@ class UnsignedNostrEventTest {
             createdAt = 1_700_000_000L,
             kind = 39_701,
             tags = listOf(listOf("d", "example.com"), listOf("t", "tech")),
-            content = "a comment with \"quotes\" and , commas")
+            content = "a comment with \"quotes\" and , commas",
+        )
 
     val restored = UnsignedNostrEvent.fromJson(event.toJson())
 

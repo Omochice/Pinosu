@@ -134,7 +134,8 @@ internal fun relayTestEvent(id: String): NostrEvent =
         kind = 1,
         tags = listOf(listOf("d", "test")),
         content = "",
-        sig = "dummy-sig")
+        sig = "dummy-sig",
+    )
 
 /** Build the relay's EVENT message delivering [event] for [subscriptionId] */
 internal fun eventMessage(subscriptionId: String, event: NostrEvent): String {

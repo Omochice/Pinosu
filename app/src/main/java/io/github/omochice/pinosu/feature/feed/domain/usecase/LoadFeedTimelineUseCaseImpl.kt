@@ -43,7 +43,8 @@ constructor(
     return FeedTimeline(
         items = mergeNewestFirst(itemsPerFeed),
         failedFeeds = failures,
-        categories = feeds.mapNotNull { it.category }.distinct())
+        categories = feeds.mapNotNull { it.category }.distinct(),
+    )
   }
 
   companion object {

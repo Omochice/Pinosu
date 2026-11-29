@@ -48,7 +48,10 @@ internal fun MarkedReadSnackbarHost(
     if (undoableRead != null) {
       val result =
           hostState.showSnackbar(
-              message = message, actionLabel = undoLabel, duration = SnackbarDuration.Short)
+              message = message,
+              actionLabel = undoLabel,
+              duration = SnackbarDuration.Short,
+          )
       when (result) {
         SnackbarResult.ActionPerformed -> currentOnUndo(undoableRead)
         SnackbarResult.Dismissed -> currentOnDismissed(undoableRead)

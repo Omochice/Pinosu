@@ -39,5 +39,6 @@ internal fun FeedListItem(
       }
   card(
       item.imageUrl ?: articleLink?.let(articleImages::get),
-      FeedItemActions(onBookmark = onBookmark, onMarkRead = { callbacks.onMarkRead(item) }))
+      FeedItemActions(onBookmark = onBookmark, onMarkRead = { callbacks.onMarkRead(item) }),
+  )
 }

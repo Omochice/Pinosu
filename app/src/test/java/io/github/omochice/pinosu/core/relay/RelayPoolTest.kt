@@ -53,7 +53,8 @@ class RelayPoolTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://relay1.example.com"),
-            RelayConfig(url = "wss://relay2.example.com"))
+            RelayConfig(url = "wss://relay2.example.com"),
+        )
 
     val filter = """{"kinds":[39701],"limit":10}"""
 
@@ -73,7 +74,8 @@ class RelayPoolTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://relay1.example.com"),
-            RelayConfig(url = "wss://relay2.example.com"))
+            RelayConfig(url = "wss://relay2.example.com"),
+        )
 
     val filter = """{"kinds":[39701],"limit":10}"""
 
@@ -114,13 +116,15 @@ class RelayPoolTest {
         "slow",
         ScriptedRelayWebSocket(executor) { subId ->
           listOf(eventMessage(subId, relayTestEvent("early-event")))
-        })
+        },
+    )
     okHttpClient.stubRelay("fast", answeringWith(relayTestEvent("fast-event")))
 
     val relays =
         listOf(
             RelayConfig(url = "wss://slow.example.com"),
-            RelayConfig(url = "wss://fast.example.com"))
+            RelayConfig(url = "wss://fast.example.com"),
+        )
 
     val result = relayPool.subscribeWithTimeout(relays, listOf("""{"kinds":[39701]}"""), 1000L)
 
@@ -169,7 +173,8 @@ class RelayPoolTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://failing.example.com"),
-            RelayConfig(url = "wss://working.example.com"))
+            RelayConfig(url = "wss://working.example.com"),
+        )
 
     val filter = """{"kinds":[39701],"limit":10}"""
 
@@ -186,7 +191,7 @@ class RelayPoolTest {
    */
   private inner class MockPublishWebSocketState(
       private val accepted: Boolean,
-      private val message: String = ""
+      private val message: String = "",
   ) {
     val ws: WebSocket = mockk(relaxed = true)
     private val closed = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -254,7 +259,8 @@ class RelayPoolTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://relay1.example.com", write = false),
-            RelayConfig(url = "wss://relay2.example.com", write = false))
+            RelayConfig(url = "wss://relay2.example.com", write = false),
+        )
 
     val signedEventJson = """{"id":"test123","pubkey":"abc","kind":39701,"content":"test"}"""
 
@@ -263,7 +269,8 @@ class RelayPoolTest {
     assertTrue(result.isFailure, "Should return failure")
     assertTrue(
         result.exceptionOrNull()?.message?.contains("No write-enabled relays") == true,
-        "Error should mention no write-enabled relays")
+        "Error should mention no write-enabled relays",
+    )
   }
 
   @Test
@@ -277,7 +284,8 @@ class RelayPoolTest {
     assertTrue(result.isFailure, "Should return failure")
     assertTrue(
         result.exceptionOrNull()?.message?.contains("Missing event id") == true,
-        "Error should mention missing event id")
+        "Error should mention missing event id",
+    )
   }
 
   @Test
@@ -291,7 +299,8 @@ class RelayPoolTest {
     assertTrue(result.isFailure, "Should return failure")
     assertTrue(
         result.exceptionOrNull()?.message?.contains("Missing event id") == true,
-        "Error should mention missing event id")
+        "Error should mention missing event id",
+    )
   }
 
   @Test
@@ -305,7 +314,8 @@ class RelayPoolTest {
     assertTrue(result.isFailure, "Should return failure")
     assertTrue(
         result.exceptionOrNull()?.message?.contains("Invalid JSON") == true,
-        "Error should mention invalid JSON")
+        "Error should mention invalid JSON",
+    )
   }
 
   @Test
@@ -333,7 +343,8 @@ class RelayPoolTest {
     assertEquals(
         listOf("wss://relay.example.com"),
         publishResult.successfulRelays,
-        "Should have 1 successful relay")
+        "Should have 1 successful relay",
+    )
     assertTrue(publishResult.failedRelays.isEmpty(), "Should have no failed relays")
   }
 
@@ -358,7 +369,8 @@ class RelayPoolTest {
     assertTrue(result.isFailure, "Should return failure when all relays reject")
     assertTrue(
         result.exceptionOrNull()?.message?.contains("Failed to publish") == true,
-        "Error should mention failed to publish")
+        "Error should mention failed to publish",
+    )
   }
 
   @Test
@@ -378,7 +390,8 @@ class RelayPoolTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://read-only-relay.example.com", write = false),
-            RelayConfig(url = "wss://write-relay.example.com", write = true))
+            RelayConfig(url = "wss://write-relay.example.com", write = true),
+        )
 
     val signedEventJson =
         """{"id":"event123","pubkey":"abc","created_at":1234567890,"kind":39701,"tags":[],"content":"test","sig":"xyz"}"""
@@ -391,7 +404,8 @@ class RelayPoolTest {
     assertEquals(
         listOf("wss://write-relay.example.com"),
         publishResult.successfulRelays,
-        "Should only have write-enabled relay in success list")
+        "Should only have write-enabled relay in success list",
+    )
   }
 
   @Test
@@ -422,7 +436,8 @@ class RelayPoolTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://accepting.example.com", write = true),
-            RelayConfig(url = "wss://rejecting.example.com", write = true))
+            RelayConfig(url = "wss://rejecting.example.com", write = true),
+        )
 
     val signedEventJson =
         """{"id":"event123","pubkey":"abc","created_at":1234567890,"kind":39701,"tags":[],"content":"test","sig":"xyz"}"""
@@ -436,9 +451,11 @@ class RelayPoolTest {
     assertEquals(1, publishResult.failedRelays.size, "Should have 1 failed relay")
     assertTrue(
         publishResult.successfulRelays.contains("wss://accepting.example.com"),
-        "Successful relay should be accepting")
+        "Successful relay should be accepting",
+    )
     assertTrue(
         publishResult.failedRelays.any { it.first == "wss://rejecting.example.com" },
-        "Failed relay should be rejecting")
+        "Failed relay should be rejecting",
+    )
   }
 }

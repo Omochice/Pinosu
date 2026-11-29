@@ -50,7 +50,8 @@ constructor(@param:ApplicationContext private val context: Context) {
 
   private val _bootstrapRelaysFlow =
       MutableStateFlow(
-          getBootstrapRelays() ?: Nip65RelayListFetcherImpl.DEFAULT_BOOTSTRAP_RELAY_URLS)
+          getBootstrapRelays() ?: Nip65RelayListFetcherImpl.DEFAULT_BOOTSTRAP_RELAY_URLS
+      )
 
   /**
    * Observable StateFlow of bootstrap relay URLs (defaults are used when user has not configured)

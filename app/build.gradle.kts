@@ -161,12 +161,14 @@ dependencies {
   constraints {
     androidTestImplementation(libs.androidx.test.espresso.core) {
       because(
-          "espresso-core <3.7.0 calls the removed InputManager.getInstance and crashes on API 37")
+          "espresso-core <3.7.0 calls the removed InputManager.getInstance and crashes on API 37"
+      )
     }
     ksp(libs.kotlin.metadata.jvm) {
       because(
           "hilt-compiler pulls an older kotlin-metadata-jvm that cannot read Kotlin 2.3+ metadata" +
-              " (https://github.com/google/dagger/issues/5001)")
+              " (https://github.com/google/dagger/issues/5001)"
+      )
     }
   }
 }
@@ -234,14 +236,16 @@ tasks.register<JacocoReport>("jacocoInstrumentationTestReport") {
 
   val classTree =
       fileTree(
-          "${layout.buildDirectory.get()}/intermediates/classes/debug/transformDebugClassesWithAsm/dirs") {
-            exclude(fileFilter)
-          }
+          "${layout.buildDirectory.get()}/intermediates/classes/debug/transformDebugClassesWithAsm/dirs"
+      ) {
+        exclude(fileFilter)
+      }
 
   sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
   classDirectories.setFrom(classTree)
   executionData.setFrom(
       fileTree(layout.buildDirectory) {
         include("outputs/code_coverage/debugAndroidTest/connected/**/*.ec")
-      })
+      }
+  )
 }

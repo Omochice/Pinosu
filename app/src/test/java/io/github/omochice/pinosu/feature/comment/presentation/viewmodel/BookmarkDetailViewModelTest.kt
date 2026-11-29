@@ -56,7 +56,11 @@ class BookmarkDetailViewModelTest {
     coEvery { profileFetcher.fetchProfiles(any()) } returns emptyMap()
     viewModel =
         BookmarkDetailViewModel(
-            getCommentsUseCase, postCommentUseCase, nip55SignerClient, profileFetcher)
+            getCommentsUseCase,
+            postCommentUseCase,
+            nip55SignerClient,
+            profileFetcher,
+        )
   }
 
   @AfterTest
@@ -82,7 +86,12 @@ class BookmarkDetailViewModelTest {
         val comments =
             listOf(
                 Comment(
-                    id = "c1", content = "Hello", authorPubkey = "p1", createdAt = 1_700_000_000L))
+                    id = "c1",
+                    content = "Hello",
+                    authorPubkey = "p1",
+                    createdAt = 1_700_000_000L,
+                )
+            )
 
         coEvery {
           getCommentsUseCase(
@@ -90,7 +99,8 @@ class BookmarkDetailViewModelTest {
               identifier = "example.com",
               rootEventId = "evt-1",
               authorContent = "My note",
-              authorCreatedAt = 1_699_999_999L)
+              authorCreatedAt = 1_699_999_999L,
+          )
         } returns Result.success(comments)
 
         viewModel.loadComments(
@@ -98,7 +108,8 @@ class BookmarkDetailViewModelTest {
             identifier = "example.com",
             rootEventId = "evt-1",
             authorContent = "My note",
-            authorCreatedAt = 1_699_999_999L)
+            authorCreatedAt = 1_699_999_999L,
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.first()
@@ -118,7 +129,8 @@ class BookmarkDetailViewModelTest {
             identifier = "d",
             rootEventId = "e",
             authorContent = "",
-            authorCreatedAt = 0L)
+            authorCreatedAt = 0L,
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.first()
@@ -136,10 +148,15 @@ class BookmarkDetailViewModelTest {
                 id = "author-content-evt-1",
                 content = "Author note",
                 authorPubkey = "author-pk",
-                createdAt = 1_699_999_999L)
+                createdAt = 1_699_999_999L,
+            )
         val relayComment =
             Comment(
-                id = "c1", content = "Reply", authorPubkey = "other-pk", createdAt = 1_700_000_000L)
+                id = "c1",
+                content = "Reply",
+                authorPubkey = "other-pk",
+                createdAt = 1_700_000_000L,
+            )
 
         coEvery { getCommentsUseCase(any(), any(), any(), any(), any()) } returns
             Result.success(listOf(authorComment, relayComment))
@@ -149,7 +166,8 @@ class BookmarkDetailViewModelTest {
             identifier = "example.com",
             rootEventId = "evt-1",
             authorContent = "Author note",
-            authorCreatedAt = 1_699_999_999L)
+            authorCreatedAt = 1_699_999_999L,
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.first()
@@ -177,7 +195,8 @@ class BookmarkDetailViewModelTest {
                 createdAt = 1_700_000_000L,
                 kind = 1111,
                 tags = emptyList(),
-                content = "My comment")
+                content = "My comment",
+            )
         val mockIntent = mockk<Intent>()
 
         coEvery {
@@ -185,7 +204,8 @@ class BookmarkDetailViewModelTest {
               content = "My comment",
               rootPubkey = "root-pk",
               identifier = "example.com",
-              rootEventId = "evt-1")
+              rootEventId = "evt-1",
+          )
         } returns Result.success(unsignedEvent)
         every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
 
@@ -194,9 +214,12 @@ class BookmarkDetailViewModelTest {
 
         var receivedIntent: Intent? = null
         viewModel.prepareSignCommentIntent(
-            rootPubkey = "root-pk", identifier = "example.com", rootEventId = "evt-1") {
-              receivedIntent = it
-            }
+            rootPubkey = "root-pk",
+            identifier = "example.com",
+            rootEventId = "evt-1",
+        ) {
+          receivedIntent = it
+        }
         advanceUntilIdle()
 
         assertEquals(mockIntent, receivedIntent)
@@ -270,19 +293,24 @@ class BookmarkDetailViewModelTest {
                     id = "c1",
                     content = "Hello",
                     authorPubkey = "commenter-pk",
-                    createdAt = 1_700_000_000L))
+                    createdAt = 1_700_000_000L,
+                )
+            )
         val profileMap =
             mapOf(
                 "author-pk" to
                     UserProfile(
                         pubkey = "author-pk",
                         name = "Author",
-                        picture = "https://example.com/author.png"),
+                        picture = "https://example.com/author.png",
+                    ),
                 "commenter-pk" to
                     UserProfile(
                         pubkey = "commenter-pk",
                         name = "Commenter",
-                        picture = "https://example.com/commenter.png"))
+                        picture = "https://example.com/commenter.png",
+                    ),
+            )
 
         coEvery { getCommentsUseCase(any(), any(), any(), any(), any()) } returns
             Result.success(comments)
@@ -293,7 +321,8 @@ class BookmarkDetailViewModelTest {
             identifier = "example.com",
             rootEventId = "evt-1",
             authorContent = "",
-            authorCreatedAt = 0L)
+            authorCreatedAt = 0L,
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.first()

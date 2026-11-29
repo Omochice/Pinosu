@@ -21,7 +21,8 @@ class Nip01ProfileParserTest {
             tags = emptyList(),
             content =
                 """{"name":"Alice","picture":"https://example.com/avatar.png","about":"Hello"}""",
-            sig = "sig1")
+            sig = "sig1",
+        )
 
     val profile = parser.parseProfileEvent(event)
 
@@ -41,7 +42,8 @@ class Nip01ProfileParserTest {
             kind = 1,
             tags = emptyList(),
             content = """{"name":"Alice","picture":"https://example.com/avatar.png"}""",
-            sig = "sig2")
+            sig = "sig2",
+        )
 
     assertNull(parser.parseProfileEvent(event))
   }
@@ -56,7 +58,8 @@ class Nip01ProfileParserTest {
             kind = 0,
             tags = emptyList(),
             content = """{"name":"Bob"}""",
-            sig = "sig3")
+            sig = "sig3",
+        )
 
     val profile = parser.parseProfileEvent(event)
 
@@ -76,7 +79,8 @@ class Nip01ProfileParserTest {
             kind = 0,
             tags = emptyList(),
             content = "not valid json",
-            sig = "sig4")
+            sig = "sig4",
+        )
 
     assertNull(parser.parseProfileEvent(event))
   }

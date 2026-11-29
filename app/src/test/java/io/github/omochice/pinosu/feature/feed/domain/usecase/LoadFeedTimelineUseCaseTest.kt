@@ -42,7 +42,8 @@ class LoadFeedTimelineUseCaseTest {
     useCase =
         LoadFeedTimelineUseCaseImpl(
             LoadFeedSubscriptionsUseCaseImpl(subscriptionRepository, getLoginStateUseCase),
-            feedRepository)
+            feedRepository,
+        )
     coEvery { getLoginStateUseCase() } returns User(Pubkey.parse(VALID_NPUB)!!)
   }
 
@@ -152,7 +153,8 @@ class LoadFeedTimelineUseCaseTest {
 
     assertEquals(
         FeedTimeline(items = listOf(b), failedFeeds = listOf(FeedFetchFailure(FEED_A, error))),
-        result.getOrNull())
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -169,8 +171,10 @@ class LoadFeedTimelineUseCaseTest {
         FeedTimeline(
             items = emptyList(),
             failedFeeds =
-                listOf(FeedFetchFailure(FEED_A, errorA), FeedFetchFailure(FEED_B, errorB))),
-        result.getOrNull())
+                listOf(FeedFetchFailure(FEED_A, errorA), FeedFetchFailure(FEED_B, errorB)),
+        ),
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -217,7 +221,8 @@ class LoadFeedTimelineUseCaseTest {
 
     assertEquals(
         listOf("a" to "Tech", "b" to null),
-        result.getOrNull()?.items?.map { it.id to it.feedCategory })
+        result.getOrNull()?.items?.map { it.id to it.feedCategory },
+    )
   }
 
   @Test
@@ -241,7 +246,8 @@ class LoadFeedTimelineUseCaseTest {
 
     assertEquals(
         listOf(FeedFetchFailure(FEED_A, error, "Tech"), FeedFetchFailure(FEED_B, error, null)),
-        result.getOrNull()?.failedFeeds)
+        result.getOrNull()?.failedFeeds,
+    )
   }
 
   @Test
@@ -251,7 +257,8 @@ class LoadFeedTimelineUseCaseTest {
             FeedSubscription(FEED_A, "Tech"),
             FeedSubscription(FEED_B),
             FeedSubscription(FEED_C, "News"),
-            FeedSubscription(FEED_D, "Tech"))
+            FeedSubscription(FEED_D, "Tech"),
+        )
         coEvery { feedRepository.fetchFeed(any(), any()) } returns
             Result.failure(IOException("down"))
 
@@ -278,7 +285,8 @@ class LoadFeedTimelineUseCaseTest {
   private fun givenSubscriptions(vararg feedUrls: String) {
     coEvery { subscriptionRepository.loadSubscriptionList(any()) } returns
         FeedSubscriptionLoadResult.Found(
-            FeedSubscriptionList(feedUrls.map(::FeedSubscription), createdAt = 1L))
+            FeedSubscriptionList(feedUrls.map(::FeedSubscription), createdAt = 1L)
+        )
   }
 
   private fun givenFeed(feedUrl: String, vararg items: FeedItem) {
@@ -294,7 +302,8 @@ class LoadFeedTimelineUseCaseTest {
           title = id,
           link = null,
           publishedAt = publishedAt?.let(Instant::parse),
-          summary = "")
+          summary = "",
+      )
 
   private companion object {
     const val VALID_NPUB = "npub1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4hl3lg"

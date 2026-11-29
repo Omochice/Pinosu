@@ -38,6 +38,7 @@ class ReadOnlyLoginUseCaseImpl @Inject constructor(private val authRepository: A
         .saveLoginState(user, LoginMode.ReadOnly)
         .fold(
             onSuccess = { Result.success(user) },
-            onFailure = { Result.failure(LoginError.UnknownError(it)) })
+            onFailure = { Result.failure(LoginError.UnknownError(it)) },
+        )
   }
 }

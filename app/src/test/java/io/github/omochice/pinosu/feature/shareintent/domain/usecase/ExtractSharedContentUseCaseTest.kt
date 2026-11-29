@@ -202,7 +202,9 @@ class ExtractSharedContentUseCaseTest {
 
     val result = useCase(intent)
     assertEquals(
-        SharedContent(url = "https://example.com/path", comment = "See for details"), result)
+        SharedContent(url = "https://example.com/path", comment = "See for details"),
+        result,
+    )
   }
 
   @Test
@@ -228,7 +230,8 @@ class ExtractSharedContentUseCaseTest {
     val result = useCase(intent)
     assertEquals(
         SharedContent(url = "https://example.com/article", comment = "Great read (), recommended"),
-        result)
+        result,
+    )
   }
 
   @Test
@@ -254,7 +257,8 @@ class ExtractSharedContentUseCaseTest {
     val result = useCase(intent)
     assertEquals(
         SharedContent(url = "https://en.wikipedia.org/wiki/Nostr_(protocol)", comment = null),
-        result)
+        result,
+    )
   }
 
   @Test
@@ -267,7 +271,9 @@ class ExtractSharedContentUseCaseTest {
 
     val result = useCase(intent)
     assertEquals(
-        SharedContent(url = "https://example.com/a?v=1", comment = "check this nice"), result)
+        SharedContent(url = "https://example.com/a?v=1", comment = "check this nice"),
+        result,
+    )
   }
 
   @Test
@@ -280,6 +286,8 @@ class ExtractSharedContentUseCaseTest {
 
     val result = useCase(intent)
     assertEquals(
-        SharedContent(url = "https://example.com/p?q=1&r=2", comment = "Check out"), result)
+        SharedContent(url = "https://example.com/p?q=1&r=2", comment = "Check out"),
+        result,
+    )
   }
 }

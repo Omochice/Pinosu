@@ -54,7 +54,12 @@ class FeedViewModelReadItemsTest {
 
   private fun createViewModel() =
       FeedViewModel(
-          loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
+          loadFeedTimeline,
+          loadedItems,
+          readItems,
+          readItemVisibility,
+          observeDisplayMode,
+      )
 
   private fun shownIn(viewModel: FeedViewModel, category: String? = null): List<FeedItem> =
       (viewModel.uiState.value.contentIn(category) as FeedUiState.Content.Loaded).items
@@ -259,7 +264,8 @@ class FeedViewModelReadItemsTest {
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
-        viewModel.uiState.value.contentIn(null))
+        viewModel.uiState.value.contentIn(null),
+    )
   }
 
   @Test
@@ -274,7 +280,8 @@ class FeedViewModelReadItemsTest {
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
-        viewModel.uiState.value.contentIn(null))
+        viewModel.uiState.value.contentIn(null),
+    )
   }
 
   @Test
@@ -289,12 +296,16 @@ class FeedViewModelReadItemsTest {
     assertEquals(
         FeedUiState.Content.AllRead(listOf(TECH_FAILURE)),
         state.contentIn("Tech"),
-        "the failure of the tab stays next to the all read notice")
+        "the failure of the tab stays next to the all read notice",
+    )
     assertEquals(
-        FeedUiState.Content.Loaded(listOf(NEWS_ITEM), emptyList()), state.contentIn("News"))
+        FeedUiState.Content.Loaded(listOf(NEWS_ITEM), emptyList()),
+        state.contentIn("News"),
+    )
     assertEquals(
         FeedUiState.Content.Loaded(listOf(NEWS_ITEM, ITEM), listOf(TECH_FAILURE)),
-        state.contentIn(null))
+        state.contentIn(null),
+    )
   }
 
   @Test
@@ -308,7 +319,8 @@ class FeedViewModelReadItemsTest {
 
     assertEquals(
         FeedUiState.Content.Loaded(emptyList(), emptyList()),
-        viewModel.uiState.value.contentIn("Quiet"))
+        viewModel.uiState.value.contentIn("Quiet"),
+    )
   }
 
   @Test
@@ -637,16 +649,25 @@ class FeedViewModelReadItemsTest {
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")
     val TECH_ITEM =
         ITEM.copy(
-            id = "t", feedUrl = "https://tech.example/feed", title = "Tech", feedCategory = "Tech")
+            id = "t",
+            feedUrl = "https://tech.example/feed",
+            title = "Tech",
+            feedCategory = "Tech",
+        )
     val NEWS_ITEM =
         ITEM.copy(
-            id = "n", feedUrl = "https://news.example/feed", title = "News", feedCategory = "News")
+            id = "n",
+            feedUrl = "https://news.example/feed",
+            title = "News",
+            feedCategory = "News",
+        )
     val TECH_FAILURE =
         FeedFetchFailure("https://broken-tech.example/feed", IOException("timeout"), "Tech")
     val CATEGORIZED =
         FeedTimeline(
             items = listOf(TECH_ITEM, NEWS_ITEM, ITEM),
             failedFeeds = listOf(TECH_FAILURE),
-            categories = listOf("Tech", "News"))
+            categories = listOf("Tech", "News"),
+        )
   }
 }

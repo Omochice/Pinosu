@@ -57,5 +57,6 @@ fun TabIndicatorScope.PagerSyncedTabIndicator(pagerState: PagerState) {
                 }
               }
               .testTag("tabIndicator"),
-      width = Dp.Unspecified)
+      width = Dp.Unspecified,
+  )
 }

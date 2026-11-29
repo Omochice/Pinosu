@@ -27,14 +27,16 @@ class PostBookmarkScreenTest {
                   title = "Title",
                   categories = "tech",
                   comment = "Comment",
-                  isEditMode = true),
+                  isEditMode = true,
+              ),
           onUrlChange = { urlChanged = true },
           onTitleChange = {},
           onCategoriesChange = {},
           onCommentChange = {},
           onPostClick = {},
           onNavigateBack = {},
-          onDismissError = {})
+          onDismissError = {},
+      )
     }
 
     composeTestRule.onNodeWithTag(URL_FIELD_TEST_TAG).assertIsDisplayed()
@@ -52,7 +54,8 @@ class PostBookmarkScreenTest {
           onCommentChange = {},
           onPostClick = {},
           onNavigateBack = {},
-          onDismissError = {})
+          onDismissError = {},
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.title_edit_bookmark)).assertExists()
@@ -69,7 +72,8 @@ class PostBookmarkScreenTest {
           onCommentChange = {},
           onPostClick = {},
           onNavigateBack = {},
-          onDismissError = {})
+          onDismissError = {},
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.title_post_bookmark)).assertExists()

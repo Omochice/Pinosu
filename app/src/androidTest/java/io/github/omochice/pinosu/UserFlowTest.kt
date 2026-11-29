@@ -94,8 +94,8 @@ class UserFlowTest {
     val testUser =
         User(
             pubkey =
-                requireNotNull(
-                    Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a")))
+                requireNotNull(Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a"))
+        )
     coEvery { mockLocalAuthDataSource.getUser() } returns testUser
     coEvery { mockLocalAuthDataSource.clearLoginState() } returns Unit
 
@@ -134,8 +134,8 @@ class UserFlowTest {
     val testUser =
         User(
             pubkey =
-                requireNotNull(
-                    Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a")))
+                requireNotNull(Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a"))
+        )
     coEvery { mockLocalAuthDataSource.getUser() } returns testUser
 
     composeTestRule.activityRule.scenario.recreate()

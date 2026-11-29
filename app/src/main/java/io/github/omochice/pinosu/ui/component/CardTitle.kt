@@ -15,5 +15,6 @@ fun CardTitle(text: String) {
       style = MaterialTheme.typography.titleMedium,
       color = MaterialTheme.colorScheme.primary,
       maxLines = CARD_TITLE_MAX_LINES,
-      overflow = TextOverflow.Ellipsis)
+      overflow = TextOverflow.Ellipsis,
+  )
 }

@@ -73,9 +73,11 @@ class RelayCommentRepositoryTest {
                     listOf("A", "39701:abc123:example.com/article"),
                     listOf("E", "event123"),
                     listOf("K", "39701"),
-                    listOf("P", "abc123")),
+                    listOf("P", "abc123"),
+                ),
             content = "Nice bookmark!",
-            sig = "dummy-sig")
+            sig = "dummy-sig",
+        )
 
     coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns listOf(event)
 
@@ -120,7 +122,8 @@ class RelayCommentRepositoryTest {
             content = "My comment",
             rootPubkey = "root-pubkey",
             identifier = "example.com/article",
-            rootEventId = "root-event-id")
+            rootEventId = "root-event-id",
+        )
 
     assertEquals(1111, event.kind)
     assertEquals("My comment", event.content)
@@ -146,7 +149,8 @@ class RelayCommentRepositoryTest {
         PublishResult(
             eventId = "abc",
             successfulRelays = listOf("wss://relay.test.com"),
-            failedRelays = emptyList())
+            failedRelays = emptyList(),
+        )
 
     coEvery { relayPool.publishEvent(any(), signedJson, any()) } returns
         Result.success(expectedResult)
@@ -168,7 +172,8 @@ class RelayCommentRepositoryTest {
             kind = 1,
             tags = emptyList(),
             content = "Hello world",
-            sig = "dummy-sig")
+            sig = "dummy-sig",
+        )
 
     val filtersSlot = slot<List<String>>()
     coEvery { relayPool.subscribeWithTimeout(any(), capture(filtersSlot), any()) } returns
@@ -197,7 +202,8 @@ class RelayCommentRepositoryTest {
             content = "My comment",
             rootPubkey = "root-pubkey",
             identifier = "example.com/article",
-            rootEventId = "root-event-id")
+            rootEventId = "root-event-id",
+        )
 
     val clientTags = event.tags.filter { it.isNotEmpty() && it[0] == "client" }
     assertEquals(1, clientTags.size, "Should have exactly one client tag")
@@ -214,7 +220,8 @@ class RelayCommentRepositoryTest {
             content = "My comment",
             rootPubkey = "root-pubkey",
             identifier = "example.com/article",
-            rootEventId = "root-event-id")
+            rootEventId = "root-event-id",
+        )
 
     val clientTags = event.tags.filter { it.isNotEmpty() && it[0] == "client" }
     assertTrue(clientTags.isEmpty(), "Should not have client tag")

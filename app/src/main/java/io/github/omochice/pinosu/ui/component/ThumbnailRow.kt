@@ -29,7 +29,8 @@ fun ThumbnailRow(
     OgpThumbnail(
         imageUrl = imageUrl,
         contentDescription = contentDescription,
-        modifier = imageModifier.size(80.dp))
+        modifier = imageModifier.size(80.dp),
+    )
     Spacer(modifier = Modifier.width(12.dp))
     content()
   }

@@ -51,7 +51,8 @@ class LocalAuthDataSourceTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://relay1.example.com", read = true, write = true),
-            RelayConfig(url = "wss://relay2.example.com", read = true, write = false))
+            RelayConfig(url = "wss://relay2.example.com", read = true, write = false),
+        )
 
     localAuthDataSource.saveRelayList(relays)
     val result = localAuthDataSource.getRelayList()
@@ -71,7 +72,8 @@ class LocalAuthDataSourceTest {
     val relays =
         listOf(
             RelayConfig(url = "wss://relay1.example.com", read = true, write = true),
-            RelayConfig(url = "wss://relay2.example.com", read = true, write = false))
+            RelayConfig(url = "wss://relay2.example.com", read = true, write = false),
+        )
     dataFlow.value = AuthData(relayList = relays)
 
     val result = localAuthDataSource.getRelayList()

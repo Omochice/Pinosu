@@ -133,7 +133,8 @@ class MainScreenTest {
       MainScreen(
           uiState = loggingOutState,
           onLogout = {},
-          onNavigateToLogin = { navigateToLoginCalled = true })
+          onNavigateToLogin = { navigateToLoginCalled = true },
+      )
     }
 
     composeTestRule.waitForIdle()
@@ -150,7 +151,8 @@ class MainScreenTest {
       MainScreen(
           uiState = notLoggedInState,
           onLogout = {},
-          onNavigateToLogin = { navigateToLoginCalled = true })
+          onNavigateToLogin = { navigateToLoginCalled = true },
+      )
     }
 
     composeTestRule.waitForIdle()

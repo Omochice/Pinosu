@@ -22,7 +22,7 @@ class BookmarkItemCardTest {
 
   private fun bookmark(
       rawJson: String? = "{\"id\":\"abc\",\"kind\":39701}",
-      dTag: String? = "abc"
+      dTag: String? = "abc",
   ) =
       BookmarkItem(
           type = "event",
@@ -37,7 +37,9 @@ class BookmarkItemCardTest {
                   content = "hello",
                   author = "def",
                   createdAt = 1000L,
-                  tags = dTag?.let { listOf(listOf(NipB0.Tag.IDENTIFIER, it)) } ?: emptyList()))
+                  tags = dTag?.let { listOf(listOf(NipB0.Tag.IDENTIFIER, it)) } ?: emptyList(),
+              ),
+      )
 
   @Test
   fun longPressOpensDropdownMenuWithCopyRawJsonItem() {
@@ -57,7 +59,11 @@ class BookmarkItemCardTest {
 
     composeTestRule.setContent {
       BookmarkItemCard(
-          bookmark = target, onClick = {}, onLongPress = {}, onCopyNostrLink = { captured = it })
+          bookmark = target,
+          onClick = {},
+          onLongPress = {},
+          onCopyNostrLink = { captured = it },
+      )
     }
 
     composeTestRule.onNodeWithText("Test Bookmark").performTouchInput { longClick() }
@@ -70,7 +76,11 @@ class BookmarkItemCardTest {
   fun copyNostrLinkItemIsHiddenWhenCallbackIsNull() {
     composeTestRule.setContent {
       BookmarkItemCard(
-          bookmark = bookmark(), onClick = {}, onLongPress = {}, onCopyNostrLink = null)
+          bookmark = bookmark(),
+          onClick = {},
+          onLongPress = {},
+          onCopyNostrLink = null,
+      )
     }
 
     composeTestRule.onNodeWithText("Test Bookmark").performTouchInput { longClick() }
@@ -87,7 +97,8 @@ class BookmarkItemCardTest {
           bookmark = bookmark(rawJson = null),
           onClick = {},
           onLongPress = null,
-          onCopyNostrLink = { /* keep menu populated */ })
+          onCopyNostrLink = { /* keep menu populated */ },
+      )
     }
 
     composeTestRule.onNodeWithText("Test Bookmark").performTouchInput { longClick() }

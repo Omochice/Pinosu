@@ -26,7 +26,8 @@ class FeedSubscriptionListCodecTest {
             listOf("url", FEED_A),
             listOf("url", FEED_B),
         ),
-        event.tags)
+        event.tags,
+    )
   }
 
   @Test
@@ -91,7 +92,8 @@ class FeedSubscriptionListCodecTest {
 
     assertEquals(
         FeedSubscriptionList(listOf(FeedSubscription(FEED_A), FeedSubscription(FEED_B)), NOW),
-        decoded)
+        decoded,
+    )
   }
 
   @Test
@@ -105,7 +107,8 @@ class FeedSubscriptionListCodecTest {
                     listOf("url", ""),
                     listOf("url", FEED_A),
                     listOf("url", FEED_B),
-                ))
+                )
+        )
 
     assertEquals(listOf(FEED_B, FEED_A), decodedUrls(event))
   }
@@ -121,7 +124,8 @@ class FeedSubscriptionListCodecTest {
                     listOf("url"),
                     listOf("client", "Pinosu"),
                     listOf("url", FEED_A),
-                ))
+                )
+        )
 
     assertEquals(listOf(FEED_A), decodedUrls(event))
   }
@@ -158,7 +162,8 @@ class FeedSubscriptionListCodecTest {
             listOf("url", FEED_A, "Tech"),
             listOf("url", FEED_B),
         ),
-        event.tags)
+        event.tags,
+    )
   }
 
   @Test
@@ -168,7 +173,8 @@ class FeedSubscriptionListCodecTest {
 
     assertEquals(
         listOf(listOf("url", FEED_A, "Tech"), listOf("url", FEED_B)),
-        event.tags.filter { it.first() == "url" })
+        event.tags.filter { it.first() == "url" },
+    )
   }
 
   @Test
@@ -188,11 +194,13 @@ class FeedSubscriptionListCodecTest {
                     listOf("d", "pinosu/rss-subscriptions"),
                     listOf("url", FEED_A),
                     listOf("url", FEED_B),
-                ))
+                )
+        )
 
     assertEquals(
         listOf(FeedSubscription(FEED_A, null), FeedSubscription(FEED_B, null)),
-        codec.decode(event, AUTHOR)?.feeds)
+        codec.decode(event, AUTHOR)?.feeds,
+    )
   }
 
   @Test
@@ -204,11 +212,13 @@ class FeedSubscriptionListCodecTest {
                     listOf("d", "pinosu/rss-subscriptions"),
                     listOf("url", FEED_A, "Tech"),
                     listOf("url", FEED_B),
-                ))
+                )
+        )
 
     assertEquals(
         listOf(FeedSubscription(FEED_A, "Tech"), FeedSubscription(FEED_B, null)),
-        codec.decode(event, AUTHOR)?.feeds)
+        codec.decode(event, AUTHOR)?.feeds,
+    )
   }
 
   @Test
@@ -220,11 +230,13 @@ class FeedSubscriptionListCodecTest {
                     listOf("d", "pinosu/rss-subscriptions"),
                     listOf("url", FEED_A, " Tech  "),
                     listOf("url", FEED_B, "  "),
-                ))
+                )
+        )
 
     assertEquals(
         listOf(FeedSubscription(FEED_A, "Tech"), FeedSubscription(FEED_B, null)),
-        codec.decode(event, AUTHOR)?.feeds)
+        codec.decode(event, AUTHOR)?.feeds,
+    )
   }
 
   @Test
@@ -237,11 +249,13 @@ class FeedSubscriptionListCodecTest {
                     listOf("url", FEED_A),
                     listOf("url", FEED_B, "News"),
                     listOf("url", FEED_A, "Tech"),
-                ))
+                )
+        )
 
     assertEquals(
         listOf(FeedSubscription(FEED_A, null), FeedSubscription(FEED_B, "News")),
-        codec.decode(event, AUTHOR)?.feeds)
+        codec.decode(event, AUTHOR)?.feeds,
+    )
   }
 
   @Test
@@ -250,7 +264,8 @@ class FeedSubscriptionListCodecTest {
         listOf(
             FeedSubscription(FEED_A, "Tech"),
             FeedSubscription(FEED_B, null),
-            FeedSubscription(FEED_C, "日本語 ニュース"))
+            FeedSubscription(FEED_C, "日本語 ニュース"),
+        )
 
     val decoded = codec.decode(signed(encodeFeeds(feeds)), AUTHOR)
 
@@ -267,7 +282,12 @@ class FeedSubscriptionListCodecTest {
       includeClientTag: Boolean = false,
   ): UnsignedNostrEvent =
       codec.encode(
-          AUTHOR, feedUrls.map(::FeedSubscription), now, previousCreatedAt, includeClientTag)
+          AUTHOR,
+          feedUrls.map(::FeedSubscription),
+          now,
+          previousCreatedAt,
+          includeClientTag,
+      )
 
   private fun decodedUrls(event: NostrEvent): List<String>? =
       codec.decode(event, AUTHOR)?.feeds?.map { it.url }
@@ -283,7 +303,8 @@ class FeedSubscriptionListCodecTest {
           kind = event.kind,
           tags = event.tags,
           content = event.content,
-          sig = "sig")
+          sig = "sig",
+      )
 
   private fun listEvent(
       pubkey: String = AUTHOR,
@@ -298,7 +319,8 @@ class FeedSubscriptionListCodecTest {
           kind = kind,
           tags = tags,
           content = "",
-          sig = "sig")
+          sig = "sig",
+      )
 
   private companion object {
     val AUTHOR = "a".repeat(64)

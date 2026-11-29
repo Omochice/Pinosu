@@ -29,9 +29,10 @@ object DataStoreModule {
   @Singleton
   fun provideAuthDataStore(
       @ApplicationContext context: Context,
-      tinkKeyManager: TinkKeyManager
+      tinkKeyManager: TinkKeyManager,
   ): DataStore<AuthData> =
       DataStoreFactory.create(
           serializer = AuthDataSerializer(tinkKeyManager.getAead()),
-          produceFile = { File(context.filesDir, AUTH_DATA_STORE_FILE) })
+          produceFile = { File(context.filesDir, AUTH_DATA_STORE_FILE) },
+      )
 }

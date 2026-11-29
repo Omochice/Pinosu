@@ -46,7 +46,8 @@ class HttpFeedDiscoveryRepositoryTest {
     http.respond(
         PAGE_URL,
         FeedFixtures.html(
-            """<link rel="alternate" type="application/rss+xml" href="https://example.com/feed.xml">"""),
+            """<link rel="alternate" type="application/rss+xml" href="https://example.com/feed.xml">"""
+        ),
     )
     http.respond(FEED_URL, FeedFixtures.RSS, FeedFixtures.RSS_CONTENT_TYPE)
 
@@ -65,7 +66,8 @@ class HttpFeedDiscoveryRepositoryTest {
             <link rel="alternate" type="application/rss+xml" title="Posts" href="/posts.rss">
             <link rel="alternate" type="application/atom+xml" title="Comments" href="/comments.atom">
             """
-                .trimIndent()),
+                .trimIndent()
+        ),
     )
 
     val resolution = repository.resolve(PAGE_URL).getOrThrow()
@@ -75,7 +77,8 @@ class HttpFeedDiscoveryRepositoryTest {
             listOf(
                 FeedCandidate("https://example.com/posts.rss", "Posts"),
                 FeedCandidate("https://example.com/comments.atom", "Comments"),
-            )),
+            )
+        ),
         resolution,
     )
     assertEquals(1, http.requests.size)
@@ -100,7 +103,8 @@ class HttpFeedDiscoveryRepositoryTest {
             <link rel="alternate" type="application/rss+xml" href="feed.xml">
             <link rel="alternate" type="application/atom+xml" href="atom.xml">
             """
-                .trimIndent()),
+                .trimIndent()
+        ),
         finalUrl = "https://www.example.com/blog/",
     )
 
@@ -137,7 +141,8 @@ class HttpFeedDiscoveryRepositoryTest {
 
     val resolution =
         assertIs<FeedResolution.Direct>(
-            repository.resolve("http://example.com/feed.xml").getOrThrow())
+            repository.resolve("http://example.com/feed.xml").getOrThrow()
+        )
 
     assertEquals(FEED_URL, resolution.feedUrl)
     assertEquals(listOf("https"), http.requests.map { it.url.scheme })
@@ -167,7 +172,8 @@ class HttpFeedDiscoveryRepositoryTest {
     http.respond(
         PAGE_URL,
         FeedFixtures.html(
-            """<link rel="alternate" type="application/rss+xml" href="http://example.com/feed.xml">"""),
+            """<link rel="alternate" type="application/rss+xml" href="http://example.com/feed.xml">"""
+        ),
     )
     http.respond(FEED_URL, FeedFixtures.RSS, FeedFixtures.RSS_CONTENT_TYPE)
 

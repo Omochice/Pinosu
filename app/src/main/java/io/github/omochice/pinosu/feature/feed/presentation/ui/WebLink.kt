@@ -9,8 +9,9 @@ private val WEB_SCHEMES = listOf("http://", "https://")
  *
  * Feed links are checked again here, because any other scheme would hand control to another app.
  */
-internal fun isWebLink(url: String): Boolean =
-    WEB_SCHEMES.any { url.startsWith(it, ignoreCase = true) }
+internal fun isWebLink(url: String): Boolean = WEB_SCHEMES.any {
+  url.startsWith(it, ignoreCase = true)
+}
 
 /**
  * Open [url] in the browser when it is an HTTP(S) URL

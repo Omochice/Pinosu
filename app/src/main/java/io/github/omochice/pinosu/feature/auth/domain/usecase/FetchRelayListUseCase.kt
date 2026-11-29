@@ -42,7 +42,8 @@ constructor(
     val hexPubkey =
         Pubkey.parse(npubPubkey)?.hex
             ?: return Result.failure(
-                IllegalArgumentException("Invalid npub format: must be Bech32-encoded (npub1...)"))
+                IllegalArgumentException("Invalid npub format: must be Bech32-encoded (npub1...)")
+            )
 
     val fetchResult = fetcher.fetchRelayList(hexPubkey)
 

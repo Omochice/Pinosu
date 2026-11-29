@@ -51,7 +51,11 @@ class RelayBookmarkRepositoryTest {
     every { clientTagRepository.clientTagEnabledFlow } returns MutableStateFlow(true)
     repository =
         RelayBookmarkRepository(
-            relayPool, relayListProvider, urlMetadataFetcher, clientTagRepository)
+            relayPool,
+            relayListProvider,
+            urlMetadataFetcher,
+            clientTagRepository,
+        )
   }
 
   @Test
@@ -64,14 +68,16 @@ class RelayBookmarkRepositoryTest {
             kind = NipB0.KIND_BOOKMARK_LIST,
             tags = listOf(listOf("d", "example.com/article"), listOf("title", "Test Article")),
             content = "",
-            sig = "sig789")
+            sig = "sig789",
+        )
 
     coEvery { relayListProvider.getRelays() } returns
         listOf(RelayConfig(url = "wss://relay.example.com"))
     coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns listOf(event)
     coEvery { urlMetadataFetcher.fetchMetadata(any()) } returns
         Result.success(
-            UrlMetadata(title = "Fetched Title", imageUrl = "https://example.com/img.jpg"))
+            UrlMetadata(title = "Fetched Title", imageUrl = "https://example.com/img.jpg")
+        )
 
     val result = repository.getBookmarkList(TEST_VALID_NPUB)
 
@@ -88,7 +94,10 @@ class RelayBookmarkRepositoryTest {
     assertEquals("event123", deserializedEvent.id, "Deserialized event id should match")
     assertEquals("sig789", deserializedEvent.sig, "Deserialized event sig should match")
     assertEquals(
-        NipB0.KIND_BOOKMARK_LIST, deserializedEvent.kind, "Deserialized event kind should match")
+        NipB0.KIND_BOOKMARK_LIST,
+        deserializedEvent.kind,
+        "Deserialized event kind should match",
+    )
   }
 
   @Test
@@ -101,7 +110,8 @@ class RelayBookmarkRepositoryTest {
             kind = NipB0.KIND_BOOKMARK_LIST,
             tags = listOf(listOf("d", "example.com/page"), listOf("title", "Page Title")),
             content = "",
-            sig = "sig123")
+            sig = "sig123",
+        )
 
     coEvery { relayListProvider.getRelays() } returns
         listOf(RelayConfig(url = "wss://relay.example.com"))
@@ -117,7 +127,8 @@ class RelayBookmarkRepositoryTest {
     assertEquals(
         "https://example.com/ogp.jpg",
         items[0].imageUrl,
-        "imageUrl should be populated from metadata")
+        "imageUrl should be populated from metadata",
+    )
   }
 
   @Test
@@ -130,7 +141,8 @@ class RelayBookmarkRepositoryTest {
             kind = NipB0.KIND_BOOKMARK_LIST,
             tags = listOf(listOf("d", "example.com/fail"), listOf("title", "Fail Title")),
             content = "",
-            sig = "sig456")
+            sig = "sig456",
+        )
 
     coEvery { relayListProvider.getRelays() } returns
         listOf(RelayConfig(url = "wss://relay.example.com"))
@@ -157,7 +169,8 @@ class RelayBookmarkRepositoryTest {
             kind = NipB0.KIND_BOOKMARK_LIST,
             tags = listOf(listOf("r", "not-a-valid-url")),
             content = "",
-            sig = "sigInvalid")
+            sig = "sigInvalid",
+        )
 
     coEvery { relayListProvider.getRelays() } returns
         listOf(RelayConfig(url = "wss://relay.example.com"))
@@ -180,7 +193,8 @@ class RelayBookmarkRepositoryTest {
             kind = NipB0.KIND_BOOKMARK_LIST,
             tags = listOf(listOf("d", "example.com/old"), listOf("title", "Old Article")),
             content = "",
-            sig = "sigUntil")
+            sig = "sigUntil",
+        )
 
     coEvery { relayListProvider.getRelays() } returns
         listOf(RelayConfig(url = "wss://relay.example.com"))
@@ -193,7 +207,10 @@ class RelayBookmarkRepositoryTest {
 
     coVerify {
       relayPool.subscribeWithTimeout(
-          any(), match { it.single().contains("\"until\":$untilTimestamp") }, any())
+          any(),
+          match { it.single().contains("\"until\":$untilTimestamp") },
+          any(),
+      )
     }
   }
 
@@ -207,7 +224,8 @@ class RelayBookmarkRepositoryTest {
             kind = NipB0.KIND_BOOKMARK_LIST,
             tags = listOf(listOf("d", "example.com/new"), listOf("title", "New Article")),
             content = "",
-            sig = "sigNoUntil")
+            sig = "sigNoUntil",
+        )
 
     coEvery { relayListProvider.getRelays() } returns
         listOf(RelayConfig(url = "wss://relay.example.com"))
@@ -259,7 +277,8 @@ class RelayBookmarkRepositoryTest {
               kind = NipB0.KIND_BOOKMARK_LIST,
               tags = listOf(listOf("r", "not-a-valid-url")),
               content = "",
-              sig = "sig$i")
+              sig = "sig$i",
+          )
         }
 
     coEvery { relayListProvider.getRelays() } returns
@@ -272,7 +291,8 @@ class RelayBookmarkRepositoryTest {
     assertEquals(0, bookmarkList.items.size, "Events without a usable URL are not displayable")
     assertTrue(
         bookmarkList.hasMore,
-        "hasMore should be true based on the raw event count, not the displayable item count")
+        "hasMore should be true based on the raw event count, not the displayable item count",
+    )
   }
 
   @Test
@@ -286,7 +306,8 @@ class RelayBookmarkRepositoryTest {
                 kind = NipB0.KIND_BOOKMARK_LIST,
                 tags = listOf(listOf("d", "example.com/few"), listOf("title", "Few")),
                 content = "",
-                sig = "sigFew")
+                sig = "sigFew",
+            )
 
         coEvery { relayListProvider.getRelays() } returns
             listOf(RelayConfig(url = "wss://relay.example.com"))
@@ -310,7 +331,8 @@ class RelayBookmarkRepositoryTest {
             url = "https://example.com/article",
             title = "Test",
             categories = emptyList(),
-            comment = "")
+            comment = "",
+        )
 
     val clientTags = event.tags.filter { it.isNotEmpty() && it[0] == "client" }
     assertEquals(1, clientTags.size, "Should have exactly one client tag")
@@ -327,7 +349,8 @@ class RelayBookmarkRepositoryTest {
             url = "https://example.com/article",
             title = "Test",
             categories = emptyList(),
-            comment = "")
+            comment = "",
+        )
 
     val clientTags = event.tags.filter { it.isNotEmpty() && it[0] == "client" }
     assertTrue(clientTags.isEmpty(), "Should not have client tag")
@@ -341,7 +364,8 @@ class RelayBookmarkRepositoryTest {
             url = "https://example.com/a?utm_source=news&v=abc",
             title = "Test",
             categories = emptyList(),
-            comment = "")
+            comment = "",
+        )
 
     val dTag = event.tags.first { it.isNotEmpty() && it[0] == "d" }
     val rTag = event.tags.first { it.isNotEmpty() && it[0] == "r" }

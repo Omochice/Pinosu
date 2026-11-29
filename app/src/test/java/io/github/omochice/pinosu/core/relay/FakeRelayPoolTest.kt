@@ -25,7 +25,8 @@ class FakeRelayPoolTest {
         fakeRelayPool.subscribeWithTimeout(
             relays = listOf(RelayConfig("wss://relay.example.com")),
             filters = listOf("""{"kinds":[1]}"""),
-            timeoutMs = 1000)
+            timeoutMs = 1000,
+        )
 
     assertEquals(listOf(event), result)
   }
@@ -52,14 +53,16 @@ class FakeRelayPoolTest {
         PublishResult(
             eventId = "abc123",
             successfulRelays = listOf("wss://relay.example.com"),
-            failedRelays = emptyList())
+            failedRelays = emptyList(),
+        )
     fakeRelayPool.publishResult = Result.success(expectedResult)
 
     val result =
         fakeRelayPool.publishEvent(
             relays = listOf(RelayConfig("wss://relay.example.com", write = true)),
             signedEventJson = """{"id":"abc123"}""",
-            timeoutMs = 1000)
+            timeoutMs = 1000,
+        )
 
     assertTrue(result.isSuccess)
     assertEquals(expectedResult, result.getOrNull())
@@ -89,7 +92,8 @@ class FakeRelayPoolTest {
         fakeRelayPool.publishEvent(
             relays = listOf(RelayConfig("wss://relay.example.com", write = true)),
             signedEventJson = """{"id":"abc123"}""",
-            timeoutMs = 1000)
+            timeoutMs = 1000,
+        )
 
     assertTrue(result.isFailure)
     assertEquals("Network error", result.exceptionOrNull()?.message)
@@ -104,7 +108,8 @@ class FakeRelayPoolTest {
         RelayQueryResult(
             "wss://relay2.example.com",
             emptyList(),
-            RelayTermination.Closed("auth-required: login first"))
+            RelayTermination.Closed("auth-required: login first"),
+        )
     fakeRelayPool.queryResults[refused.relayUrl] = refused
     fakeRelayPool.queryResults[accepted.relayUrl] = accepted
 
@@ -113,9 +118,11 @@ class FakeRelayPoolTest {
             relays =
                 listOf(
                     RelayConfig("wss://relay1.example.com"),
-                    RelayConfig("wss://relay2.example.com")),
+                    RelayConfig("wss://relay2.example.com"),
+                ),
             filters = listOf("""{"kinds":[30078]}"""),
-            timeoutMs = 1000)
+            timeoutMs = 1000,
+        )
 
     assertEquals(listOf(accepted, refused), results)
   }
@@ -126,11 +133,13 @@ class FakeRelayPoolTest {
         fakeRelayPool.queryEachRelay(
             relays = listOf(RelayConfig("wss://relay.example.com")),
             filters = listOf("""{"kinds":[30078]}"""),
-            timeoutMs = 1000)
+            timeoutMs = 1000,
+        )
 
     assertEquals(
         listOf(RelayQueryResult("wss://relay.example.com", emptyList(), RelayTermination.Eose)),
-        results)
+        results,
+    )
   }
 
   @Test
@@ -142,7 +151,9 @@ class FakeRelayPoolTest {
     fakeRelayPool.queryEachRelay(relays, filters, timeoutMs)
 
     assertEquals(
-        listOf(FakeRelayPool.QueryCall(relays, filters, timeoutMs)), fakeRelayPool.queryCallArgs)
+        listOf(FakeRelayPool.QueryCall(relays, filters, timeoutMs)),
+        fakeRelayPool.queryCallArgs,
+    )
   }
 
   @Test
@@ -156,7 +167,9 @@ class FakeRelayPoolTest {
             PublishResult(
                 eventId = "test",
                 successfulRelays = listOf("wss://relay.example.com"),
-                failedRelays = emptyList()))
+                failedRelays = emptyList(),
+            )
+        )
     fakeRelayPool.subscribeWithTimeout(emptyList(), listOf("{}"), 1000)
     fakeRelayPool.queryEachRelay(emptyList(), listOf("{}"), 1000)
     fakeRelayPool.publishEvent(emptyList(), "{}", 1000)
@@ -178,6 +191,7 @@ class FakeRelayPoolTest {
         kind = 1,
         tags = emptyList(),
         content = "Test content",
-        sig = "dummy-sig")
+        sig = "dummy-sig",
+    )
   }
 }

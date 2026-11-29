@@ -38,7 +38,9 @@ class BookmarkScreenLongPressTest {
                   content = "hello",
                   author = "64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924",
                   createdAt = 1000,
-                  tags = listOf(listOf(NipB0.Tag.IDENTIFIER, "abc"))))
+                  tags = listOf(listOf(NipB0.Tag.IDENTIFIER, "abc")),
+              ),
+      )
 
   @Test
   fun selectingCopyRawJsonFromMenuInvokesCallbackWithRawJson() {
@@ -49,7 +51,8 @@ class BookmarkScreenLongPressTest {
           uiState = BookmarkUiState(local = BookmarkTabState(items = listOf(sampleBookmark))),
           onRefresh = {},
           onLoad = {},
-          onLongPressBookmark = { rawJson -> capturedRawJson = rawJson })
+          onLongPressBookmark = { rawJson -> capturedRawJson = rawJson },
+      )
     }
 
     composeTestRule.onNodeWithText("Test Bookmark").performTouchInput { longClick() }
@@ -58,7 +61,8 @@ class BookmarkScreenLongPressTest {
     assertEquals(
         sampleBookmark.rawJson,
         capturedRawJson,
-        "Tapping Copy raw JSON should pass rawJson to the callback")
+        "Tapping Copy raw JSON should pass rawJson to the callback",
+    )
   }
 
   @Test
@@ -70,7 +74,8 @@ class BookmarkScreenLongPressTest {
           uiState = BookmarkUiState(local = BookmarkTabState(items = listOf(sampleBookmark))),
           onRefresh = {},
           onLoad = {},
-          onCopyNostrLink = { encoded -> capturedNostrLink = encoded })
+          onCopyNostrLink = { encoded -> capturedNostrLink = encoded },
+      )
     }
 
     composeTestRule.onNodeWithText("Test Bookmark").performTouchInput { longClick() }
@@ -80,7 +85,8 @@ class BookmarkScreenLongPressTest {
         assertNotNull(capturedNostrLink, "Tapping Copy nostr link should invoke the callback")
     assertTrue(
         link.startsWith("nostr:naddr1"),
-        "Encoded value should be a nostr:naddr1 URI but was '$link'")
+        "Encoded value should be a nostr:naddr1 URI but was '$link'",
+    )
   }
 
   @Test
@@ -92,7 +98,8 @@ class BookmarkScreenLongPressTest {
       BookmarkScreen(
           uiState = BookmarkUiState(local = BookmarkTabState(items = listOf(bookmarkWithoutDTag))),
           onRefresh = {},
-          onLoad = {})
+          onLoad = {},
+      )
     }
 
     composeTestRule.onNodeWithText("Test Bookmark").performTouchInput { longClick() }

@@ -24,7 +24,8 @@ class WebLinkTest {
             "mailto:someone@example.com",
             "file:///sdcard/a",
             "/relative/path",
-            "")
+            "",
+        )
         .forEach { assertFalse(isWebLink(it), it) }
   }
 

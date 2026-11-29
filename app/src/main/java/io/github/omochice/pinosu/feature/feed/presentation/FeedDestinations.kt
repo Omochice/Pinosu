@@ -60,36 +60,44 @@ fun NavGraphBuilder.feedDestinations(
       enterTransition = { defaultEnterTransition },
       exitTransition = { defaultExitTransition },
       popEnterTransition = { defaultPopEnterTransition },
-      popExitTransition = { defaultPopExitTransition }) { backStackEntry ->
-        FeedTimelineDestination(
-            navController = navController,
-            backStackEntry = backStackEntry,
-            isLoggedIn = isLoggedIn(),
-            isReadOnly = isReadOnly(),
-            onOpenDrawer = onOpenDrawer)
-      }
+      popExitTransition = { defaultPopExitTransition },
+  ) { backStackEntry ->
+    FeedTimelineDestination(
+        navController = navController,
+        backStackEntry = backStackEntry,
+        isLoggedIn = isLoggedIn(),
+        isReadOnly = isReadOnly(),
+        onOpenDrawer = onOpenDrawer,
+    )
+  }
 
   composable<FeedSubscriptions>(
       enterTransition = { defaultEnterTransition },
       exitTransition = { defaultExitTransition },
       popEnterTransition = { defaultPopEnterTransition },
-      popExitTransition = { defaultPopExitTransition }) {
-        FeedSubscriptionsDestination(
-            navController = navController, isLoggedIn = isLoggedIn(), isReadOnly = isReadOnly())
-      }
+      popExitTransition = { defaultPopExitTransition },
+  ) {
+    FeedSubscriptionsDestination(
+        navController = navController,
+        isLoggedIn = isLoggedIn(),
+        isReadOnly = isReadOnly(),
+    )
+  }
 
   composable<FeedItemReader>(
       enterTransition = { defaultEnterTransition },
       exitTransition = { defaultExitTransition },
       popEnterTransition = { defaultPopEnterTransition },
-      popExitTransition = { defaultPopExitTransition }) { backStackEntry ->
-        FeedItemReaderDestination(
-            navController = navController,
-            backStackEntry = backStackEntry,
-            route = backStackEntry.toRoute<FeedItemReader>(),
-            isLoggedIn = isLoggedIn(),
-            isReadOnly = isReadOnly())
-      }
+      popExitTransition = { defaultPopExitTransition },
+  ) { backStackEntry ->
+    FeedItemReaderDestination(
+        navController = navController,
+        backStackEntry = backStackEntry,
+        route = backStackEntry.toRoute<FeedItemReader>(),
+        isLoggedIn = isLoggedIn(),
+        isReadOnly = isReadOnly(),
+    )
+  }
 }
 
 @Composable
@@ -129,7 +137,8 @@ private fun FeedTimelineDestination(
             onToggleReadItems = feedViewModel::toggleReadItems,
             onMarkRead = feedViewModel::markRead,
             onUndoMarkRead = feedViewModel::undoMarkRead,
-            onUndoDismissed = feedViewModel::dismissUndo)
+            onUndoDismissed = feedViewModel::dismissUndo,
+        )
       }
 
   FeedScreen(
@@ -150,7 +159,8 @@ private fun FeedTimelineDestination(
       onSelectCategory = feedViewModel::selectCategory,
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
-      readCallbacks = readCallbacks)
+      readCallbacks = readCallbacks,
+  )
 }
 
 @Composable
@@ -183,7 +193,8 @@ private fun FeedItemReaderDestination(
       onNavigateUp = { navController.navigateUp() },
       onBookmark = navController::navigateToPostBookmark,
       isReadOnly = isReadOnly,
-      imageUrl = item?.imageUrl ?: articleLink?.let(articleImages::get))
+      imageUrl = item?.imageUrl ?: articleLink?.let(articleImages::get),
+  )
 }
 
 private fun NavController.navigateToPostBookmark(link: String, title: String) {
@@ -233,7 +244,8 @@ private fun FeedSubscriptionsDestination(
             onMessageShown = viewModel::dismissMessage,
             onMarkAllRead = markFeedReadViewModel::markAllRead,
             onMarkReadOutcomeShown = markFeedReadViewModel::dismissOutcome,
-            onUndoMarkAllRead = markFeedReadViewModel::undo)
+            onUndoMarkAllRead = markFeedReadViewModel::undo,
+        )
       }
 
   LaunchedEffect(isLoggedIn) {
@@ -259,5 +271,6 @@ private fun FeedSubscriptionsDestination(
       uiState = uiState,
       callbacks = callbacks,
       isReadOnly = isReadOnly,
-      markReadState = markReadState)
+      markReadState = markReadState,
+  )
 }

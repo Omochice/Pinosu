@@ -44,7 +44,8 @@ class LoginScreenTest {
       LoginScreen(
           uiState = LoginUiState.Idle,
           onLoginButtonClick = { clicked = true },
-          onDismissDialog = {})
+          onDismissDialog = {},
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_login_with_nip55)).performClick()
 
@@ -77,7 +78,8 @@ class LoginScreenTest {
       LoginScreen(
           uiState = LoginUiState.Loading,
           onLoginButtonClick = { clickCount++ },
-          onDismissDialog = {})
+          onDismissDialog = {},
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_login_with_nip55)).performClick()
 
@@ -90,7 +92,8 @@ class LoginScreenTest {
       LoginScreen(
           uiState = LoginUiState.RequiresNip55Install,
           onLoginButtonClick = {},
-          onDismissDialog = {})
+          onDismissDialog = {},
+      )
     }
 
     composeTestRule
@@ -107,7 +110,8 @@ class LoginScreenTest {
       LoginScreen(
           uiState = LoginUiState.Error.NonRetryable("テストエラーメッセージ"),
           onLoginButtonClick = {},
-          onDismissDialog = {})
+          onDismissDialog = {},
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.dialog_title_error)).assertIsDisplayed()
@@ -122,7 +126,8 @@ class LoginScreenTest {
       LoginScreen(
           uiState = LoginUiState.RequiresNip55Install,
           onLoginButtonClick = {},
-          onDismissDialog = { dismissCalled = true })
+          onDismissDialog = { dismissCalled = true },
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_close)).performClick()
 
@@ -138,7 +143,8 @@ class LoginScreenTest {
           uiState = LoginUiState.RequiresNip55Install,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onInstallNip55Signer = { installCalled = true })
+          onInstallNip55Signer = { installCalled = true },
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_install)).performClick()
 
@@ -153,10 +159,12 @@ class LoginScreenTest {
       LoginScreen(
           uiState =
               LoginUiState.Error.Retryable(
-                  "Login process timed out. Please check the NIP-55 signer app and retry."),
+                  "Login process timed out. Please check the NIP-55 signer app and retry."
+              ),
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onRetry = { retryCalled = true })
+          onRetry = { retryCalled = true },
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_retry)).performClick()
 
@@ -170,7 +178,8 @@ class LoginScreenTest {
           uiState = LoginUiState.Success,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onLoginSuccess = {})
+          onLoginSuccess = {},
+      )
     }
 
     composeTestRule
@@ -187,7 +196,8 @@ class LoginScreenTest {
           uiState = LoginUiState.Success,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onLoginSuccess = { navigationTriggered = true })
+          onLoginSuccess = { navigationTriggered = true },
+      )
     }
 
     composeTestRule.waitUntil(timeoutMillis = 1000) { navigationTriggered }
@@ -203,12 +213,15 @@ class LoginScreenTest {
           uiState = LoginUiState.Idle,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onLoginSuccess = { navigationTriggered = true })
+          onLoginSuccess = { navigationTriggered = true },
+      )
     }
 
     composeTestRule.waitForIdle()
     assertFalse(
-        navigationTriggered, "Navigation should not be triggered when login is not successful")
+        navigationTriggered,
+        "Navigation should not be triggered when login is not successful",
+    )
   }
 
   @Test
@@ -217,7 +230,8 @@ class LoginScreenTest {
       LoginScreen(
           uiState = LoginUiState.Error.NonRetryable("ログインがキャンセルされました。再度お試しください。"),
           onLoginButtonClick = {},
-          onDismissDialog = {})
+          onDismissDialog = {},
+      )
     }
 
     composeTestRule.onNodeWithText("ログインがキャンセルされました。再度お試しください。").assertIsDisplayed()
@@ -232,7 +246,8 @@ class LoginScreenTest {
           uiState = LoginUiState.Idle,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onReadOnlyLoginSubmit = {})
+          onReadOnlyLoginSubmit = {},
+      )
     }
 
     composeTestRule
@@ -247,7 +262,8 @@ class LoginScreenTest {
           uiState = LoginUiState.Idle,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onReadOnlyLoginSubmit = {})
+          onReadOnlyLoginSubmit = {},
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.button_login_read_only)).performClick()
@@ -266,7 +282,8 @@ class LoginScreenTest {
           uiState = LoginUiState.Idle,
           onLoginButtonClick = {},
           onDismissDialog = {},
-          onReadOnlyLoginSubmit = { submittedNpub = it })
+          onReadOnlyLoginSubmit = { submittedNpub = it },
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.button_login_read_only)).performClick()
@@ -279,7 +296,9 @@ class LoginScreenTest {
                 .and(
                     androidx.compose.ui.test
                         .hasText("npub1…")
-                        .or(androidx.compose.ui.test.hasText(""))))
+                        .or(androidx.compose.ui.test.hasText(""))
+                )
+        )
         .performTextInput(npub)
 
     composeTestRule.onNodeWithText(getTestString(R.string.button_submit_read_only)).performClick()
@@ -293,9 +312,11 @@ class LoginScreenTest {
       LoginScreen(
           uiState =
               LoginUiState.Error.Retryable(
-                  "Login process timed out. Please check the NIP-55 signer app and retry."),
+                  "Login process timed out. Please check the NIP-55 signer app and retry."
+              ),
           onLoginButtonClick = {},
-          onDismissDialog = {})
+          onDismissDialog = {},
+      )
     }
 
     composeTestRule

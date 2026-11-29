@@ -77,47 +77,55 @@ fun AppInfoScreen(uiState: AppInfoUiState, onNavigateUp: () -> Unit) {
               IconButton(onClick = onNavigateUp) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Navigate up")
+                    contentDescription = "Navigate up",
+                )
               }
-            })
-      }) { paddingValues ->
-        Column(modifier = Modifier.padding(paddingValues).fillMaxSize().padding(16.dp)) {
-          Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Image(
-                bitmap = appIcon,
-                contentDescription = null,
-                modifier = Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)))
-          }
-
-          Spacer(modifier = Modifier.height(16.dp))
-
-          Text(
-              text = stringResource(R.string.app_name),
-              style = MaterialTheme.typography.headlineMedium)
-
-          Spacer(modifier = Modifier.height(16.dp))
-
-          VersionSection(
-              versionDisplayText = uiState.versionDisplayText,
-              onCopyVersion = {
-                clipboardManager.setClip(
-                    ClipEntry(ClipData.newPlainText("version", uiState.versionDisplayText)))
-              })
-
-          Spacer(modifier = Modifier.height(16.dp))
-
-          val repositoryUrl = stringResource(R.string.url_repository)
-          RepositorySection(
-              repositoryUrl = repositoryUrl,
-              onOpenUrl = {
-                try {
-                  uriHandler.openUri(repositoryUrl)
-                } catch (_: Exception) {
-                  scope.launch { snackbarHostState.showSnackbar(urlOpenFailedMessage) }
-                }
-              })
-        }
+            },
+        )
+      },
+  ) { paddingValues ->
+    Column(modifier = Modifier.padding(paddingValues).fillMaxSize().padding(16.dp)) {
+      Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Image(
+            bitmap = appIcon,
+            contentDescription = null,
+            modifier = Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)),
+        )
       }
+
+      Spacer(modifier = Modifier.height(16.dp))
+
+      Text(
+          text = stringResource(R.string.app_name),
+          style = MaterialTheme.typography.headlineMedium,
+      )
+
+      Spacer(modifier = Modifier.height(16.dp))
+
+      VersionSection(
+          versionDisplayText = uiState.versionDisplayText,
+          onCopyVersion = {
+            clipboardManager.setClip(
+                ClipEntry(ClipData.newPlainText("version", uiState.versionDisplayText))
+            )
+          },
+      )
+
+      Spacer(modifier = Modifier.height(16.dp))
+
+      val repositoryUrl = stringResource(R.string.url_repository)
+      RepositorySection(
+          repositoryUrl = repositoryUrl,
+          onOpenUrl = {
+            try {
+              uriHandler.openUri(repositoryUrl)
+            } catch (_: Exception) {
+              scope.launch { snackbarHostState.showSnackbar(urlOpenFailedMessage) }
+            }
+          },
+      )
+    }
+  }
 }
 
 /** Displays the version label, version text, and a copy-to-clipboard button. */
@@ -129,7 +137,8 @@ private fun VersionSection(versionDisplayText: String, onCopyVersion: () -> Unit
     IconButton(onClick = onCopyVersion) {
       Icon(
           imageVector = Icons.Default.ContentCopy,
-          contentDescription = stringResource(R.string.cd_copy_version))
+          contentDescription = stringResource(R.string.cd_copy_version),
+      )
     }
   }
 }
@@ -139,13 +148,17 @@ private fun VersionSection(versionDisplayText: String, onCopyVersion: () -> Unit
 private fun RepositorySection(repositoryUrl: String, onOpenUrl: () -> Unit) {
   Text(
       text = stringResource(R.string.label_repository),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
   Text(
       text = repositoryUrl,
       style =
           MaterialTheme.typography.bodyLarge.copy(
-              color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
-      modifier = Modifier.clickable { onOpenUrl() })
+              color = MaterialTheme.colorScheme.primary,
+              textDecoration = TextDecoration.Underline,
+          ),
+      modifier = Modifier.clickable { onOpenUrl() },
+  )
 }
 
 /** Remembers the application icon bitmap, handling both preview and runtime contexts. */
@@ -175,7 +188,7 @@ private const val ADAPTIVE_ICON_SIZE_DP = 108
 
 private fun adaptiveIconToBitmap(
     drawable: android.graphics.drawable.Drawable,
-    density: Float
+    density: Float,
 ): Bitmap {
   val size = (ADAPTIVE_ICON_SIZE_DP * density).toInt()
   val bitmap = createBitmap(size, size)
@@ -200,5 +213,7 @@ private fun adaptiveIconToBitmap(
 @Composable
 private fun AppInfoScreenPreview() {
   AppInfoScreen(
-      uiState = AppInfoUiState(versionName = "0.3.0", commitHash = "abc1234"), onNavigateUp = {})
+      uiState = AppInfoUiState(versionName = "0.3.0", commitHash = "abc1234"),
+      onNavigateUp = {},
+  )
 }

@@ -39,15 +39,17 @@ internal fun ScrollableCenteredBox(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(ContentPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          header()
-          item {
-            Box(
-                modifier = Modifier.fillParentMaxWidth().heightIn(min = heightOfList),
-                contentAlignment = Alignment.Center) {
-                  content()
-                }
-          }
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      header()
+      item {
+        Box(
+            modifier = Modifier.fillParentMaxWidth().heightIn(min = heightOfList),
+            contentAlignment = Alignment.Center,
+        ) {
+          content()
         }
+      }
+    }
   }
 }

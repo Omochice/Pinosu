@@ -99,12 +99,14 @@ class JsoupFeedParserTest {
               </entry>
             </feed>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals("https://base.example.com/blog/", feed.siteUrl)
     assertEquals(
         listOf("https://base.example.com/blog/2024/post.html", "https://base.example.com/about"),
-        feed.items.map { it.link })
+        feed.items.map { it.link },
+    )
   }
 
   @Test
@@ -119,7 +121,8 @@ class JsoupFeedParserTest {
             </channel></rss>
             """
                 .trimIndent(),
-            feedUrl = "https://example.com/blog/feed.xml")
+            feedUrl = "https://example.com/blog/feed.xml",
+        )
 
     assertEquals("https://example.com/", feed.siteUrl)
     assertEquals("https://example.com/blog/posts/a.html", feed.items.single().link)
@@ -136,7 +139,8 @@ class JsoupFeedParserTest {
               <item><title>B</title><link>posts/a b.html</link></item>
             </channel></rss>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(2, feed.items.size)
     assertNull(feed.items[0].link)
@@ -155,7 +159,8 @@ class JsoupFeedParserTest {
               <item><title>Plain</title><link>http://example.com/a</link></item>
             </channel></rss>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertNull(feed.siteUrl)
     assertEquals(listOf(null, null, "http://example.com/a"), feed.items.map { it.link })
@@ -172,7 +177,8 @@ class JsoupFeedParserTest {
               <entry><id>urn:1</id><title>A</title><link rel="alternate" href="nostrsigner:abc"/></entry>
             </feed>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertNull(feed.siteUrl)
     assertNull(feed.items.single().link)
@@ -196,7 +202,8 @@ class JsoupFeedParserTest {
               </item>
             </channel></rss>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals("Tom & Jerry's", feed.title)
     assertEquals(listOf("Hello World & more", "Padded title"), feed.items.map { it.title })
@@ -213,7 +220,8 @@ class JsoupFeedParserTest {
               <item><title>A</title><content:encoded><![CDATA[<p>Full text</p>]]></content:encoded></item>
             </channel></rss>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals("Full text", feed.items.single().summary)
   }
@@ -227,7 +235,8 @@ class JsoupFeedParserTest {
               <item><guid>only-guid</guid></item>
             </channel></rss>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals("", feed.title)
     assertNull(feed.siteUrl)
@@ -270,7 +279,8 @@ class JsoupFeedParserTest {
               <entry><title>A</title><link href="https://example.com/a"/></entry>
             </feed>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals("https://example.com/a", feed.items.single().id)
   }
@@ -350,7 +360,8 @@ class JsoupFeedParserTest {
               </entry>
             </feed>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals("One Two", feed.items.single().summary)
   }
@@ -361,7 +372,9 @@ class JsoupFeedParserTest {
         parseFeed(
                 rssItem(
                     "<description>Short</description>" +
-                        "<content:encoded><![CDATA[<p>Full <b>text</b></p>]]></content:encoded>"))
+                        "<content:encoded><![CDATA[<p>Full <b>text</b></p>]]></content:encoded>"
+                )
+            )
             .items
             .single()
 
@@ -382,7 +395,9 @@ class JsoupFeedParserTest {
         parseFeed(
                 rssItem(
                     "<description>Short</description>" +
-                        """<content:encoded><![CDATA[<img src="javascript:alert(1)">]]></content:encoded>"""))
+                        """<content:encoded><![CDATA[<img src="javascript:alert(1)">]]></content:encoded>"""
+                )
+            )
             .items
             .single()
 
@@ -409,7 +424,8 @@ class JsoupFeedParserTest {
                   </entry>
                 </feed>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
             .single()
 
@@ -426,12 +442,14 @@ class JsoupFeedParserTest {
                   <entry><id>2</id><content>&lt;i&gt;plain&lt;/i&gt;</content></entry>
                 </feed>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
 
     assertEquals(
         listOf("1 &lt; 2 &lt;b&gt;not bold&lt;/b&gt;", "&lt;i&gt;plain&lt;/i&gt;"),
-        entries.map { it.contentHtml })
+        entries.map { it.contentHtml },
+    )
   }
 
   @Test
@@ -443,7 +461,8 @@ class JsoupFeedParserTest {
                   <entry><id>1</id><summary type="html">&lt;p&gt;From summary&lt;/p&gt;</summary></entry>
                 </feed>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
             .single()
 
@@ -457,14 +476,17 @@ class JsoupFeedParserTest {
                 rssItem(
                     "<content:encoded><![CDATA[<h2>Title</h2><div>One</div><div>Two</div>" +
                         "<ul><li>Item</li></ul><blockquote>Quote</blockquote>" +
-                        "<pre><code>val x = 1</code></pre>]]></content:encoded>"))
+                        "<pre><code>val x = 1</code></pre>]]></content:encoded>"
+                )
+            )
             .items
             .single()
 
     assertEquals(
         "<h2>Title</h2><div>One</div><div>Two</div><ul><li>Item</li></ul>" +
             "<blockquote>Quote</blockquote><pre><code>val x = 1</code></pre>",
-        item.contentHtml)
+        item.contentHtml,
+    )
   }
 
   @Test
@@ -478,7 +500,9 @@ class JsoupFeedParserTest {
                         """<iframe src="https://evil.example/"></iframe>""" +
                         """<form action="https://evil.example/"><input name="q"></form>""" +
                         """<img src="https://example.com/a.png" onerror="steal()">""" +
-                        "]]></content:encoded>"))
+                        "]]></content:encoded>"
+                )
+            )
             .items
             .single()
 
@@ -491,15 +515,18 @@ class JsoupFeedParserTest {
         parseFeed(
                 rssItem(
                     """<content:encoded><![CDATA[<a href="/about">About</a> """ +
-                        """<a href="next.html">Next</a>]]></content:encoded>"""),
-                feedUrl = "https://example.com/blog/feed.xml")
+                        """<a href="next.html">Next</a>]]></content:encoded>"""
+                ),
+                feedUrl = "https://example.com/blog/feed.xml",
+            )
             .items
             .single()
 
     assertEquals(
         """<a href="https://example.com/about">About</a> """ +
             """<a href="https://example.com/blog/next.html">Next</a>""",
-        item.contentHtml)
+        item.contentHtml,
+    )
   }
 
   @Test
@@ -514,13 +541,15 @@ class JsoupFeedParserTest {
                   </entry>
                 </feed>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
             .single()
 
     assertEquals(
         """<a href="https://base.example.com/blog/2024/post/image.html">Image</a>""",
-        entry.contentHtml)
+        entry.contentHtml,
+    )
   }
 
   @Test
@@ -535,13 +564,16 @@ class JsoupFeedParserTest {
                         """<a href="mailto:someone@example.com">d</a>""" +
                         """<a href="ftp://example.com/file">e</a>""" +
                         """<a href="https://example.com/ok">f</a>""" +
-                        "]]></content:encoded>"))
+                        "]]></content:encoded>"
+                )
+            )
             .items
             .single()
 
     assertEquals(
         """<a>a</a><a>b</a><a>c</a><a>d</a><a>e</a><a href="https://example.com/ok">f</a>""",
-        item.contentHtml)
+        item.contentHtml,
+    )
   }
 
   @Test
@@ -555,7 +587,8 @@ class JsoupFeedParserTest {
                   <item><title>Unusable image</title><content:encoded><![CDATA[<img src="javascript:alert(1)">]]></content:encoded></item>
                 </channel></rss>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
 
     assertEquals(listOf(null, null, null), items.map { it.contentHtml })
@@ -570,7 +603,8 @@ class JsoupFeedParserTest {
                   <entry><id>1</id><content type="text/html" src="https://example.com/a.html"/></entry>
                 </feed>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
             .single()
 
@@ -598,7 +632,8 @@ class JsoupFeedParserTest {
             <html><head><title>Page</title><link rel="alternate" href="/feed"></head>
             <body><p>Hello</p></body></html>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertIs<UnsupportedFeedFormatException>(result.exceptionOrNull())
   }

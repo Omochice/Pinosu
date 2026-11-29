@@ -63,7 +63,12 @@ class FeedViewModelTest {
 
   private fun createViewModel() =
       FeedViewModel(
-          loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
+          loadFeedTimeline,
+          loadedItems,
+          readItems,
+          readItemVisibility,
+          observeDisplayMode,
+      )
 
   @Test
   fun `shows loading until the first load completes`() = runTest {
@@ -87,7 +92,9 @@ class FeedViewModelTest {
 
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
     assertEquals(
-        FeedUiState.Content.Loaded(listOf(ITEM), emptyList()), viewModel.uiState.value.content)
+        FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -106,7 +113,8 @@ class FeedViewModelTest {
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
         viewModel.uiState.value.content,
-        "the previous items stay visible while refreshing")
+        "the previous items stay visible while refreshing",
+    )
 
     pending.complete(Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList())))
     advanceUntilIdle()
@@ -114,7 +122,8 @@ class FeedViewModelTest {
     assertFalse(viewModel.uiState.value.isRefreshing, "refreshing ends with the reload")
     assertEquals(
         FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
-        viewModel.uiState.value.content)
+        viewModel.uiState.value.content,
+    )
     coVerify(exactly = 2) { loadFeedTimeline(any()) }
   }
 
@@ -190,7 +199,8 @@ class FeedViewModelTest {
         assertEquals(
             FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
             viewModel.uiState.value.content,
-            "the load started before the change must not overwrite the new timeline")
+            "the load started before the change must not overwrite the new timeline",
+        )
         assertFalse(viewModel.uiState.value.isRefreshing)
       }
 
@@ -223,7 +233,8 @@ class FeedViewModelTest {
       assertEquals(
           FeedUiState.Content.Error(expected.getValue(reason)),
           viewModel.uiState.value.content,
-          "reason $reason")
+          "reason $reason",
+      )
     }
   }
 
@@ -237,7 +248,9 @@ class FeedViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedUiState.Content.Loaded(listOf(ITEM), listOf(failure)), viewModel.uiState.value.content)
+        FeedUiState.Content.Loaded(listOf(ITEM), listOf(failure)),
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -250,7 +263,9 @@ class FeedViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedUiState.Content.Loaded(emptyList(), listOf(failure)), viewModel.uiState.value.content)
+        FeedUiState.Content.Loaded(emptyList(), listOf(failure)),
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -265,7 +280,8 @@ class FeedViewModelTest {
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM, sameIdOtherFeed), emptyList()),
-        viewModel.uiState.value.content)
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -316,13 +332,16 @@ class FeedViewModelTest {
     advanceUntilIdle()
     coEvery { loadFeedTimeline(any()) } returns
         Result.failure(
-            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE))
+            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+        )
 
     viewModel.refresh()
     advanceUntilIdle()
 
     assertEquals(
-        FeedUiState.Content.Error(FeedLoadError.Unreachable), viewModel.uiState.value.content)
+        FeedUiState.Content.Error(FeedLoadError.Unreachable),
+        viewModel.uiState.value.content,
+    )
     assertFalse(viewModel.uiState.value.isRefreshing)
   }
 
@@ -331,7 +350,11 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(
             FeedTimeline(
-                listOf(ITEM), emptyList(), categories = listOf("tech", "News", "Tech", "art")))
+                listOf(ITEM),
+                emptyList(),
+                categories = listOf("tech", "News", "Tech", "art"),
+            )
+        )
 
     val viewModel = createViewModel()
     advanceUntilIdle()
@@ -349,7 +372,8 @@ class FeedViewModelTest {
     assertNull(viewModel.uiState.value.selectedCategory)
     assertEquals(
         FeedUiState.Content.Loaded(CATEGORIZED.items, CATEGORIZED.failedFeeds),
-        viewModel.uiState.value.content)
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -364,7 +388,8 @@ class FeedViewModelTest {
     assertEquals("Tech", viewModel.uiState.value.selectedCategory)
     assertEquals(
         FeedUiState.Content.Loaded(listOf(TECH_ITEM), listOf(TECH_FAILURE)),
-        viewModel.uiState.value.contentIn("Tech"))
+        viewModel.uiState.value.contentIn("Tech"),
+    )
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
 
@@ -378,9 +403,13 @@ class FeedViewModelTest {
 
     val state = viewModel.uiState.value
     assertEquals(
-        FeedUiState.Content.Loaded(CATEGORIZED.items, CATEGORIZED.failedFeeds), state.content)
+        FeedUiState.Content.Loaded(CATEGORIZED.items, CATEGORIZED.failedFeeds),
+        state.content,
+    )
     assertEquals(
-        FeedUiState.Content.Loaded(listOf(NEWS_ITEM), emptyList()), state.contentIn("News"))
+        FeedUiState.Content.Loaded(listOf(NEWS_ITEM), emptyList()),
+        state.contentIn("News"),
+    )
   }
 
   @Test
@@ -401,7 +430,8 @@ class FeedViewModelTest {
             "News" to listOf(NEWS_ITEM),
             "Tech" to listOf(TECH_ITEM),
         ),
-        shownPerTab)
+        shownPerTab,
+    )
   }
 
   @Test
@@ -414,7 +444,8 @@ class FeedViewModelTest {
 
         assertEquals(
             FeedUiState.Content.Loaded(emptyList(), emptyList()),
-            viewModel.uiState.value.contentIn("Quiet"))
+            viewModel.uiState.value.contentIn("Quiet"),
+        )
       }
 
   @Test
@@ -433,7 +464,8 @@ class FeedViewModelTest {
     assertEquals("News", viewModel.uiState.value.selectedCategory)
     assertEquals(
         FeedUiState.Content.Loaded(listOf(newer, NEWS_ITEM), emptyList()),
-        viewModel.uiState.value.contentIn("News"))
+        viewModel.uiState.value.contentIn("News"),
+    )
   }
 
   @Test
@@ -453,7 +485,8 @@ class FeedViewModelTest {
     assertEquals(listOf("Tech"), viewModel.uiState.value.categories)
     assertEquals(
         FeedUiState.Content.Loaded(withoutNews.items, withoutNews.failedFeeds),
-        viewModel.uiState.value.content)
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -552,7 +585,8 @@ class FeedViewModelTest {
     assertEquals(setOf(ITEM.key), readItems.readItems(), "the item stays read after a restart")
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM, OTHER_ITEM), emptyList()),
-        viewModel.uiState.value.content)
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -629,7 +663,9 @@ class FeedViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        listOf(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure))), readItems.timelines)
+        listOf(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure))),
+        readItems.timelines,
+    )
   }
 
   @Test
@@ -663,16 +699,25 @@ class FeedViewModelTest {
     val DEPARTED = FeedItemKey(ITEM.feedUrl, "departed")
     val TECH_ITEM =
         ITEM.copy(
-            id = "t", feedUrl = "https://tech.example/feed", title = "Tech", feedCategory = "Tech")
+            id = "t",
+            feedUrl = "https://tech.example/feed",
+            title = "Tech",
+            feedCategory = "Tech",
+        )
     val NEWS_ITEM =
         ITEM.copy(
-            id = "n", feedUrl = "https://news.example/feed", title = "News", feedCategory = "News")
+            id = "n",
+            feedUrl = "https://news.example/feed",
+            title = "News",
+            feedCategory = "News",
+        )
     val TECH_FAILURE =
         FeedFetchFailure("https://broken-tech.example/feed", IOException("timeout"), "Tech")
     val CATEGORIZED =
         FeedTimeline(
             items = listOf(TECH_ITEM, NEWS_ITEM, ITEM),
             failedFeeds = listOf(TECH_FAILURE),
-            categories = listOf("Tech", "News"))
+            categories = listOf("Tech", "News"),
+        )
   }
 }

@@ -28,15 +28,18 @@ fun OgpThumbnail(imageUrl: String?, contentDescription: String?, modifier: Modif
         model = imageUrl,
         contentDescription = contentDescription,
         modifier = modifier.clip(shape),
-        contentScale = ContentScale.Crop)
+        contentScale = ContentScale.Crop,
+    )
   } else {
     Box(
         modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center) {
-          Text(
-              text = "NO IMAGE",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        contentAlignment = Alignment.Center,
+    ) {
+      Text(
+          text = "NO IMAGE",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }

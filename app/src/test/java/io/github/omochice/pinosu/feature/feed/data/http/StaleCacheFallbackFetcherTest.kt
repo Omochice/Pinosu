@@ -61,7 +61,8 @@ class StaleCacheFallbackFetcherTest {
         feed("max-age=0")
             .body(BODY.repeat(BODY_REPEATS))
             .onResponseBody(SocketEffect.ShutdownConnection)
-            .build())
+            .build()
+    )
     fetcher.fetch(url).getOrThrow()
 
     val document = fetcher.fetch(url).getOrThrow()

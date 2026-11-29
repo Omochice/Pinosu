@@ -53,7 +53,8 @@ class HttpDocumentFetcher(private val okHttpClient: OkHttpClient) : DocumentFetc
             finalUrl = response.request.url.toString(),
             body = body,
             charset = response.body.contentType()?.charset()?.name(),
-        ))
+        )
+    )
   }
 
   private fun readCapped(body: ResponseBody): ByteArray? {

@@ -29,7 +29,8 @@ internal fun FeedItemMarkReadButton(isRead: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
       Icon(
           imageVector = Icons.Outlined.Check,
-          contentDescription = stringResource(R.string.cd_mark_feed_item_read))
+          contentDescription = stringResource(R.string.cd_mark_feed_item_read),
+      )
     }
   }
 }

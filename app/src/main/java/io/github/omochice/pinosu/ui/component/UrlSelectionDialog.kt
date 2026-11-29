@@ -51,15 +51,17 @@ internal fun UrlSelectionDialog(
                     Modifier.fillMaxWidth()
                         .clickable { selectedUrl = url }
                         .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                  RadioButton(selected = selectedUrl == url, onClick = { selectedUrl = url })
-                  Text(
-                      text = url,
-                      modifier = Modifier.padding(start = 8.dp),
-                      style = MaterialTheme.typography.bodyMedium,
-                      maxLines = 2,
-                      overflow = TextOverflow.Ellipsis)
-                }
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+              RadioButton(selected = selectedUrl == url, onClick = { selectedUrl = url })
+              Text(
+                  text = url,
+                  modifier = Modifier.padding(start = 8.dp),
+                  style = MaterialTheme.typography.bodyMedium,
+                  maxLines = 2,
+                  overflow = TextOverflow.Ellipsis,
+              )
+            }
           }
         }
       },
@@ -70,5 +72,6 @@ internal fun UrlSelectionDialog(
       },
       dismissButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
-      })
+      },
+  )
 }

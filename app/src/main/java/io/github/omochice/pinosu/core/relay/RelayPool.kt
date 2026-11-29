@@ -45,7 +45,7 @@ interface RelayPool {
   suspend fun subscribeWithTimeout(
       relays: List<RelayConfig>,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): List<NostrEvent>
 
   /**
@@ -63,7 +63,7 @@ interface RelayPool {
   suspend fun queryEachRelay(
       relays: List<RelayConfig>,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): List<RelayQueryResult>
 
   /**
@@ -79,7 +79,7 @@ interface RelayPool {
   suspend fun publishEvent(
       relays: List<RelayConfig>,
       signedEventJson: String,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): Result<PublishResult>
 
   companion object {
@@ -98,7 +98,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
   override suspend fun subscribeWithTimeout(
       relays: List<RelayConfig>,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): List<NostrEvent> {
     if (relays.isEmpty() || filters.isEmpty()) {
       return emptyList()
@@ -109,7 +109,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
   override suspend fun queryEachRelay(
       relays: List<RelayConfig>,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): List<RelayQueryResult> {
     require(filters.isNotEmpty()) { "At least one filter is required" }
     return coroutineScope {
@@ -120,7 +120,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
   override suspend fun publishEvent(
       relays: List<RelayConfig>,
       signedEventJson: String,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): Result<PublishResult> {
     val writeRelays = relays.filter { it.write }
     if (writeRelays.isEmpty()) {
@@ -134,21 +134,20 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
     Log.d(TAG, "publishEvent called for eventId=$eventId")
 
     return coroutineScope {
-      val results =
-          writeRelays.map { relay ->
-            async {
-              try {
-                withTimeoutOrNull(timeoutMs) { publishToRelay(relay.url, signedEventJson) }
-                    ?: Pair(relay.url, "Timeout")
-              } catch (e: IOException) {
-                Log.w(TAG, "Failed to publish to relay ${relay.url}: ${e.message}")
-                Pair(relay.url, e.message ?: "Unknown error")
-              } catch (e: IllegalArgumentException) {
-                Log.w(TAG, "Failed to publish to relay ${relay.url}: ${e.message}")
-                Pair(relay.url, e.message ?: "Unknown error")
-              }
-            }
+      val results = writeRelays.map { relay ->
+        async {
+          try {
+            withTimeoutOrNull(timeoutMs) { publishToRelay(relay.url, signedEventJson) }
+                ?: Pair(relay.url, "Timeout")
+          } catch (e: IOException) {
+            Log.w(TAG, "Failed to publish to relay ${relay.url}: ${e.message}")
+            Pair(relay.url, e.message ?: "Unknown error")
+          } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "Failed to publish to relay ${relay.url}: ${e.message}")
+            Pair(relay.url, e.message ?: "Unknown error")
           }
+        }
+      }
 
       val allResults = results.awaitAll()
       val successful = allResults.filter { it.second == "OK" }.map { it.first }
@@ -157,7 +156,9 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
       if (successful.isEmpty()) {
         Result.failure(
             Exception(
-                "Failed to publish to any relay: ${failed.joinToString { "${it.first}: ${it.second}" }}"))
+                "Failed to publish to any relay: ${failed.joinToString { "${it.first}: ${it.second}" }}"
+            )
+        )
       } else {
         Result.success(PublishResult(eventId, successful, failed))
       }
@@ -193,7 +194,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
    */
   private suspend fun publishToRelay(
       relayUrl: String,
-      signedEventJson: String
+      signedEventJson: String,
   ): Pair<String, String> {
     return suspendCancellableCoroutine { continuation ->
       val request = Request.Builder().url(relayUrl).build()
@@ -257,7 +258,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
   private suspend fun queryRelay(
       relayUrl: String,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): RelayQueryResult {
     val events = ConcurrentLinkedQueue<NostrEvent>()
     val termination = CompletableDeferred<RelayTermination>()
@@ -265,11 +266,15 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
         try {
           okHttpClient.newWebSocket(
               Request.Builder().url(relayUrl).build(),
-              QueryListener(relayUrl, filters, events, termination))
+              QueryListener(relayUrl, filters, events, termination),
+          )
         } catch (e: IllegalArgumentException) {
           Log.w(TAG, "Failed to query relay $relayUrl: ${e.message}")
           return RelayQueryResult(
-              relayUrl, emptyList(), RelayTermination.Failed(e.message ?: "Invalid relay URL"))
+              relayUrl,
+              emptyList(),
+              RelayTermination.Failed(e.message ?: "Invalid relay URL"),
+          )
         }
     val outcome =
         try {

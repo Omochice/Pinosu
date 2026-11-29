@@ -54,7 +54,7 @@ fun LoginScreen(
     onInstallNip55Signer: () -> Unit = {},
     onRetry: () -> Unit = {},
     onLoginSuccess: () -> Unit = {},
-    onReadOnlyLoginSubmit: (String) -> Unit = {}
+    onReadOnlyLoginSubmit: (String) -> Unit = {},
 ) {
   val isSuccess = uiState is LoginUiState.Success
   LaunchedEffect(isSuccess) {
@@ -71,14 +71,16 @@ fun LoginScreen(
           isSuccess = isSuccess,
           isLoading = isLoading,
           onLoginButtonClick = onLoginButtonClick,
-          onReadOnlyLoginSubmit = onReadOnlyLoginSubmit)
+          onReadOnlyLoginSubmit = onReadOnlyLoginSubmit,
+      )
     }
 
     LoginDialogs(
         uiState = uiState,
         onDismissDialog = onDismissDialog,
         onInstallNip55Signer = onInstallNip55Signer,
-        onRetry = onRetry)
+        onRetry = onRetry,
+    )
   }
 }
 
@@ -96,44 +98,47 @@ private fun LoginContent(
   Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
-      modifier = Modifier.padding(16.dp)) {
-        if (isSuccess) {
-          Text(
-              text = stringResource(R.string.message_login_success),
-              style = MaterialTheme.typography.headlineSmall,
-              color = MaterialTheme.colorScheme.primary)
-          Spacer(modifier = Modifier.height(16.dp))
-        }
+      modifier = Modifier.padding(16.dp),
+  ) {
+    if (isSuccess) {
+      Text(
+          text = stringResource(R.string.message_login_success),
+          style = MaterialTheme.typography.headlineSmall,
+          color = MaterialTheme.colorScheme.primary,
+      )
+      Spacer(modifier = Modifier.height(16.dp))
+    }
 
-        if (isLoading) {
-          CircularProgressIndicator()
-          Spacer(modifier = Modifier.height(16.dp))
-          Text(
-              text = stringResource(R.string.message_loading),
-              style = MaterialTheme.typography.bodyMedium)
-          Spacer(modifier = Modifier.height(32.dp))
-        }
+    if (isLoading) {
+      CircularProgressIndicator()
+      Spacer(modifier = Modifier.height(16.dp))
+      Text(
+          text = stringResource(R.string.message_loading),
+          style = MaterialTheme.typography.bodyMedium,
+      )
+      Spacer(modifier = Modifier.height(32.dp))
+    }
 
-        val buttonModifier = Modifier.width(280.dp)
+    val buttonModifier = Modifier.width(280.dp)
 
-        Button(
-            onClick = onLoginButtonClick,
-            enabled = !isLoading,
-            modifier = buttonModifier,
-        ) {
-          Text(stringResource(R.string.button_login_with_nip55))
-        }
+    Button(
+        onClick = onLoginButtonClick,
+        enabled = !isLoading,
+        modifier = buttonModifier,
+    ) {
+      Text(stringResource(R.string.button_login_with_nip55))
+    }
 
-        Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedButton(
-            onClick = { showBottomSheet = true },
-            enabled = !isLoading,
-            modifier = buttonModifier,
-        ) {
-          Text(stringResource(R.string.button_login_read_only))
-        }
-      }
+    OutlinedButton(
+        onClick = { showBottomSheet = true },
+        enabled = !isLoading,
+        modifier = buttonModifier,
+    ) {
+      Text(stringResource(R.string.button_login_read_only))
+    }
+  }
 
   if (showBottomSheet) {
     val sheetState = rememberModalBottomSheetState()
@@ -146,7 +151,8 @@ private fun LoginContent(
           npubText = npubText,
           onNpubTextChange = { npubText = it },
           onSubmit = { onReadOnlyLoginSubmit(npubText.trim()) },
-          isLoading = isLoading)
+          isLoading = isLoading,
+      )
     }
   }
 }
@@ -167,7 +173,8 @@ private fun NpubInputSection(
         onValueChange = onNpubTextChange,
         label = { Text(stringResource(R.string.hint_npub_input)) },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth())
+        modifier = Modifier.fillMaxWidth(),
+    )
 
     Spacer(modifier = Modifier.height(12.dp))
 
@@ -202,7 +209,8 @@ private fun LoginDialogs(
           },
           dismissButton = {
             TextButton(onClick = onDismissDialog) { Text(stringResource(R.string.button_close)) }
-          })
+          },
+      )
     }
     is LoginUiState.Error.Retryable -> {
       AlertDialog(
@@ -214,7 +222,8 @@ private fun LoginDialogs(
           },
           dismissButton = {
             TextButton(onClick = onDismissDialog) { Text(stringResource(R.string.button_cancel)) }
-          })
+          },
+      )
     }
     is LoginUiState.Error.NonRetryable -> {
       AlertDialog(
@@ -223,7 +232,8 @@ private fun LoginDialogs(
           text = { Text(uiState.message) },
           confirmButton = {
             TextButton(onClick = onDismissDialog) { Text(stringResource(R.string.button_ok)) }
-          })
+          },
+      )
     }
   }
 }
@@ -254,7 +264,8 @@ fun LoginScreenErrorDialogPreview() {
   MaterialTheme {
     LoginScreen(
         uiState = LoginUiState.Error.NonRetryable("Login was cancelled. Please try again."),
-        onLoginButtonClick = {})
+        onLoginButtonClick = {},
+    )
   }
 }
 
@@ -265,8 +276,10 @@ fun LoginScreenTimeoutDialogPreview() {
     LoginScreen(
         uiState =
             LoginUiState.Error.Retryable(
-                "Login process timed out. Please check the NIP-55 signer app and retry."),
-        onLoginButtonClick = {})
+                "Login process timed out. Please check the NIP-55 signer app and retry."
+            ),
+        onLoginButtonClick = {},
+    )
   }
 }
 

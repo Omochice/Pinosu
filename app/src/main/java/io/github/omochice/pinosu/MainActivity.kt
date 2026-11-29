@@ -184,7 +184,8 @@ class MainActivity : ComponentActivity() {
             onSharedContentConsumed = {
               pendingSharedContent = null
               contentConsumed = true
-            })
+            },
+        )
       }
     }
   }
@@ -224,7 +225,7 @@ fun PinosuApp(
     nip55SignerClient: Nip55SignerClient,
     startupScreen: StartupScreen = StartupScreen.Bookmarks,
     pendingSharedContent: SharedContent? = null,
-    onSharedContentConsumed: () -> Unit = {}
+    onSharedContentConsumed: () -> Unit = {},
 ) {
   val navController = rememberNavController()
   val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -237,9 +238,10 @@ fun PinosuApp(
 
   val nip55Launcher =
       rememberLauncherForActivityResult(
-          contract = ActivityResultContracts.StartActivityForResult()) { result ->
-            viewModel.processNip55Response(result.resultCode, result.data)
-          }
+          contract = ActivityResultContracts.StartActivityForResult()
+      ) { result ->
+        viewModel.processNip55Response(result.resultCode, result.data)
+      }
 
   val startupRoute = startupScreen.toRoute()
   val startDestination: Route = mainUiState.userPubkey?.let { startupRoute } ?: Login
@@ -264,9 +266,10 @@ fun PinosuApp(
         onSharedContentConsumed()
       } else {
         navController.navigate(
-            PostBookmark(sharedUrl = content.url, sharedComment = content.comment)) {
-              launchSingleTop = true
-            }
+            PostBookmark(sharedUrl = content.url, sharedComment = content.comment)
+        ) {
+          launchSingleTop = true
+        }
         onSharedContentConsumed()
       }
     }
@@ -281,7 +284,8 @@ fun PinosuApp(
           TextButton(onClick = { showReadOnlyShareWarning = false }) {
             Text(stringResource(R.string.button_ok))
           }
-        })
+        },
+    )
   }
 
   ModalNavigationDrawer(
@@ -291,282 +295,308 @@ fun PinosuApp(
         AppDrawer(
             onNavigate = { route -> navController.navigateFromDrawer(route) },
             onLogout = { viewModel.onLogoutButtonClicked() },
-            onCloseDrawer = { scope.launch { drawerState.close() } })
-      }) {
-        NavHost(navController = navController, startDestination = startDestination) {
-          composable<Login>(
-              enterTransition = { defaultEnterTransition },
-              exitTransition = { defaultExitTransition },
-              popEnterTransition = { defaultPopEnterTransition },
-              popExitTransition = { defaultPopExitTransition }) {
-                LoginScreen(
-                    uiState = loginUiState,
-                    onLoginButtonClick = {
-                      viewModel.onLoginButtonClicked()
-                      if (nip55SignerClient.checkNip55SignerInstalled()) {
-                        val intent = nip55SignerClient.createPublicKeyIntent()
-                        nip55Launcher.launch(intent)
-                      }
-                    },
-                    onDismissDialog = { viewModel.dismissError() },
-                    onInstallNip55Signer = {
-                      // TODO: Implement Play Store link
-                    },
-                    onRetry = {
-                      viewModel.onRetryLogin()
-                      if (nip55SignerClient.checkNip55SignerInstalled()) {
-                        val intent = nip55SignerClient.createPublicKeyIntent()
-                        nip55Launcher.launch(intent)
-                      }
-                    },
-                    onLoginSuccess = {
-                      // Navigation is handled by LaunchedEffect(mainUiState.userPubkey)
-                      // to avoid conflicting with share-intent navigation to PostBookmark.
-                      viewModel.dismissError()
-                    },
-                    onReadOnlyLoginSubmit = { npub -> viewModel.onReadOnlyLoginSubmit(npub) })
+            onCloseDrawer = { scope.launch { drawerState.close() } },
+        )
+      },
+  ) {
+    NavHost(navController = navController, startDestination = startDestination) {
+      composable<Login>(
+          enterTransition = { defaultEnterTransition },
+          exitTransition = { defaultExitTransition },
+          popEnterTransition = { defaultPopEnterTransition },
+          popExitTransition = { defaultPopExitTransition },
+      ) {
+        LoginScreen(
+            uiState = loginUiState,
+            onLoginButtonClick = {
+              viewModel.onLoginButtonClicked()
+              if (nip55SignerClient.checkNip55SignerInstalled()) {
+                val intent = nip55SignerClient.createPublicKeyIntent()
+                nip55Launcher.launch(intent)
               }
-
-          composable<Main>(
-              enterTransition = { defaultEnterTransition },
-              exitTransition = { defaultExitTransition },
-              popEnterTransition = { defaultPopEnterTransition },
-              popExitTransition = { defaultPopExitTransition }) {
-                LaunchedEffect(mainUiState.userPubkey) {
-                  mainUiState.userPubkey
-                      ?: navController.navigate(Login) { popUpTo<Main> { inclusive = true } }
-                }
-
-                MainScreen(
-                    uiState = mainUiState,
-                    onLogout = { viewModel.onLogoutButtonClicked() },
-                    onOpenDrawer = { scope.launch { drawerState.open() } },
-                    onNavigateToLogin = {})
+            },
+            onDismissDialog = { viewModel.dismissError() },
+            onInstallNip55Signer = {
+              // TODO: Implement Play Store link
+            },
+            onRetry = {
+              viewModel.onRetryLogin()
+              if (nip55SignerClient.checkNip55SignerInstalled()) {
+                val intent = nip55SignerClient.createPublicKeyIntent()
+                nip55Launcher.launch(intent)
               }
+            },
+            onLoginSuccess = {
+              // Navigation is handled by LaunchedEffect(mainUiState.userPubkey)
+              // to avoid conflicting with share-intent navigation to PostBookmark.
+              viewModel.dismissError()
+            },
+            onReadOnlyLoginSubmit = { npub -> viewModel.onReadOnlyLoginSubmit(npub) },
+        )
+      }
 
-          composable<Bookmark>(
-              enterTransition = { defaultEnterTransition },
-              exitTransition = { defaultExitTransition },
-              popEnterTransition = { defaultPopEnterTransition },
-              popExitTransition = { defaultPopExitTransition }) {
-                val bookmarkViewModel: BookmarkViewModel = hiltViewModel()
-                val bookmarkUiState by bookmarkViewModel.uiState.collectAsStateWithLifecycle()
+      composable<Main>(
+          enterTransition = { defaultEnterTransition },
+          exitTransition = { defaultExitTransition },
+          popEnterTransition = { defaultPopEnterTransition },
+          popExitTransition = { defaultPopExitTransition },
+      ) {
+        LaunchedEffect(mainUiState.userPubkey) {
+          mainUiState.userPubkey
+              ?: navController.navigate(Login) { popUpTo<Main> { inclusive = true } }
+        }
 
-                LaunchedEffect(mainUiState.userPubkey) {
-                  mainUiState.userPubkey
-                      ?: navController.navigate(Login) { popUpTo<Bookmark> { inclusive = true } }
-                }
+        MainScreen(
+            uiState = mainUiState,
+            onLogout = { viewModel.onLogoutButtonClicked() },
+            onOpenDrawer = { scope.launch { drawerState.open() } },
+            onNavigateToLogin = {},
+        )
+      }
 
-                BookmarkScreen(
-                    uiState = bookmarkUiState,
-                    onRefresh = { mode -> bookmarkViewModel.loadTab(mode, forceReload = true) },
-                    onLoad = { mode -> bookmarkViewModel.loadTab(mode) },
-                    onOpenDrawer = { scope.launch { drawerState.open() } },
-                    onTabSelected = { tab -> bookmarkViewModel.selectTab(tab) },
-                    onAddBookmark = { navController.navigate(PostBookmark()) },
-                    onBookmarkDetailNavigate = { bookmark ->
-                      navigateToBookmarkDetail(navController, bookmark)
-                    },
-                    onLoadMore = { mode -> bookmarkViewModel.loadMore(mode) },
-                    isReadOnly = mainUiState.isReadOnly)
-              }
+      composable<Bookmark>(
+          enterTransition = { defaultEnterTransition },
+          exitTransition = { defaultExitTransition },
+          popEnterTransition = { defaultPopEnterTransition },
+          popExitTransition = { defaultPopExitTransition },
+      ) {
+        val bookmarkViewModel: BookmarkViewModel = hiltViewModel()
+        val bookmarkUiState by bookmarkViewModel.uiState.collectAsStateWithLifecycle()
 
-          feedDestinations(
-              navController = navController,
-              isLoggedIn = { mainUiState.userPubkey != null },
-              isReadOnly = { mainUiState.isReadOnly },
-              onOpenDrawer = { scope.launch { drawerState.open() } })
+        LaunchedEffect(mainUiState.userPubkey) {
+          mainUiState.userPubkey
+              ?: navController.navigate(Login) { popUpTo<Bookmark> { inclusive = true } }
+        }
 
-          composable<PostBookmark>(
-              enterTransition = { defaultEnterTransition },
-              exitTransition = { defaultExitTransition },
-              popEnterTransition = { defaultPopEnterTransition },
-              popExitTransition = { defaultPopExitTransition }) { backStackEntry ->
-                val postBookmarkRoute = backStackEntry.toRoute<PostBookmark>()
-                val postBookmarkViewModel: PostBookmarkViewModel = hiltViewModel()
-                val postBookmarkUiState by
-                    postBookmarkViewModel.uiState.collectAsStateWithLifecycle()
+        BookmarkScreen(
+            uiState = bookmarkUiState,
+            onRefresh = { mode -> bookmarkViewModel.loadTab(mode, forceReload = true) },
+            onLoad = { mode -> bookmarkViewModel.loadTab(mode) },
+            onOpenDrawer = { scope.launch { drawerState.open() } },
+            onTabSelected = { tab -> bookmarkViewModel.selectTab(tab) },
+            onAddBookmark = { navController.navigate(PostBookmark()) },
+            onBookmarkDetailNavigate = { bookmark ->
+              navigateToBookmarkDetail(navController, bookmark)
+            },
+            onLoadMore = { mode -> bookmarkViewModel.loadMore(mode) },
+            isReadOnly = mainUiState.isReadOnly,
+        )
+      }
 
-                val signEventLauncher =
-                    rememberLauncherForActivityResult(
-                        contract = ActivityResultContracts.StartActivityForResult()) { result ->
-                          postBookmarkViewModel.processSignedEvent(result.resultCode, result.data)
-                        }
+      feedDestinations(
+          navController = navController,
+          isLoggedIn = { mainUiState.userPubkey != null },
+          isReadOnly = { mainUiState.isReadOnly },
+          onOpenDrawer = { scope.launch { drawerState.open() } },
+      )
 
-                LaunchedEffect(mainUiState.userPubkey) {
-                  mainUiState.userPubkey
-                      ?: navController.navigate(Login) {
-                        popUpTo<PostBookmark> { inclusive = true }
-                      }
-                }
+      composable<PostBookmark>(
+          enterTransition = { defaultEnterTransition },
+          exitTransition = { defaultExitTransition },
+          popEnterTransition = { defaultPopEnterTransition },
+          popExitTransition = { defaultPopExitTransition },
+      ) { backStackEntry ->
+        val postBookmarkRoute = backStackEntry.toRoute<PostBookmark>()
+        val postBookmarkViewModel: PostBookmarkViewModel = hiltViewModel()
+        val postBookmarkUiState by postBookmarkViewModel.uiState.collectAsStateWithLifecycle()
 
-                LaunchedEffect(postBookmarkUiState.postSuccess) {
-                  if (postBookmarkUiState.postSuccess) {
-                    navController.navigateUp()
-                  }
-                }
+        val signEventLauncher =
+            rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+              postBookmarkViewModel.processSignedEvent(result.resultCode, result.data)
+            }
 
-                LaunchedEffect(postBookmarkRoute) {
-                  if (postBookmarkRoute.editUrl != null) {
-                    postBookmarkViewModel.initializeForEdit(
-                        url = postBookmarkRoute.editUrl,
-                        title = postBookmarkRoute.editTitle.orEmpty(),
-                        categories = postBookmarkRoute.editCategories.orEmpty(),
-                        comment = postBookmarkRoute.editComment.orEmpty())
-                  } else {
-                    postBookmarkViewModel.initializeForNew(
-                        url = postBookmarkRoute.sharedUrl,
-                        title = postBookmarkRoute.sharedTitle,
-                        comment = postBookmarkRoute.sharedComment)
-                  }
-                }
-
-                PostBookmarkScreen(
-                    uiState = postBookmarkUiState,
-                    onUrlChange = { postBookmarkViewModel.updateUrl(it) },
-                    onTitleChange = { postBookmarkViewModel.updateTitle(it) },
-                    onCategoriesChange = { postBookmarkViewModel.updateCategories(it) },
-                    onCommentChange = { postBookmarkViewModel.updateComment(it) },
-                    onPostClick = {
-                      postBookmarkViewModel.prepareSignEventIntent { intent ->
-                        intent?.let { signEventLauncher.launch(it) }
-                      }
-                    },
-                    onNavigateBack = { navController.navigateUp() },
-                    onDismissError = { postBookmarkViewModel.dismissError() })
-              }
-
-          composable<BookmarkDetail>(
-              enterTransition = { defaultEnterTransition },
-              exitTransition = { defaultExitTransition },
-              popEnterTransition = { defaultPopEnterTransition },
-              popExitTransition = { defaultPopExitTransition }) { backStackEntry ->
-                val route = backStackEntry.toRoute<BookmarkDetail>()
-                val detailViewModel: BookmarkDetailViewModel = hiltViewModel()
-                val detailUiState by detailViewModel.uiState.collectAsStateWithLifecycle()
-
-                val signCommentLauncher =
-                    rememberLauncherForActivityResult(
-                        contract = ActivityResultContracts.StartActivityForResult()) { result ->
-                          detailViewModel.processSignedComment(result.resultCode, result.data)
-                        }
-
-                LaunchedEffect(mainUiState.userPubkey) {
-                  mainUiState.userPubkey
-                      ?: navController.navigate(Login) {
-                        popUpTo<BookmarkDetail> { inclusive = true }
-                      }
-                }
-
-                val loadComments = {
-                  detailViewModel.loadComments(
-                      rootPubkey = route.authorPubkey,
-                      identifier = route.identifier,
-                      rootEventId = route.eventId,
-                      authorContent = route.content,
-                      authorCreatedAt = route.createdAt)
-                }
-
-                LaunchedEffect(route) { loadComments() }
-
-                LaunchedEffect(detailUiState.postSuccess) {
-                  if (detailUiState.postSuccess) {
-                    detailViewModel.resetPostSuccess()
-                    loadComments()
-                  }
-                }
-
-                BookmarkDetailScreen(
-                    uiState = detailUiState,
-                    bookmarkInfo =
-                        BookmarkInfo(
-                            title = route.title,
-                            urls = route.urls,
-                            createdAt = route.createdAt,
-                            imageUrl = route.imageUrl,
-                            authorPubkey = route.authorPubkey),
-                    onCommentInputChange = { detailViewModel.updateCommentInput(it) },
-                    onPostComment = {
-                      detailViewModel.prepareSignCommentIntent(
-                          rootPubkey = route.authorPubkey,
-                          identifier = route.identifier,
-                          rootEventId = route.eventId) { intent ->
-                            intent?.let { signCommentLauncher.launch(it) }
-                          }
-                    },
-                    onNavigateBack = { navController.navigateUp() },
-                    onDismissError = { detailViewModel.dismissError() },
-                    onOpenUrlFailed = { detailViewModel.onOpenUrlFailed() },
-                    isReadOnly = mainUiState.isReadOnly,
-                    onEditBookmark =
-                        remember(mainUiState.isReadOnly, mainUiState.userPubkey, route) {
-                          if (!mainUiState.isReadOnly &&
-                              route.authorPubkey ==
-                                  mainUiState.userPubkey?.let { Pubkey.parse(it)?.hex }) {
-                            {
-                              navController.navigate(
-                                  PostBookmark(
-                                      editUrl = route.identifier,
-                                      editTitle = route.title,
-                                      editCategories = route.categories,
-                                      editComment = route.content,
-                                  ))
-                            }
-                          } else {
-                            null
-                          }
-                        })
-              }
-
-          composable<License>(
-              enterTransition = { EnterTransition.None },
-              exitTransition = { ExitTransition.None },
-              popEnterTransition = { EnterTransition.None },
-              popExitTransition = { ExitTransition.None }) {
-                LicenseScreen(onNavigateUp = { navController.navigateUp() })
-              }
-
-          composable<AppInfo>(
-              enterTransition = { EnterTransition.None },
-              exitTransition = { ExitTransition.None },
-              popEnterTransition = { EnterTransition.None },
-              popExitTransition = { ExitTransition.None }) {
-                AppInfoScreen(
-                    uiState =
-                        AppInfoUiState(
-                            versionName = BuildConfig.VERSION_NAME,
-                            commitHash = BuildConfig.COMMIT_HASH,
-                        ),
-                    onNavigateUp = { navController.navigateUp() },
-                )
-              }
-
-          composable<Settings>(
-              enterTransition = { EnterTransition.None },
-              exitTransition = { ExitTransition.None },
-              popEnterTransition = { EnterTransition.None },
-              popExitTransition = { ExitTransition.None }) {
-                val settingsViewModel: SettingsViewModel = hiltViewModel()
-                val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-
-                SettingsScreen(
-                    uiState = settingsUiState,
-                    onNavigateUp = { navController.navigateUp() },
-                    onDisplayModeChange = { mode -> settingsViewModel.setDisplayMode(mode) },
-                    onThemeModeChange = { mode -> settingsViewModel.setThemeMode(mode) },
-                    onLanguageModeChange = { mode -> settingsViewModel.setLanguageMode(mode) },
-                    onAddBootstrapRelay = { url -> settingsViewModel.addBootstrapRelay(url) },
-                    onRemoveBootstrapRelay = { url -> settingsViewModel.removeBootstrapRelay(url) },
-                    onResetBootstrapRelays = { settingsViewModel.resetBootstrapRelays() },
-                    onClientTagEnabledChange = { enabled ->
-                      settingsViewModel.setClientTagEnabled(enabled)
-                    },
-                    onStartupScreenChange = { screen ->
-                      settingsViewModel.setStartupScreen(screen)
-                    })
+        LaunchedEffect(mainUiState.userPubkey) {
+          mainUiState.userPubkey
+              ?: navController.navigate(Login) {
+                popUpTo<PostBookmark> { inclusive = true }
               }
         }
+
+        LaunchedEffect(postBookmarkUiState.postSuccess) {
+          if (postBookmarkUiState.postSuccess) {
+            navController.navigateUp()
+          }
+        }
+
+        LaunchedEffect(postBookmarkRoute) {
+          if (postBookmarkRoute.editUrl != null) {
+            postBookmarkViewModel.initializeForEdit(
+                url = postBookmarkRoute.editUrl,
+                title = postBookmarkRoute.editTitle.orEmpty(),
+                categories = postBookmarkRoute.editCategories.orEmpty(),
+                comment = postBookmarkRoute.editComment.orEmpty(),
+            )
+          } else {
+            postBookmarkViewModel.initializeForNew(
+                url = postBookmarkRoute.sharedUrl,
+                title = postBookmarkRoute.sharedTitle,
+                comment = postBookmarkRoute.sharedComment,
+            )
+          }
+        }
+
+        PostBookmarkScreen(
+            uiState = postBookmarkUiState,
+            onUrlChange = { postBookmarkViewModel.updateUrl(it) },
+            onTitleChange = { postBookmarkViewModel.updateTitle(it) },
+            onCategoriesChange = { postBookmarkViewModel.updateCategories(it) },
+            onCommentChange = { postBookmarkViewModel.updateComment(it) },
+            onPostClick = {
+              postBookmarkViewModel.prepareSignEventIntent { intent ->
+                intent?.let { signEventLauncher.launch(it) }
+              }
+            },
+            onNavigateBack = { navController.navigateUp() },
+            onDismissError = { postBookmarkViewModel.dismissError() },
+        )
       }
+
+      composable<BookmarkDetail>(
+          enterTransition = { defaultEnterTransition },
+          exitTransition = { defaultExitTransition },
+          popEnterTransition = { defaultPopEnterTransition },
+          popExitTransition = { defaultPopExitTransition },
+      ) { backStackEntry ->
+        val route = backStackEntry.toRoute<BookmarkDetail>()
+        val detailViewModel: BookmarkDetailViewModel = hiltViewModel()
+        val detailUiState by detailViewModel.uiState.collectAsStateWithLifecycle()
+
+        val signCommentLauncher =
+            rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+              detailViewModel.processSignedComment(result.resultCode, result.data)
+            }
+
+        LaunchedEffect(mainUiState.userPubkey) {
+          mainUiState.userPubkey
+              ?: navController.navigate(Login) {
+                popUpTo<BookmarkDetail> { inclusive = true }
+              }
+        }
+
+        val loadComments = {
+          detailViewModel.loadComments(
+              rootPubkey = route.authorPubkey,
+              identifier = route.identifier,
+              rootEventId = route.eventId,
+              authorContent = route.content,
+              authorCreatedAt = route.createdAt,
+          )
+        }
+
+        LaunchedEffect(route) { loadComments() }
+
+        LaunchedEffect(detailUiState.postSuccess) {
+          if (detailUiState.postSuccess) {
+            detailViewModel.resetPostSuccess()
+            loadComments()
+          }
+        }
+
+        BookmarkDetailScreen(
+            uiState = detailUiState,
+            bookmarkInfo =
+                BookmarkInfo(
+                    title = route.title,
+                    urls = route.urls,
+                    createdAt = route.createdAt,
+                    imageUrl = route.imageUrl,
+                    authorPubkey = route.authorPubkey,
+                ),
+            onCommentInputChange = { detailViewModel.updateCommentInput(it) },
+            onPostComment = {
+              detailViewModel.prepareSignCommentIntent(
+                  rootPubkey = route.authorPubkey,
+                  identifier = route.identifier,
+                  rootEventId = route.eventId,
+              ) { intent ->
+                intent?.let { signCommentLauncher.launch(it) }
+              }
+            },
+            onNavigateBack = { navController.navigateUp() },
+            onDismissError = { detailViewModel.dismissError() },
+            onOpenUrlFailed = { detailViewModel.onOpenUrlFailed() },
+            isReadOnly = mainUiState.isReadOnly,
+            onEditBookmark =
+                remember(mainUiState.isReadOnly, mainUiState.userPubkey, route) {
+                  if (
+                      !mainUiState.isReadOnly &&
+                          route.authorPubkey ==
+                              mainUiState.userPubkey?.let { Pubkey.parse(it)?.hex }
+                  ) {
+                    {
+                      navController.navigate(
+                          PostBookmark(
+                              editUrl = route.identifier,
+                              editTitle = route.title,
+                              editCategories = route.categories,
+                              editComment = route.content,
+                          )
+                      )
+                    }
+                  } else {
+                    null
+                  }
+                },
+        )
+      }
+
+      composable<License>(
+          enterTransition = { EnterTransition.None },
+          exitTransition = { ExitTransition.None },
+          popEnterTransition = { EnterTransition.None },
+          popExitTransition = { ExitTransition.None },
+      ) {
+        LicenseScreen(onNavigateUp = { navController.navigateUp() })
+      }
+
+      composable<AppInfo>(
+          enterTransition = { EnterTransition.None },
+          exitTransition = { ExitTransition.None },
+          popEnterTransition = { EnterTransition.None },
+          popExitTransition = { ExitTransition.None },
+      ) {
+        AppInfoScreen(
+            uiState =
+                AppInfoUiState(
+                    versionName = BuildConfig.VERSION_NAME,
+                    commitHash = BuildConfig.COMMIT_HASH,
+                ),
+            onNavigateUp = { navController.navigateUp() },
+        )
+      }
+
+      composable<Settings>(
+          enterTransition = { EnterTransition.None },
+          exitTransition = { ExitTransition.None },
+          popEnterTransition = { EnterTransition.None },
+          popExitTransition = { ExitTransition.None },
+      ) {
+        val settingsViewModel: SettingsViewModel = hiltViewModel()
+        val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+
+        SettingsScreen(
+            uiState = settingsUiState,
+            onNavigateUp = { navController.navigateUp() },
+            onDisplayModeChange = { mode -> settingsViewModel.setDisplayMode(mode) },
+            onThemeModeChange = { mode -> settingsViewModel.setThemeMode(mode) },
+            onLanguageModeChange = { mode -> settingsViewModel.setLanguageMode(mode) },
+            onAddBootstrapRelay = { url -> settingsViewModel.addBootstrapRelay(url) },
+            onRemoveBootstrapRelay = { url -> settingsViewModel.removeBootstrapRelay(url) },
+            onResetBootstrapRelays = { settingsViewModel.resetBootstrapRelays() },
+            onClientTagEnabledChange = { enabled ->
+              settingsViewModel.setClientTagEnabled(enabled)
+            },
+            onStartupScreenChange = { screen ->
+              settingsViewModel.setStartupScreen(screen)
+            },
+        )
+      }
+    }
+  }
 }
 
 private fun StartupScreen.toRoute(): Route =
@@ -602,5 +632,6 @@ private fun navigateToBookmarkDetail(
           urls = bookmark.urls,
           imageUrl = bookmark.imageUrl,
           categories = categories,
-      ))
+      )
+  )
 }

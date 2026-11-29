@@ -21,7 +21,8 @@ class FeedItemReaderRouteTest {
     val sent =
         FeedItemReader(
             feedUrl = "https://a.example/feed?format=rss&lang=ja#top",
-            itemId = "tag:a.example,2024:/posts/a b%20c?d=1&e#f+g/日本語")
+            itemId = "tag:a.example,2024:/posts/a b%20c?d=1&e#f+g/日本語",
+        )
     var received: FeedItemReader? = null
     composeTestRule.setContent {
       val navController = rememberNavController()

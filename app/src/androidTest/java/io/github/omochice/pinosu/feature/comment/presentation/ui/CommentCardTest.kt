@@ -28,7 +28,8 @@ class CommentCardTest {
             id = "c1",
             content = "A regular comment",
             authorPubkey = "pk1",
-            createdAt = 1_700_000_000L)
+            createdAt = 1_700_000_000L,
+        )
 
     composeTestRule.setContent { CommentCard(comment = comment, onCopyContent = {}) }
 
@@ -54,7 +55,8 @@ class CommentCardTest {
             id = "c5",
             content = "Comment without avatar",
             authorPubkey = "pk3",
-            createdAt = 1_700_000_000L)
+            createdAt = 1_700_000_000L,
+        )
 
     composeTestRule.setContent {
       CommentCard(comment = comment, onCopyContent = {}, profileImageUrl = null)
@@ -82,7 +84,9 @@ class CommentCardTest {
                     kind = Comment.KIND_COMMENT,
                     tags = emptyList(),
                     content = "A comment to share",
-                    sig = "sig"))
+                    sig = "sig",
+                ),
+        )
 
     composeTestRule.setContent {
       CommentCard(comment = comment, onCopyContent = {}, onCopyNostrLink = { invoked = true })

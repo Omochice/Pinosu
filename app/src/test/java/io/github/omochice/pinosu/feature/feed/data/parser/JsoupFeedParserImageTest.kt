@@ -23,7 +23,8 @@ class JsoupFeedParserImageTest {
             """<media:content url="https://example.com/content.jpg" medium="image"/>""" +
                 """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>""" +
                 """<description><![CDATA[<img src="https://example.com/body.jpg">]]></description>""" +
-                """<media:thumbnail url="https://example.com/thumb.jpg"/>""")
+                """<media:thumbnail url="https://example.com/thumb.jpg"/>"""
+        )
 
     assertEquals("https://example.com/thumb.jpg", item.imageUrl)
   }
@@ -34,7 +35,8 @@ class JsoupFeedParserImageTest {
         parseRssItem(
             """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>""" +
                 """<description><![CDATA[<img src="https://example.com/body.jpg">]]></description>""" +
-                """<media:content url="https://example.com/content.jpg" medium="image"/>""")
+                """<media:content url="https://example.com/content.jpg" medium="image"/>"""
+        )
 
     assertEquals("https://example.com/content.jpg", item.imageUrl)
   }
@@ -53,7 +55,8 @@ class JsoupFeedParserImageTest {
         parseRssItem(
             """<media:content url="https://example.com/movie.mp4" medium="video" type="video/mp4"/>""" +
                 """<media:content url="https://example.com/untyped.bin"/>""" +
-                """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>""")
+                """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>"""
+        )
 
     assertEquals("https://example.com/enclosure.jpg", item.imageUrl)
   }
@@ -63,7 +66,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             """<description><![CDATA[<img src="https://example.com/body.jpg">]]></description>""" +
-                """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>""")
+                """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>"""
+        )
 
     assertEquals("https://example.com/enclosure.jpg", item.imageUrl)
   }
@@ -73,7 +77,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             """<enclosure url="https://example.com/episode.mp3" type="audio/mpeg"/>""" +
-                """<description><![CDATA[<img src="https://example.com/body.jpg">]]></description>""")
+                """<description><![CDATA[<img src="https://example.com/body.jpg">]]></description>"""
+        )
 
     assertEquals("https://example.com/body.jpg", item.imageUrl)
   }
@@ -84,7 +89,8 @@ class JsoupFeedParserImageTest {
         parseAtomEntry(
             """<link rel="alternate" href="https://example.com/post"/>""" +
                 """<link rel="enclosure" type="audio/mpeg" href="https://example.com/episode.mp3"/>""" +
-                """<link rel="enclosure" type="image/png" href="https://example.com/cover.png"/>""")
+                """<link rel="enclosure" type="image/png" href="https://example.com/cover.png"/>"""
+        )
 
     assertEquals("https://example.com/cover.png", entry.imageUrl)
   }
@@ -102,7 +108,8 @@ class JsoupFeedParserImageTest {
         parseAtomEntry(
             "<media:group>" +
                 """<media:thumbnail url="https://i.example.com/vi/1/hqdefault.jpg"/>""" +
-                "</media:group>")
+                "</media:group>"
+        )
 
     assertEquals("https://i.example.com/vi/1/hqdefault.jpg", entry.imageUrl)
   }
@@ -113,7 +120,8 @@ class JsoupFeedParserImageTest {
         parseRssItem(
             """<media:content url="https://example.com/movie.mp4" medium="video">""" +
                 """<media:thumbnail url="https://example.com/poster.jpg"/>""" +
-                "</media:content>")
+                "</media:content>"
+        )
 
     assertEquals("https://example.com/poster.jpg", item.imageUrl)
   }
@@ -124,7 +132,8 @@ class JsoupFeedParserImageTest {
         parseRssItem(
             "<content:encoded><![CDATA[<p>Intro</p>" +
                 """<img src="https://example.com/first.jpg"><img src="https://example.com/second.jpg">""" +
-                "]]></content:encoded>")
+                "]]></content:encoded>"
+        )
 
     assertEquals("https://example.com/first.jpg", item.imageUrl)
   }
@@ -134,7 +143,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             "<content:encoded><![CDATA[<p>No image here</p>]]></content:encoded>" +
-                """<description><![CDATA[<img src="https://example.com/desc.jpg">]]></description>""")
+                """<description><![CDATA[<img src="https://example.com/desc.jpg">]]></description>"""
+        )
 
     assertEquals("https://example.com/desc.jpg", item.imageUrl)
   }
@@ -143,7 +153,8 @@ class JsoupFeedParserImageTest {
   fun `image of an Atom html body gives the image`() {
     val entry =
         parseAtomEntry(
-            """<content type="html">&lt;p&gt;Hi&lt;/p&gt;&lt;img src="https://example.com/a.png"&gt;</content>""")
+            """<content type="html">&lt;p&gt;Hi&lt;/p&gt;&lt;img src="https://example.com/a.png"&gt;</content>"""
+        )
 
     assertEquals("https://example.com/a.png", entry.imageUrl)
   }
@@ -152,7 +163,8 @@ class JsoupFeedParserImageTest {
   fun `image of a body holding only an image is both the image and the body`() {
     val item =
         parseRssItem(
-            """<content:encoded><![CDATA[<img src="https://example.com/only.png">]]></content:encoded>""")
+            """<content:encoded><![CDATA[<img src="https://example.com/only.png">]]></content:encoded>"""
+        )
 
     assertEquals("""<img src="https://example.com/only.png">""", item.contentHtml)
     assertEquals("https://example.com/only.png", item.imageUrl)
@@ -163,7 +175,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             """<media:thumbnail url="images/thumb.jpg"/>""",
-            feedUrl = "https://example.com/blog/feed.xml")
+            feedUrl = "https://example.com/blog/feed.xml",
+        )
 
     assertEquals("https://example.com/blog/images/thumb.jpg", item.imageUrl)
   }
@@ -180,7 +193,8 @@ class JsoupFeedParserImageTest {
                   </entry>
                 </feed>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .items
             .single()
 
@@ -195,7 +209,8 @@ class JsoupFeedParserImageTest {
                 """<enclosure url="intent://scan/#Intent;scheme=zxing;end" type="image/png"/>""" +
                 "<description><![CDATA[" +
                 """<img src="data:image/png;base64,AAAA"><img src="https://example.com/ok.png">""" +
-                "]]></description>")
+                "]]></description>"
+        )
 
     assertEquals("https://example.com/ok.png", item.imageUrl)
   }
@@ -205,7 +220,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             """<media:thumbnail url="ftp://example.com/thumb.jpg"/>""" +
-                """<description><![CDATA[<img src="data:image/png;base64,AAAA">]]></description>""")
+                """<description><![CDATA[<img src="data:image/png;base64,AAAA">]]></description>"""
+        )
 
     assertNull(item.imageUrl)
   }
@@ -215,7 +231,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             "<title>Plain</title><description><![CDATA[<p>Text only</p>]]></description>" +
-                """<enclosure url="https://example.com/episode.mp3" type="audio/mpeg"/>""")
+                """<enclosure url="https://example.com/episode.mp3" type="audio/mpeg"/>"""
+        )
 
     assertNull(item.imageUrl)
   }
@@ -225,7 +242,8 @@ class JsoupFeedParserImageTest {
     val item =
         parseRssItem(
             """<media:thumbnail url="  "/><media:content medium="image"/>""" +
-                """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>""")
+                """<enclosure url="https://example.com/enclosure.jpg" type="image/jpeg"/>"""
+        )
 
     assertEquals("https://example.com/enclosure.jpg", item.imageUrl)
   }
@@ -238,14 +256,16 @@ class JsoupFeedParserImageTest {
               """<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" """ +
                   """xmlns:content="http://purl.org/rss/1.0/modules/content/">""" +
                   "<channel><title>T</title><item>$itemBody</item></channel></rss>",
-              feedUrl)
+              feedUrl,
+          )
           .items
           .single()
 
   private fun parseAtomEntry(entryBody: String): FeedItem =
       parseFeed(
               """<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">""" +
-                  "<title>T</title><entry><id>1</id>$entryBody</entry></feed>")
+                  "<title>T</title><entry><id>1</id>$entryBody</entry></feed>"
+          )
           .items
           .single()
 

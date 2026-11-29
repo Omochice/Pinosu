@@ -22,5 +22,6 @@ internal fun ErrorDialog(
       onDismissRequest = onDismiss,
       title = { Text(stringResource(R.string.dialog_title_error)) },
       text = { Text(message) },
-      confirmButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.button_ok)) } })
+      confirmButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.button_ok)) } },
+  )
 }

@@ -61,7 +61,8 @@ class RelayFeedSubscriptionRepositoryTest {
 
     assertEquals(
         FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS),
-        result)
+        result,
+    )
     assertTrue(relayPool.queryCallArgs.isEmpty())
   }
 
@@ -94,8 +95,10 @@ class RelayFeedSubscriptionRepositoryTest {
     val call = relayPool.queryCallArgs.single()
     assertEquals(
         Json.parseToJsonElement(
-            """{"kinds":[30078],"authors":["$AUTHOR"],"#d":["pinosu/rss-subscriptions"]}"""),
-        Json.parseToJsonElement(call.filters.single()))
+            """{"kinds":[30078],"authors":["$AUTHOR"],"#d":["pinosu/rss-subscriptions"]}"""
+        ),
+        Json.parseToJsonElement(call.filters.single()),
+    )
     assertEquals(RelayPool.PER_RELAY_TIMEOUT_MS, call.timeoutMs)
   }
 
@@ -107,7 +110,9 @@ class RelayFeedSubscriptionRepositoryTest {
     val result = repository.loadSubscriptionList(AUTHOR)
 
     assertEquals(
-        FeedSubscriptionLoadResult.Found(FeedSubscriptionList(feeds(FEED_B), NOW - 10)), result)
+        FeedSubscriptionLoadResult.Found(FeedSubscriptionList(feeds(FEED_B), NOW - 10)),
+        result,
+    )
   }
 
   @Test
@@ -123,7 +128,9 @@ class RelayFeedSubscriptionRepositoryTest {
     val result = repository.loadSubscriptionList(AUTHOR)
 
     assertEquals(
-        FeedSubscriptionLoadResult.Found(FeedSubscriptionList(feeds(FEED_A), NOW - 100)), result)
+        FeedSubscriptionLoadResult.Found(FeedSubscriptionList(feeds(FEED_A), NOW - 100)),
+        result,
+    )
   }
 
   @Test
@@ -163,7 +170,8 @@ class RelayFeedSubscriptionRepositoryTest {
 
     assertEquals(
         FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.ACCESS_DENIED),
-        repository.loadSubscriptionList(AUTHOR))
+        repository.loadSubscriptionList(AUTHOR),
+    )
   }
 
   @Test
@@ -173,7 +181,8 @@ class RelayFeedSubscriptionRepositoryTest {
 
     assertEquals(
         FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.UNREACHABLE),
-        repository.loadSubscriptionList(AUTHOR))
+        repository.loadSubscriptionList(AUTHOR),
+    )
   }
 
   @Test
@@ -183,7 +192,8 @@ class RelayFeedSubscriptionRepositoryTest {
 
     assertEquals(
         FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.UNREACHABLE),
-        repository.loadSubscriptionList(AUTHOR))
+        repository.loadSubscriptionList(AUTHOR),
+    )
   }
 
   @Test
@@ -193,7 +203,8 @@ class RelayFeedSubscriptionRepositoryTest {
 
     assertEquals(
         FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.UNREACHABLE),
-        repository.loadSubscriptionList(AUTHOR))
+        repository.loadSubscriptionList(AUTHOR),
+    )
   }
 
   @Test
@@ -209,7 +220,8 @@ class RelayFeedSubscriptionRepositoryTest {
             listOf("url", FEED_A),
             listOf("url", FEED_B),
         ),
-        event.tags)
+        event.tags,
+    )
   }
 
   @Test
@@ -271,7 +283,8 @@ class RelayFeedSubscriptionRepositoryTest {
           kind = Nip78.KIND_APP_DATA,
           tags = listOf(listOf("d", identifier)) + feedUrls.map { listOf("url", it) },
           content = "",
-          sig = "sig")
+          sig = "sig",
+      )
 
   private fun feeds(vararg feedUrls: String): List<FeedSubscription> =
       feedUrls.map(::FeedSubscription)

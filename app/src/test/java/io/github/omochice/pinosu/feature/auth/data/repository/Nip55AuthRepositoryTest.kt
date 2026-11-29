@@ -160,7 +160,9 @@ class Nip55AuthRepositoryTest {
     assertTrue(result.isFailure, "Should return failure")
     val exception = result.exceptionOrNull()
     assertTrue(
-        exception is LogoutError.StorageError, "Exception should be LogoutError.StorageError")
+        exception is LogoutError.StorageError,
+        "Exception should be LogoutError.StorageError",
+    )
     coVerify { localAuthDataSource.clearLoginState() }
   }
 
@@ -209,7 +211,8 @@ class Nip55AuthRepositoryTest {
         val exception = result.exceptionOrNull()
         assertTrue(
             exception is LoginError.Nip55SignerNotInstalled,
-            "Exception should be LoginError.Nip55SignerNotInstalled")
+            "Exception should be LoginError.Nip55SignerNotInstalled",
+        )
       }
 
   @Test
@@ -230,7 +233,8 @@ class Nip55AuthRepositoryTest {
     val intent = Intent()
     every { nip55SignerClient.handleNip55Response(any(), any()) } returns
         Result.failure(
-            io.github.omochice.pinosu.core.nip.nip55.Nip55Error.InvalidResponse("Invalid data"))
+            io.github.omochice.pinosu.core.nip.nip55.Nip55Error.InvalidResponse("Invalid data")
+        )
 
     val result = authRepository.processNip55Response(android.app.Activity.RESULT_OK, intent)
 
@@ -238,7 +242,8 @@ class Nip55AuthRepositoryTest {
     val exception = result.exceptionOrNull()
     assertTrue(
         exception is LoginError.InvalidSignerResponse,
-        "Exception should be LoginError.InvalidSignerResponse but was $exception")
+        "Exception should be LoginError.InvalidSignerResponse but was $exception",
+    )
   }
 
   @Test
@@ -259,11 +264,15 @@ class Nip55AuthRepositoryTest {
         assertTrue(result.isFailure, "Should return failure")
         val exception = result.exceptionOrNull()
         assertTrue(
-            exception is LoginError.UnknownError, "Exception should be LoginError.UnknownError")
+            exception is LoginError.UnknownError,
+            "Exception should be LoginError.UnknownError",
+        )
 
         val unknownError = exception as LoginError.UnknownError
         assertTrue(
-            unknownError.throwable is StorageError.WriteError, "Cause should be StorageError")
+            unknownError.throwable is StorageError.WriteError,
+            "Cause should be StorageError",
+        )
       }
 
   @Test

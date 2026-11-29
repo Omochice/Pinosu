@@ -14,6 +14,7 @@ internal fun FeedItemBookmarkButton(onClick: () -> Unit) {
   IconButton(onClick = onClick) {
     Icon(
         imageVector = Icons.Outlined.BookmarkAdd,
-        contentDescription = stringResource(R.string.cd_bookmark_feed_item))
+        contentDescription = stringResource(R.string.cd_bookmark_feed_item),
+    )
   }
 }

@@ -56,7 +56,12 @@ class FeedViewModelReadTimingTest {
   private fun TestScope.loadedViewModel(): FeedViewModel {
     val viewModel =
         FeedViewModel(
-            loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
+            loadFeedTimeline,
+            loadedItems,
+            readItems,
+            readItemVisibility,
+            observeDisplayMode,
+        )
     advanceUntilIdle()
     return viewModel
   }
@@ -316,12 +321,14 @@ class FeedViewModelReadTimingTest {
             id = "2",
             title = "Second",
             link = "https://a.example/2",
-            publishedAt = Instant.parse("2026-01-02T00:00:00Z"))
+            publishedAt = Instant.parse("2026-01-02T00:00:00Z"),
+        )
     val THIRD_ITEM =
         ITEM.copy(
             id = "3",
             title = "Third",
             link = "https://a.example/3",
-            publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
+            publishedAt = Instant.parse("2026-01-01T00:00:00Z"),
+        )
   }
 }

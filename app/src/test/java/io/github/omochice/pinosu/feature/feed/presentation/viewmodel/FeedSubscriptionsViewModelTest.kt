@@ -68,7 +68,8 @@ class FeedSubscriptionsViewModelTest {
           createdAt = 1_700_000_000L,
           kind = Nip78.KIND_APP_DATA,
           tags = listOf(listOf("d", "pinosu/rss-subscriptions"), listOf("url", FEED_A)),
-          content = "")
+          content = "",
+      )
 
   @BeforeTest
   fun setup() {
@@ -93,7 +94,8 @@ class FeedSubscriptionsViewModelTest {
       FeedSubscriptionsViewModel(
           loadSubscriptions,
           prepareChange,
-          FeedSubscriptionPublisher(nip55SignerClient, publishList, handle))
+          FeedSubscriptionPublisher(nip55SignerClient, publishList, handle),
+      )
 
   private fun TestScope.collectSignRequests(viewModel: FeedSubscriptionsViewModel): List<Intent> {
     val requests = mutableListOf<Intent>()
@@ -113,7 +115,8 @@ class FeedSubscriptionsViewModelTest {
 
   private fun readyToSign(isFirstList: Boolean = false) =
       Result.success<FeedSubscriptionChange>(
-          FeedSubscriptionChange.ReadyToSign(event, feeds(FEED_A), isFirstList))
+          FeedSubscriptionChange.ReadyToSign(event, feeds(FEED_A), isFirstList)
+      )
 
   @Test
   fun `loads the subscribed feeds on open`() = runTest {
@@ -121,21 +124,25 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A)), viewModel.uiState.value.content)
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A)),
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
   fun `a list that no relay serves is shown as an error`() = runTest {
     coEvery { loadSubscriptions() } returns
         Result.failure(
-            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE))
+            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+        )
 
     val viewModel = createViewModel()
     advanceUntilIdle()
 
     assertEquals(
         FeedSubscriptionsUiState.Content.Error(FeedLoadError.Unreachable),
-        viewModel.uiState.value.content)
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -167,7 +174,9 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedSubscriptionsDialog.ChooseCandidate(candidates), viewModel.uiState.value.dialog)
+        FeedSubscriptionsDialog.ChooseCandidate(candidates),
+        viewModel.uiState.value.dialog,
+    )
     assertFalse(viewModel.uiState.value.isWorking, "the user has to choose before work continues")
     assertTrue(requests.isEmpty(), "nothing is signed before a feed is chosen")
 
@@ -238,7 +247,9 @@ class FeedSubscriptionsViewModelTest {
     coEvery { prepareChange.add(INPUT) } returns
         Result.failure(
             FeedSubscriptionListUnavailableException(
-                FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS))
+                FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS
+            )
+        )
     val viewModel = createViewModel()
     val requests = collectSignRequests(viewModel)
     advanceUntilIdle()
@@ -258,7 +269,8 @@ class FeedSubscriptionsViewModelTest {
             NoFeedFoundException(INPUT) to FeedSubscriptionsMessage.NoFeedFound,
             HttpFeedNotSupportedException(INPUT, IOException("refused")) to
                 FeedSubscriptionsMessage.HttpFeedNotSupported,
-            IOException("offline") to FeedSubscriptionsMessage.ChangeFailed)
+            IOException("offline") to FeedSubscriptionsMessage.ChangeFailed,
+        )
     val viewModel = createViewModel()
     advanceUntilIdle()
 
@@ -313,7 +325,9 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedSubscriptionsUiState.Content.Loaded(emptyList()), viewModel.uiState.value.content)
+        FeedSubscriptionsUiState.Content.Loaded(emptyList()),
+        viewModel.uiState.value.content,
+    )
     assertFalse(viewModel.uiState.value.isWorking)
   }
 
@@ -455,7 +469,8 @@ class FeedSubscriptionsViewModelTest {
   fun `reload loads the list again`() = runTest {
     coEvery { loadSubscriptions() } returns
         Result.failure(
-            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE))
+            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+        )
     val viewModel = createViewModel()
     advanceUntilIdle()
     coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_B))
@@ -465,11 +480,14 @@ class FeedSubscriptionsViewModelTest {
     assertEquals(
         FeedSubscriptionsUiState.Content.Loading,
         viewModel.uiState.value.content,
-        "retrying after an error shows progress instead of the old error")
+        "retrying after an error shows progress instead of the old error",
+    )
     advanceUntilIdle()
 
     assertEquals(
-        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_B)), viewModel.uiState.value.content)
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_B)),
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -486,7 +504,9 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_B)), viewModel.uiState.value.content)
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_B)),
+        viewModel.uiState.value.content,
+    )
   }
 
   @Test
@@ -571,7 +591,9 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        FeedSubscriptionsUiState.Content.Loaded(emptyList()), viewModel.uiState.value.content)
+        FeedSubscriptionsUiState.Content.Loaded(emptyList()),
+        viewModel.uiState.value.content,
+    )
     assertFalse(viewModel.uiState.value.isWorking)
   }
 
@@ -579,7 +601,8 @@ class FeedSubscriptionsViewModelTest {
   fun `a category change that cannot load the list is explained`() = runTest {
     coEvery { prepareChange.setCategory(FEED_A, "Tech") } returns
         Result.failure(
-            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE))
+            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+        )
     val viewModel = createViewModel()
     advanceUntilIdle()
 

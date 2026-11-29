@@ -105,7 +105,8 @@ class SettingsViewModelTest {
               setClientTagEnabled = setClientTagEnabledUseCase,
               observeStartupScreen = observeStartupScreenUseCase,
               setStartupScreen = setStartupScreenUseCase,
-          ))
+          )
+      )
 
   @Test
   fun `initial state loads display mode from observed flow`() = runTest {
@@ -321,7 +322,8 @@ class SettingsViewModelTest {
     verify {
       setBootstrapRelaysUseCase(
           io.github.omochice.pinosu.core.nip.nip65.Nip65RelayListFetcherImpl
-              .DEFAULT_BOOTSTRAP_RELAY_URLS)
+              .DEFAULT_BOOTSTRAP_RELAY_URLS
+      )
     }
   }
 

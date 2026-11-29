@@ -46,11 +46,13 @@ class BookmarkDetailScreenTest {
                     title = "Test Bookmark",
                     urls = listOf(testUrl),
                     createdAt = 1_700_000_000L,
-                    authorPubkey = "pk_author"),
+                    authorPubkey = "pk_author",
+                ),
             onCommentInputChange = {},
             onPostComment = {},
             onNavigateBack = {},
-            onDismissError = {})
+            onDismissError = {},
+        )
       }
     }
 
@@ -67,14 +69,16 @@ class BookmarkDetailScreenTest {
             content = "Quoted text note content",
             authorPubkey = "pk1",
             createdAt = 1_700_000_000L,
-            kind = Comment.KIND_TEXT_NOTE)
+            kind = Comment.KIND_TEXT_NOTE,
+        )
     val regularComment =
         Comment(
             id = "c1",
             content = "Regular NIP-22 comment",
             authorPubkey = "pk2",
             createdAt = 1_700_000_100L,
-            kind = Comment.KIND_COMMENT)
+            kind = Comment.KIND_COMMENT,
+        )
 
     composeTestRule.setContent {
       BookmarkDetailScreen(
@@ -84,11 +88,13 @@ class BookmarkDetailScreenTest {
                   title = "Test Bookmark",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
-          onDismissError = {})
+          onDismissError = {},
+      )
     }
 
     composeTestRule.onNodeWithText("Quoted text note content").assertIsDisplayed()
@@ -105,12 +111,14 @@ class BookmarkDetailScreenTest {
                   title = "Test",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
           onDismissError = {},
-          isReadOnly = false)
+          isReadOnly = false,
+      )
     }
 
     composeTestRule
@@ -128,12 +136,14 @@ class BookmarkDetailScreenTest {
                   title = "Test",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
           onDismissError = {},
-          onEditBookmark = {})
+          onEditBookmark = {},
+      )
     }
 
     composeTestRule
@@ -151,11 +161,13 @@ class BookmarkDetailScreenTest {
                   title = "Test",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
-          onDismissError = {})
+          onDismissError = {},
+      )
     }
 
     composeTestRule
@@ -173,12 +185,14 @@ class BookmarkDetailScreenTest {
                   title = "Test",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
           onDismissError = {},
-          isReadOnly = true)
+          isReadOnly = true,
+      )
     }
 
     composeTestRule
@@ -206,7 +220,9 @@ class BookmarkDetailScreenTest {
                     kind = Comment.KIND_COMMENT,
                     tags = emptyList(),
                     content = "Shareable comment",
-                    sig = "sig"))
+                    sig = "sig",
+                ),
+        )
 
     composeTestRule.setContent {
       BookmarkDetailScreen(
@@ -216,12 +232,14 @@ class BookmarkDetailScreenTest {
                   title = "Test",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
           onDismissError = {},
-          onCopyNostrLink = { encoded -> capturedNostrLink = encoded })
+          onCopyNostrLink = { encoded -> capturedNostrLink = encoded },
+      )
     }
 
     composeTestRule.onNodeWithText("Shareable comment").performTouchInput { longClick() }
@@ -231,7 +249,8 @@ class BookmarkDetailScreenTest {
         assertNotNull(capturedNostrLink, "Tapping Copy nostr link should invoke the callback")
     assertTrue(
         link.startsWith("nostr:nevent1"),
-        "Encoded value should be a nostr:nevent1 URI but was '$link'")
+        "Encoded value should be a nostr:nevent1 URI but was '$link'",
+    )
   }
 
   @Test
@@ -243,7 +262,8 @@ class BookmarkDetailScreenTest {
             authorPubkey = "pk1",
             createdAt = 1_700_000_000L,
             kind = Comment.KIND_COMMENT,
-            event = null)
+            event = null,
+        )
 
     composeTestRule.setContent {
       BookmarkDetailScreen(
@@ -253,11 +273,13 @@ class BookmarkDetailScreenTest {
                   title = "Test",
                   urls = listOf("https://example.com"),
                   createdAt = 1_700_000_000L,
-                  authorPubkey = "pk_author"),
+                  authorPubkey = "pk_author",
+              ),
           onCommentInputChange = {},
           onPostComment = {},
           onNavigateBack = {},
-          onDismissError = {})
+          onDismissError = {},
+      )
     }
 
     composeTestRule.onNodeWithText("Synthetic author comment").performTouchInput { longClick() }

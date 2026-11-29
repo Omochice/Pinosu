@@ -48,7 +48,11 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
     authRepository = mockk()
     useCase =
         PrepareFeedSubscriptionChangeUseCaseImpl(
-            subscriptionRepository, discoveryRepository, getLoginStateUseCase, authRepository)
+            subscriptionRepository,
+            discoveryRepository,
+            getLoginStateUseCase,
+            authRepository,
+        )
     coEvery { getLoginStateUseCase() } returns User(Pubkey.parse(VALID_NPUB)!!)
     coEvery { authRepository.getLoginMode() } returns LoginMode.Nip55Signer
     every { subscriptionRepository.createSubscriptionListEvent(any(), any(), any()) } returns EVENT
@@ -107,7 +111,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, feeds(FEED_A, FEED_B), isFirstList = false),
-        result.getOrNull())
+        result.getOrNull(),
+    )
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(HEX_PUBKEY, feeds(FEED_A, FEED_B), current)
     }
@@ -175,7 +180,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, feeds(FEED_A), isFirstList = true),
-        result.getOrNull())
+        result.getOrNull(),
+    )
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(HEX_PUBKEY, feeds(FEED_A), null)
     }
@@ -184,7 +190,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
   @Test
   fun `add to an unavailable list fails with the reason and builds no event`() = runTest {
     givenLoaded(
-        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.UNREACHABLE))
+        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+    )
     givenResolvedDirect(FEED_A)
 
     val result = useCase.add(INPUT)
@@ -207,12 +214,19 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(
-            EVENT, feeds(FEED_A, FEED_B, FEED_C), isFirstList = false),
-        result.getOrNull())
+            EVENT,
+            feeds(FEED_A, FEED_B, FEED_C),
+            isFirstList = false,
+        ),
+        result.getOrNull(),
+    )
     coVerify(exactly = 2) { subscriptionRepository.loadSubscriptionList(HEX_PUBKEY) }
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(
-          HEX_PUBKEY, feeds(FEED_A, FEED_B, FEED_C), second)
+          HEX_PUBKEY,
+          feeds(FEED_A, FEED_B, FEED_C),
+          second,
+      )
     }
   }
 
@@ -225,7 +239,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, feeds(FEED_A, FEED_C), isFirstList = false),
-        result.getOrNull())
+        result.getOrNull(),
+    )
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(HEX_PUBKEY, feeds(FEED_A, FEED_C), current)
     }
@@ -240,7 +255,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, emptyList(), isFirstList = false),
-        result.getOrNull())
+        result.getOrNull(),
+    )
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(HEX_PUBKEY, emptyList(), current)
     }
@@ -269,7 +285,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
   @Test
   fun `remove from an unavailable list fails with the reason and builds no event`() = runTest {
     givenLoaded(
-        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS))
+        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS)
+    )
 
     val result = useCase.remove(FEED_A)
 
@@ -299,7 +316,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, expected, isFirstList = false),
-        result.getOrNull())
+        result.getOrNull(),
+    )
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(HEX_PUBKEY, expected, current)
     }
@@ -326,7 +344,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, listOf(TECH_A, news), isFirstList = false),
-        result.getOrNull())
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -339,7 +358,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(EVENT, expected, isFirstList = false),
-        result.getOrNull())
+        result.getOrNull(),
+    )
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(HEX_PUBKEY, expected, current)
     }
@@ -353,8 +373,12 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(
-            EVENT, listOf(FeedSubscription(FEED_A, "News")), isFirstList = false),
-        result.getOrNull())
+            EVENT,
+            listOf(FeedSubscription(FEED_A, "News")),
+            isFirstList = false,
+        ),
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -365,8 +389,12 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(
-            EVENT, listOf(FeedSubscription(FEED_A, null)), isFirstList = false),
-        result.getOrNull())
+            EVENT,
+            listOf(FeedSubscription(FEED_A, null)),
+            isFirstList = false,
+        ),
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -377,8 +405,12 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(
-            EVENT, listOf(FeedSubscription(FEED_A, null)), isFirstList = false),
-        result.getOrNull())
+            EVENT,
+            listOf(FeedSubscription(FEED_A, null)),
+            isFirstList = false,
+        ),
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -389,8 +421,12 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
 
     assertEquals(
         FeedSubscriptionChange.ReadyToSign(
-            EVENT, listOf(FeedSubscription(FEED_A, "News")), isFirstList = false),
-        result.getOrNull())
+            EVENT,
+            listOf(FeedSubscription(FEED_A, "News")),
+            isFirstList = false,
+        ),
+        result.getOrNull(),
+    )
   }
 
   @Test
@@ -438,7 +474,8 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
   @Test
   fun `setCategory on an unavailable list fails with the reason and builds no event`() = runTest {
     givenLoaded(
-        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.ACCESS_DENIED))
+        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.ACCESS_DENIED)
+    )
 
     val result = useCase.setCategory(FEED_A, "Tech")
 
@@ -481,7 +518,10 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
     coVerify(exactly = 2) { subscriptionRepository.loadSubscriptionList(HEX_PUBKEY) }
     verify(exactly = 1) {
       subscriptionRepository.createSubscriptionListEvent(
-          HEX_PUBKEY, listOf(FeedSubscription(FEED_A, "News"), TECH_B), second)
+          HEX_PUBKEY,
+          listOf(FeedSubscription(FEED_A, "News"), TECH_B),
+          second,
+      )
     }
   }
 
@@ -496,7 +536,10 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
     coEvery { discoveryRepository.resolve(INPUT) } returns
         Result.success(
             FeedResolution.Direct(
-                feedUrl, Feed(url = feedUrl, title = "", siteUrl = null, items = emptyList())))
+                feedUrl,
+                Feed(url = feedUrl, title = "", siteUrl = null, items = emptyList()),
+            )
+        )
   }
 
   private companion object {
@@ -514,6 +557,7 @@ class PrepareFeedSubscriptionChangeUseCaseTest {
             createdAt = 1L,
             kind = Nip78.KIND_APP_DATA,
             tags = emptyList(),
-            content = "")
+            content = "",
+        )
   }
 }

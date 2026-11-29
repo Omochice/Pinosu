@@ -65,7 +65,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
   }
 
   @AfterTest
@@ -135,7 +136,9 @@ class LoginViewModelTest {
 
         val state = viewModel.uiState.first()
         assertTrue(
-            state is LoginUiState.RequiresNip55Install, "state should be RequiresNip55Install")
+            state is LoginUiState.RequiresNip55Install,
+            "state should be RequiresNip55Install",
+        )
       }
 
   @Test
@@ -209,7 +212,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.processNip55Response(-1, mockIntent)
 
@@ -236,7 +240,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.processNip55Response(-1, mockIntent)
     advanceUntilIdle()
@@ -264,7 +269,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.processNip55Response(-1, mockIntent)
     advanceUntilIdle()
@@ -290,7 +296,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.processNip55Response(-1, mockIntent)
     advanceUntilIdle()
@@ -305,7 +312,8 @@ class LoginViewModelTest {
     val authRepository = mockk<AuthRepository>()
     val error =
         io.github.omochice.pinosu.feature.auth.domain.model.error.LoginError.NetworkError(
-            "Connection failed")
+            "Connection failed"
+        )
     coEvery { authRepository.processNip55Response(any(), any()) } returns Result.failure(error)
     every { authRepository.checkNip55SignerInstalled() } returns true
     coEvery { authRepository.getLoginState() } returns null
@@ -318,7 +326,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.processNip55Response(-1, mockIntent)
     advanceUntilIdle()
@@ -354,7 +363,8 @@ class LoginViewModelTest {
                 getLoginStateUseCase,
                 authRepository,
                 fetchRelayListUseCase,
-                readOnlyLoginUseCase)
+                readOnlyLoginUseCase,
+            )
 
         viewModelWithMock.processNip55Response(-1, mockIntent)
         advanceUntilIdle()
@@ -363,7 +373,9 @@ class LoginViewModelTest {
 
         val state = viewModelWithMock.uiState.first()
         assertTrue(
-            state is LoginUiState.Success, "state should be Success after relay fetch completes")
+            state is LoginUiState.Success,
+            "state should be Success after relay fetch completes",
+        )
       }
 
   @Test
@@ -388,7 +400,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.processNip55Response(-1, mockIntent)
     advanceUntilIdle()
@@ -473,7 +486,8 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.onReadOnlyLoginSubmit(npub)
     advanceUntilIdle()
@@ -501,14 +515,17 @@ class LoginViewModelTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
 
     viewModelWithMock.onReadOnlyLoginSubmit(npub)
     advanceUntilIdle()
 
     val loginState = viewModelWithMock.uiState.first()
     assertTrue(
-        loginState is LoginUiState.Success, "state should be Success even if relay fetch fails")
+        loginState is LoginUiState.Success,
+        "state should be Success even if relay fetch fails",
+    )
     val mainState = viewModelWithMock.mainUiState.first()
     assertTrue(mainState.isReadOnly, "isReadOnly should be true")
   }

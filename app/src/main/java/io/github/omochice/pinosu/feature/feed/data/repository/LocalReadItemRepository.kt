@@ -31,16 +31,15 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
   override suspend fun markRead(items: Set<FeedItemKey>): Result<Set<FeedItemKey>> {
     val now = clock.millis()
     var newlyRead = emptySet<FeedItemKey>()
-    val written =
-        store.update { stored ->
-          newlyRead =
-              items.filterNot { it.itemId in stored.lastSeenByFeed[it.feedUrl].orEmpty() }.toSet()
-          val newlyReadByFeed =
-              newlyRead.groupBy({ it.feedUrl }, { it.itemId }).mapValues { (feedUrl, itemIds) ->
-                stored.lastSeenByFeed[feedUrl].orEmpty() + itemIds.associateWith { now }
-              }
-          ReadItems(stored.lastSeenByFeed + newlyReadByFeed)
-        }
+    val written = store.update { stored ->
+      newlyRead =
+          items.filterNot { it.itemId in stored.lastSeenByFeed[it.feedUrl].orEmpty() }.toSet()
+      val newlyReadByFeed =
+          newlyRead.groupBy({ it.feedUrl }, { it.itemId }).mapValues { (feedUrl, itemIds) ->
+            stored.lastSeenByFeed[feedUrl].orEmpty() + itemIds.associateWith { now }
+          }
+      ReadItems(stored.lastSeenByFeed + newlyReadByFeed)
+    }
     return written.fold(onSuccess = { Result.success(newlyRead) }, onFailure = ::notStored)
   }
 
@@ -51,7 +50,8 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
           ReadItems(
               stored.lastSeenByFeed.mapValues { (feedUrl, itemsOfFeed) ->
                 itemsOfFeed - itemIdsByFeed[feedUrl].orEmpty().toSet()
-              })
+              }
+          )
         }
         .fold(onSuccess = { Result.success(Unit) }, onFailure = ::notStored)
   }
@@ -77,7 +77,8 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
                       .filterValues { it >= oldestKeptStamp }
                 }
               }
-              .filterValues { it.isNotEmpty() })
+              .filterValues { it.isNotEmpty() }
+      )
     }
   }
 

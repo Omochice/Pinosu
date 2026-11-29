@@ -66,16 +66,17 @@ private class TableGridMeasurePolicy(private val slots: List<GridSlot>) : Measur
     val limits = MinColumnWidth.roundToPx()..MaxColumnWidth.roundToPx()
     val columns = GridTracks(columnWidthsOf(cells, limits, line), line)
     val rows = GridTracks(rowHeightsOf(cells, columns), line)
-    val placeables =
-        cells.map { (slot, cell) ->
-          cell.measure(Constraints.fixed(columns.sizeOf(slot.columns), rows.sizeOf(slot.row)))
-        }
+    val placeables = cells.map { (slot, cell) ->
+      cell.measure(Constraints.fixed(columns.sizeOf(slot.columns), rows.sizeOf(slot.row)))
+    }
     return layout(
-        constraints.constrainWidth(columns.total), constraints.constrainHeight(rows.total)) {
-          slots.zip(placeables).forEach { (slot, placeable) ->
-            placeable.place(columns.startOf(slot.column), rows.startOf(slot.row))
-          }
-        }
+        constraints.constrainWidth(columns.total),
+        constraints.constrainHeight(rows.total),
+    ) {
+      slots.zip(placeables).forEach { (slot, placeable) ->
+        placeable.place(columns.startOf(slot.column), rows.startOf(slot.row))
+      }
+    }
   }
 
   /**

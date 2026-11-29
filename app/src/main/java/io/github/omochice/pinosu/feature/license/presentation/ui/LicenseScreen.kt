@@ -41,12 +41,15 @@ fun LicenseScreen(onNavigateUp: () -> Unit) {
               IconButton(onClick = onNavigateUp) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Navigate up")
+                    contentDescription = "Navigate up",
+                )
               }
-            })
-      }) { paddingValues ->
-        LibrariesContainer(libraries, modifier = Modifier.padding(paddingValues))
+            },
+        )
       }
+  ) { paddingValues ->
+    LibrariesContainer(libraries, modifier = Modifier.padding(paddingValues))
+  }
 }
 
 @Preview(showBackground = true)

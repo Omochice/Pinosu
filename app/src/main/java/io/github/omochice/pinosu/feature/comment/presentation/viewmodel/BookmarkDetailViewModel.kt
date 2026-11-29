@@ -64,7 +64,8 @@ constructor(
               identifier = identifier,
               rootEventId = rootEventId,
               authorContent = authorContent,
-              authorCreatedAt = authorCreatedAt)
+              authorCreatedAt = authorCreatedAt,
+          )
           .onSuccess { comments ->
             _uiState.update { it.copy(isLoading = false, comments = comments) }
             val pubkeys = (comments.map { it.authorPubkey } + rootPubkey).distinct()
@@ -77,7 +78,8 @@ constructor(
             _uiState.update {
               it.copy(
                   isLoading = false,
-                  error = UiText.StringResource(R.string.error_comments_load_failed))
+                  error = UiText.StringResource(R.string.error_comments_load_failed),
+              )
             }
           }
     }
@@ -122,7 +124,8 @@ constructor(
               content = content,
               rootPubkey = rootPubkey,
               identifier = identifier,
-              rootEventId = rootEventId)
+              rootEventId = rootEventId,
+          )
           .onSuccess { unsignedEvent ->
             pendingUnsignedEvent = unsignedEvent
             val eventJson = unsignedEvent.toJson()
@@ -135,7 +138,8 @@ constructor(
                   isSubmitting = false,
                   error =
                       error.message?.let { msg -> UiText.DynamicString(msg) }
-                          ?: UiText.StringResource(R.string.error_comment_create_failed))
+                          ?: UiText.StringResource(R.string.error_comment_create_failed),
+              )
             }
             onReady(null)
           }
@@ -155,12 +159,15 @@ constructor(
           viewModelScope.launch {
             val signedEventJson =
                 UnsignedNostrEvent.buildSignedEventJson(
-                    response.signedEventJson, pendingUnsignedEvent)
+                    response.signedEventJson,
+                    pendingUnsignedEvent,
+                )
             if (signedEventJson == null) {
               _uiState.update {
                 it.copy(
                     isSubmitting = false,
-                    error = UiText.StringResource(R.string.error_signed_event_build_failed))
+                    error = UiText.StringResource(R.string.error_signed_event_build_failed),
+                )
               }
             } else {
               postCommentUseCase
@@ -174,7 +181,8 @@ constructor(
                     _uiState.update {
                       it.copy(
                           isSubmitting = false,
-                          error = UiText.StringResource(R.string.error_comment_post_failed))
+                          error = UiText.StringResource(R.string.error_comment_post_failed),
+                      )
                     }
                   }
             }
@@ -184,7 +192,8 @@ constructor(
           _uiState.update {
             it.copy(
                 isSubmitting = false,
-                error = UiText.StringResource(R.string.error_signing_cancelled))
+                error = UiText.StringResource(R.string.error_signing_cancelled),
+            )
           }
         }
   }

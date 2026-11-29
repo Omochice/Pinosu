@@ -44,7 +44,7 @@ constructor(
     private val relayPool: RelayPool,
     private val relayListProvider: RelayListProvider,
     private val urlMetadataFetcher: UrlMetadataFetcher,
-    private val clientTagRepository: ClientTagRepository
+    private val clientTagRepository: ClientTagRepository,
 ) : BookmarkRepository {
 
   /**
@@ -89,7 +89,9 @@ constructor(
                 items = itemsWithEvents,
                 createdAt = mostRecentEvent.createdAt,
                 encryptedContent = encryptedContent,
-                hasMore = events.size >= PAGE_SIZE))
+                hasMore = events.size >= PAGE_SIZE,
+            )
+        )
       }
     } catch (e: IOException) {
       Log.e(TAG, "Error getting bookmark list", e)
@@ -115,7 +117,7 @@ constructor(
       url: String,
       title: String,
       categories: List<String>,
-      comment: String
+      comment: String,
   ): UnsignedNostrEvent {
     val tags = mutableListOf<List<String>>()
 
@@ -150,7 +152,8 @@ constructor(
         createdAt = System.currentTimeMillis() / 1000,
         kind = NipB0.KIND_BOOKMARK_LIST,
         tags = tags,
-        content = comment)
+        content = comment,
+    )
   }
 
   private suspend fun buildBookmarkItem(event: NostrEvent): BookmarkItem? {
@@ -191,8 +194,10 @@ constructor(
                 content = event.content,
                 author = event.pubkey,
                 createdAt = event.createdAt,
-                tags = event.tags),
-        rawJson = Json.encodeToString(event))
+                tags = event.tags,
+            ),
+        rawJson = Json.encodeToString(event),
+    )
   }
 
   /**

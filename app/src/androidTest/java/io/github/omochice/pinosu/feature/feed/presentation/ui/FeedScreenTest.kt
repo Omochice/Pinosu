@@ -74,7 +74,8 @@ class FeedScreenTest {
           title = "Hello feeds",
           link = "https://blog.example/hello",
           publishedAt = Instant.parse("2026-01-02T03:04:05Z"),
-          summary = "A short summary")
+          summary = "A short summary",
+      )
 
   private val newsItem =
       item.copy(
@@ -82,7 +83,8 @@ class FeedScreenTest {
           feedUrl = "https://news.example/feed",
           title = "Election results",
           link = "https://news.example/election",
-          feedCategory = "News")
+          feedCategory = "News",
+      )
 
   private val techItem =
       item.copy(
@@ -90,7 +92,8 @@ class FeedScreenTest {
           feedUrl = "https://tech.example/feed",
           title = "Kotlin release",
           link = "https://tech.example/kotlin",
-          feedCategory = "Tech")
+          feedCategory = "Tech",
+      )
 
   private val artItem =
       item.copy(
@@ -98,7 +101,8 @@ class FeedScreenTest {
           feedUrl = "https://art.example/feed",
           title = "Gallery opening",
           link = "https://art.example/gallery",
-          feedCategory = "Art")
+          feedCategory = "Art",
+      )
 
   private val secondItem =
       item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
@@ -120,7 +124,8 @@ class FeedScreenTest {
         uiState = categorized.copy(selectedCategory = selectedCategory, displayMode = displayMode),
         onRefresh = onRefresh,
         onSelectCategory = { selectedCategory = it },
-        onLoadArticleImage = onLoadArticleImage)
+        onLoadArticleImage = onLoadArticleImage,
+    )
   }
 
   private fun onTab(name: String) = composeTestRule.onNodeWithText(name).performScrollTo()
@@ -155,10 +160,8 @@ class FeedScreenTest {
   /** How far apart the lightest and the darkest pixel of the text node showing [text] are */
   private fun contrastOf(text: String): Float =
       contrastOf(
-          composeTestRule
-              .onNodeWithText(text, useUnmergedTree = true)
-              .captureToImage()
-              .toPixelMap())
+          composeTestRule.onNodeWithText(text, useUnmergedTree = true).captureToImage().toPixelMap()
+      )
 
   private fun contrastOf(pixels: PixelMap): Float {
     val luminances =
@@ -185,7 +188,10 @@ class FeedScreenTest {
     composeTestRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
     val node = composeTestRule.onNodeWithText(text).performScrollTo()
     assertEquals(
-        node.getUnclippedBoundsInRoot(), node.getBoundsInRoot(), "\"$text\" should not be cut off")
+        node.getUnclippedBoundsInRoot(),
+        node.getBoundsInRoot(),
+        "\"$text\" should not be cut off",
+    )
     node.assertHeightIsAtLeast(minHeight)
   }
 
@@ -197,7 +203,8 @@ class FeedScreenTest {
 
   private fun onReadCard(title: String) =
       composeTestRule.onNode(
-          hasText(title) and hasStateDescription(getTestString(R.string.state_feed_item_read)))
+          hasText(title) and hasStateDescription(getTestString(R.string.state_feed_item_read))
+      )
 
   private fun onItemImage() =
       composeTestRule.onNodeWithContentDescription("Hello feeds", useUnmergedTree = true)
@@ -230,7 +237,9 @@ class FeedScreenTest {
   fun `card shows the image the feed gives the item`() {
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item.copy(imageUrl = "https://blog.example/hello.png")), onRefresh = {})
+          uiState = loaded(item.copy(imageUrl = "https://blog.example/hello.png")),
+          onRefresh = {},
+      )
     }
 
     onItemImage().assertIsDisplayed()
@@ -243,7 +252,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item),
           onRefresh = {},
-          articleImages = mapOf("https://blog.example/hello" to null))
+          articleImages = mapOf("https://blog.example/hello" to null),
+      )
     }
 
     onItemImage().assertDoesNotExist()
@@ -256,7 +266,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item),
           onRefresh = {},
-          articleImages = mapOf("https://blog.example/hello" to "https://blog.example/og.png"))
+          articleImages = mapOf("https://blog.example/hello" to "https://blog.example/og.png"),
+      )
     }
 
     onItemImage().assertIsDisplayed()
@@ -305,7 +316,8 @@ class FeedScreenTest {
           uiState = loaded(item),
           onRefresh = {},
           onBookmarkItem = { link, title -> bookmarked = link to title },
-          isReadOnly = false)
+          isReadOnly = false,
+      )
     }
 
     composeTestRule
@@ -364,7 +376,10 @@ class FeedScreenTest {
     var opened: FeedItem? = null
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item.copy(link = null)), onRefresh = {}, onOpenItem = { opened = it })
+          uiState = loaded(item.copy(link = null)),
+          onRefresh = {},
+          onOpenItem = { opened = it },
+      )
     }
 
     composeTestRule.onNodeWithText("Hello feeds").performClick()
@@ -401,7 +416,9 @@ class FeedScreenTest {
     val sameIdOtherFeed = item.copy(feedUrl = "https://other.example/feed", title = "Second post")
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, sameIdOtherFeed).copy(readItems = setOf(item.key)), onRefresh = {})
+          uiState = loaded(item, sameIdOtherFeed).copy(readItems = setOf(item.key)),
+          onRefresh = {},
+      )
     }
 
     onReadCard("Hello feeds").assertIsDisplayed()
@@ -415,7 +432,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item).copy(readItems = setOf(item.key)),
           onRefresh = {},
-          onOpenItem = { opened = it })
+          onOpenItem = { opened = it },
+      )
     }
 
     composeTestRule.onNodeWithText("Hello feeds").performClick()
@@ -448,7 +466,8 @@ class FeedScreenTest {
     composeTestRule.setContent {
       FeedScreen(
           uiState = loaded(item, secondItem).hiding(item).copy(showsReadItems = true),
-          onRefresh = {})
+          onRefresh = {},
+      )
     }
 
     onReadCard("Hello feeds").assertIsDisplayed()
@@ -459,7 +478,9 @@ class FeedScreenTest {
   fun `an item read since the timeline loaded stays shown as read`() {
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).copy(readItems = setOf(item.key)), onRefresh = {})
+          uiState = loaded(item, secondItem).copy(readItems = setOf(item.key)),
+          onRefresh = {},
+      )
     }
 
     onReadCard("Hello feeds").assertIsDisplayed()
@@ -472,7 +493,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }))
+          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }),
+      )
     }
 
     composeTestRule
@@ -492,7 +514,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item).copy(showsReadItems = true),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }))
+          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }),
+      )
     }
 
     composeTestRule
@@ -515,7 +538,10 @@ class FeedScreenTest {
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
-                  onShowReadItems = { chosen.add(it) }, onToggleReadItems = { taps++ }))
+                  onShowReadItems = { chosen.add(it) },
+                  onToggleReadItems = { taps++ },
+              ),
+      )
     }
 
     repeat(2) {
@@ -546,7 +572,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item).hiding(item),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }),
+      )
     }
 
     composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
@@ -572,7 +599,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = grid(item).hiding(item),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }),
+      )
     }
 
     composeTestRule
@@ -619,7 +647,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = uiState,
           onRefresh = {},
-          onSelectCategory = { uiState = uiState.copy(selectedCategory = it) })
+          onSelectCategory = { uiState = uiState.copy(selectedCategory = it) },
+      )
     }
 
     composeTestRule.onNodeWithText("Election results").assertIsDisplayed()
@@ -643,7 +672,8 @@ class FeedScreenTest {
               loaded(item)
                   .hiding(item)
                   .copy(categories = listOf("Quiet"), selectedCategory = "Quiet"),
-          onRefresh = {})
+          onRefresh = {},
+      )
     }
 
     composeTestRule.onNodeWithText("Quiet").assertIsSelected()
@@ -694,7 +724,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item, secondItem),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }))
+          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }),
+      )
     }
 
     composeTestRule
@@ -711,7 +742,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = grid(item),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }))
+          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }),
+      )
     }
 
     onMarkReadAction().performClick()
@@ -806,7 +838,10 @@ class FeedScreenTest {
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
-                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+                  onUndoMarkRead = { undone.add(it) },
+                  onUndoDismissed = { dismissed.add(it) },
+              ),
+      )
     }
 
     composeTestRule
@@ -831,7 +866,10 @@ class FeedScreenTest {
             onRefresh = {},
             readCallbacks =
                 FeedReadCallbacks(
-                    onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+                    onUndoMarkRead = { undone.add(it) },
+                    onUndoDismissed = { dismissed.add(it) },
+                ),
+        )
       }
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
@@ -852,7 +890,8 @@ class FeedScreenTest {
         FeedScreen(
             uiState = loaded(item),
             onRefresh = {},
-            readCallbacks = FeedReadCallbacks(onUndoDismissed = { dismissed.add(it) }))
+            readCallbacks = FeedReadCallbacks(onUndoDismissed = { dismissed.add(it) }),
+        )
       }
     }
 
@@ -882,7 +921,10 @@ class FeedScreenTest {
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
-                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+                  onUndoMarkRead = { undone.add(it) },
+                  onUndoDismissed = { dismissed.add(it) },
+              ),
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
 
@@ -905,7 +947,10 @@ class FeedScreenTest {
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
-                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+                  onUndoMarkRead = { undone.add(it) },
+                  onUndoDismissed = { dismissed.add(it) },
+              ),
+      )
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
 
@@ -953,7 +998,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = uiState,
           onRefresh = {},
-          articleImages = mapOf("https://blog.example/hello" to null))
+          articleImages = mapOf("https://blog.example/hello" to null),
+      )
     }
     val unreadTitle = contrastOf("Hello feeds")
     val unreadImage = contrastOf(NO_IMAGE)
@@ -972,7 +1018,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = uiState,
           onRefresh = {},
-          articleImages = mapOf("https://blog.example/hello" to null))
+          articleImages = mapOf("https://blog.example/hello" to null),
+      )
     }
     val unreadTitle = contrastOf("Hello feeds")
     val unreadImage = contrastOf(NO_IMAGE)
@@ -1012,7 +1059,9 @@ class FeedScreenTest {
     composeTestRule.setContent {
       ShortScreenWithLargeText {
         FeedScreen(
-            uiState = loaded(item, failedFeeds = listOf(failure)).hiding(item), onRefresh = {})
+            uiState = loaded(item, failedFeeds = listOf(failure)).hiding(item),
+            onRefresh = {},
+        )
       }
     }
 
@@ -1038,7 +1087,8 @@ class FeedScreenTest {
       ShortScreenWithLargeText {
         FeedScreen(
             uiState = FeedUiState(content = FeedUiState.Content.Error(FeedLoadError.NoUserRelays)),
-            onRefresh = {})
+            onRefresh = {},
+        )
       }
     }
 
@@ -1078,7 +1128,8 @@ class FeedScreenTest {
     composeTestRule.setContent {
       FeedScreen(
           uiState = FeedUiState(content = FeedUiState.Content.Error(FeedLoadError.NoUserRelays)),
-          onRefresh = { retried = true })
+          onRefresh = { retried = true },
+      )
     }
 
     composeTestRule
@@ -1097,7 +1148,8 @@ class FeedScreenTest {
           uiState = loaded(item),
           onRefresh = {},
           onManageSubscriptions = { opened = true },
-          isReadOnly = false)
+          isReadOnly = false,
+      )
     }
 
     composeTestRule
@@ -1126,7 +1178,8 @@ class FeedScreenTest {
           uiState = FeedUiState(content = FeedUiState.Content.Empty),
           onRefresh = {},
           onManageSubscriptions = { opened = true },
-          isReadOnly = false)
+          isReadOnly = false,
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.button_add_first_feed)).performClick()
@@ -1140,7 +1193,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = FeedUiState(content = FeedUiState.Content.Empty),
           onRefresh = {},
-          isReadOnly = true)
+          isReadOnly = true,
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.message_no_feeds)).assertIsDisplayed()
@@ -1167,7 +1221,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item).copy(categories = listOf("News", "Tech")),
           onRefresh = {},
-          onSelectCategory = { selected.add(it) })
+          onSelectCategory = { selected.add(it) },
+      )
     }
 
     onTab("Tech").performClick()
@@ -1183,7 +1238,8 @@ class FeedScreenTest {
           uiState =
               loaded(item).copy(categories = listOf("News", "Tech"), selectedCategory = "Tech"),
           onRefresh = {},
-          onSelectCategory = { selected.add(it) })
+          onSelectCategory = { selected.add(it) },
+      )
     }
 
     composeTestRule.onNodeWithText("Tech").assertIsSelected()
@@ -1254,7 +1310,8 @@ class FeedScreenTest {
     val indicatorCenter = (indicator.left + indicator.right) / 2
     assertTrue(
         indicatorCenter > newsTab.left && indicatorCenter < newsTab.right,
-        "indicator center  should be under the News tab ")
+        "indicator center  should be under the News tab ",
+    )
   }
 
   @Test
@@ -1312,7 +1369,8 @@ class FeedScreenTest {
     val tabCenter = (techTab.left + techTab.right) / 2
     assertTrue(
         abs((indicatorCenter - tabCenter).value) < 1f,
-        "indicator center $indicatorCenter should match the Tech tab center $tabCenter")
+        "indicator center $indicatorCenter should match the Tech tab center $tabCenter",
+    )
   }
 
   @Test
@@ -1402,7 +1460,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = FeedUiState(content = FeedUiState.Content.Empty),
           onRefresh = {},
-          onOpenDrawer = { opened = true })
+          onOpenDrawer = { opened = true },
+      )
     }
 
     composeTestRule
@@ -1427,7 +1486,9 @@ class FeedScreenTest {
   fun `grid card shows the image above the title`() {
     composeTestRule.setContent {
       FeedScreen(
-          uiState = grid(item.copy(imageUrl = "https://blog.example/hello.png")), onRefresh = {})
+          uiState = grid(item.copy(imageUrl = "https://blog.example/hello.png")),
+          onRefresh = {},
+      )
     }
 
     val image = onItemImage().getBoundsInRoot()
@@ -1455,7 +1516,8 @@ class FeedScreenTest {
       FeedScreen(
           uiState = grid(item),
           onRefresh = {},
-          onBookmarkItem = { link, title -> bookmarked = link to title })
+          onBookmarkItem = { link, title -> bookmarked = link to title },
+      )
     }
 
     composeTestRule
@@ -1500,7 +1562,8 @@ class FeedScreenTest {
     val card = composeTestRule.onNodeWithText("Hello feeds").getBoundsInRoot()
     assertTrue(
         notice.bottom <= card.top,
-        "card $card should start below the notice $notice rather than in the next column")
+        "card $card should start below the notice $notice rather than in the next column",
+    )
   }
 
   @Test
@@ -1509,8 +1572,11 @@ class FeedScreenTest {
       FeedScreen(
           uiState =
               FeedUiState(
-                  content = FeedUiState.Content.Empty, displayMode = BookmarkDisplayMode.Grid),
-          onRefresh = {})
+                  content = FeedUiState.Content.Empty,
+                  displayMode = BookmarkDisplayMode.Grid,
+              ),
+          onRefresh = {},
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.message_no_feeds)).assertIsDisplayed()
@@ -1546,7 +1612,8 @@ class FeedScreenTest {
       CategorizedFeedScreen(
           initialCategory = "News",
           onLoadArticleImage = { requested.add(it) },
-          displayMode = BookmarkDisplayMode.Grid)
+          displayMode = BookmarkDisplayMode.Grid,
+      )
     }
     composeTestRule.waitForIdle()
 
@@ -1560,7 +1627,8 @@ class FeedScreenTest {
       CategorizedFeedScreen(
           initialCategory = "Tech",
           onRefresh = { refreshed = true },
-          displayMode = BookmarkDisplayMode.Grid)
+          displayMode = BookmarkDisplayMode.Grid,
+      )
     }
 
     composeTestRule.onRoot().performTouchInput {

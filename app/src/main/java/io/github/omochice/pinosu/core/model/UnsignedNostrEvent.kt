@@ -24,7 +24,7 @@ data class UnsignedNostrEvent(
     val createdAt: Long,
     val kind: Int,
     val tags: List<List<String>>,
-    val content: String
+    val content: String,
 ) {
   /**
    * Serialize to JSON string for NIP-55 signing request

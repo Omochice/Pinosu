@@ -24,5 +24,6 @@ internal fun CommentBody(comment: Comment) {
   Text(
       text = formatTimestamp(comment.createdAt),
       style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant)
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
 }

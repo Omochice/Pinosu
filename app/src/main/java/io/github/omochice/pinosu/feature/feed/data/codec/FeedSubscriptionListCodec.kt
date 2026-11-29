@@ -43,7 +43,8 @@ class FeedSubscriptionListCodec @Inject constructor() {
         createdAt = createdAt,
         kind = Nip78.KIND_APP_DATA,
         tags = tags,
-        content = "")
+        content = "",
+    )
   }
 
   /**
@@ -58,9 +59,9 @@ class FeedSubscriptionListCodec @Inject constructor() {
   fun decode(event: NostrEvent, hexPubkey: String): FeedSubscriptionList? {
     val identifier =
         event.tags.firstOrNull { it.firstOrNull() == Nip78.Tag.IDENTIFIER }?.getOrNull(1)
-    if (event.pubkey != hexPubkey ||
-        event.kind != Nip78.KIND_APP_DATA ||
-        identifier != IDENTIFIER) {
+    if (
+        event.pubkey != hexPubkey || event.kind != Nip78.KIND_APP_DATA || identifier != IDENTIFIER
+    ) {
       return null
     }
     val feeds =

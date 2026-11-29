@@ -48,7 +48,8 @@ constructor(
   override suspend fun fetchRelayList(hexPubkey: String): Result<List<RelayConfig>> {
     if (!isValidHexPubkey(hexPubkey)) {
       return Result.failure(
-          IllegalArgumentException("Invalid hex pubkey: must be 64 hex characters"))
+          IllegalArgumentException("Invalid hex pubkey: must be 64 hex characters")
+      )
     }
 
     return try {
@@ -78,10 +79,9 @@ constructor(
     return coroutineScope {
       val resultChannel = Channel<List<RelayConfig>>(capacity = relays.size)
 
-      val jobs =
-          relays.map { relay ->
-            async { queryRelay(relay, filter)?.let { resultChannel.send(it) } }
-          }
+      val jobs = relays.map { relay ->
+        async { queryRelay(relay, filter)?.let { resultChannel.send(it) } }
+      }
 
       launch {
         jobs.forEach { it.join() }

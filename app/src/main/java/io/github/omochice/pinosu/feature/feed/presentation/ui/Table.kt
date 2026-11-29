@@ -13,7 +13,8 @@ internal data class Table<T>(val caption: T?, val rows: List<List<TableCell<T>>>
   fun <R> map(transform: (T) -> R): Table<R> =
       Table(
           caption = caption?.let(transform),
-          rows = rows.map { row -> row.map { it.map(transform) } })
+          rows = rows.map { row -> row.map { it.map(transform) } },
+      )
 }
 
 /**

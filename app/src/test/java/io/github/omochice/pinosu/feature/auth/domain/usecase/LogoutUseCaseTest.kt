@@ -51,7 +51,9 @@ class LogoutUseCaseTest {
     assertTrue(result.isFailure, "Should return failure")
     val exception = result.exceptionOrNull()
     assertTrue(
-        exception is LogoutError.StorageError, "Exception should be LogoutError.StorageError")
+        exception is LogoutError.StorageError,
+        "Exception should be LogoutError.StorageError",
+    )
     coVerify { authRepository.logout() }
   }
 

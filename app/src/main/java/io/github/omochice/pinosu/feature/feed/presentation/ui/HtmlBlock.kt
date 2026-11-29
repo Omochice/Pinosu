@@ -80,7 +80,7 @@ private fun collectBlocks(parent: Element, blocks: MutableList<HtmlBlock<String>
 private fun addBlock(
     element: Element,
     holdsImage: Boolean,
-    blocks: MutableList<HtmlBlock<String>>
+    blocks: MutableList<HtmlBlock<String>>,
 ) {
   when {
     element.normalName() == IMAGE -> blocks += ImageBlock(element.attr("src"), element.attr("alt"))

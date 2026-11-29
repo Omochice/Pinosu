@@ -62,7 +62,9 @@ class Nip65EventParserTest {
             listOf(
                 listOf("r", "wss://relay1.example.com"),
                 listOf("r", "wss://relay2.example.com", "read"),
-                listOf("r", "wss://relay3.example.com", "write")))
+                listOf("r", "wss://relay3.example.com", "write"),
+            )
+        )
 
     val result = parser.parseRelayListEvent(event)
 
@@ -70,19 +72,25 @@ class Nip65EventParserTest {
 
     val relay1 =
         assertNotNull(
-            result.find { it.url == "wss://relay1.example.com" }, "relay1 should be present")
+            result.find { it.url == "wss://relay1.example.com" },
+            "relay1 should be present",
+        )
     assertTrue(relay1.read, "relay1 should have read=true")
     assertTrue(relay1.write, "relay1 should have write=true")
 
     val relay2 =
         assertNotNull(
-            result.find { it.url == "wss://relay2.example.com" }, "relay2 should be present")
+            result.find { it.url == "wss://relay2.example.com" },
+            "relay2 should be present",
+        )
     assertTrue(relay2.read, "relay2 should have read=true")
     assertEquals(false, relay2.write, "relay2 should have write=false")
 
     val relay3 =
         assertNotNull(
-            result.find { it.url == "wss://relay3.example.com" }, "relay3 should be present")
+            result.find { it.url == "wss://relay3.example.com" },
+            "relay3 should be present",
+        )
     assertEquals(false, relay3.read, "relay3 should have read=false")
     assertTrue(relay3.write, "relay3 should have write=true")
   }
@@ -103,7 +111,9 @@ class Nip65EventParserTest {
             listOf(
                 listOf("r", "wss://relay.example.com"),
                 listOf("p", "pubkey123"),
-                listOf("e", "eventid456")))
+                listOf("e", "eventid456"),
+            )
+        )
 
     val result = parser.parseRelayListEvent(event)
 
@@ -121,7 +131,8 @@ class Nip65EventParserTest {
             kind = 1, // Wrong kind, should be 10002
             tags = listOf(listOf("r", "wss://relay.example.com")),
             content = "",
-            sig = "dummy-sig")
+            sig = "dummy-sig",
+        )
 
     val result = parser.parseRelayListEvent(event)
 
@@ -134,7 +145,9 @@ class Nip65EventParserTest {
         createNip65Event(
             listOf(
                 listOf("r"), // Missing URL
-                listOf("r", "wss://valid-relay.example.com")))
+                listOf("r", "wss://valid-relay.example.com"),
+            )
+        )
 
     val result = parser.parseRelayListEvent(event)
 
@@ -148,13 +161,18 @@ class Nip65EventParserTest {
         createNip65Event(
             listOf(
                 listOf("r", "http://not-websocket.example.com"),
-                listOf("r", "wss://valid-relay.example.com")))
+                listOf("r", "wss://valid-relay.example.com"),
+            )
+        )
 
     val result = parser.parseRelayListEvent(event)
 
     assertEquals(1, result.size, "Should return only valid wss relay")
     assertEquals(
-        "wss://valid-relay.example.com", result.first().url, "URL should be the valid wss one")
+        "wss://valid-relay.example.com",
+        result.first().url,
+        "URL should be the valid wss one",
+    )
   }
 
   @Test
@@ -177,6 +195,7 @@ class Nip65EventParserTest {
         kind = 10002,
         tags = tags,
         content = "",
-        sig = "dummy-sig")
+        sig = "dummy-sig",
+    )
   }
 }

@@ -129,7 +129,8 @@ fun BookmarkScreen(
   val pagerState =
       rememberPagerState(
           initialPage = BookmarkFilterMode.entries.indexOf(uiState.selectedTab),
-          pageCount = { BookmarkFilterMode.entries.size })
+          pageCount = { BookmarkFilterMode.entries.size },
+      )
 
   Scaffold(
       topBar = {
@@ -137,25 +138,29 @@ fun BookmarkScreen(
             selectedTab = uiState.selectedTab,
             pagerState = pagerState,
             onOpenDrawer = onOpenDrawer,
-            onTabSelected = onTabSelected)
+            onTabSelected = onTabSelected,
+        )
       },
       floatingActionButton = {
         if (!isReadOnly) {
           FloatingActionButton(onClick = onAddBookmark) {
             Icon(
                 imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.cd_add_bookmark))
+                contentDescription = stringResource(R.string.cd_add_bookmark),
+            )
           }
         }
-      }) { paddingValues ->
-        BookmarkPager(
-            uiState = uiState,
-            pagerState = pagerState,
-            onTabSelected = onTabSelected,
-            onLoad = onLoad,
-            callbacks = callbacks,
-            modifier = Modifier.padding(paddingValues).fillMaxSize())
-      }
+      },
+  ) { paddingValues ->
+    BookmarkPager(
+        uiState = uiState,
+        pagerState = pagerState,
+        onTabSelected = onTabSelected,
+        onLoad = onLoad,
+        callbacks = callbacks,
+        modifier = Modifier.padding(paddingValues).fillMaxSize(),
+    )
+  }
 }
 
 @Composable
@@ -193,7 +198,8 @@ private fun BookmarkPager(
         tab = uiState.tab(mode),
         displayMode = uiState.displayMode,
         callbacks = callbacks,
-        modifier = Modifier.fillMaxSize())
+        modifier = Modifier.fillMaxSize(),
+    )
   }
 }
 
@@ -212,21 +218,27 @@ private fun BookmarkTopBar(
           IconButton(onClick = onOpenDrawer) {
             Icon(
                 imageVector = Icons.Default.Menu,
-                contentDescription = stringResource(R.string.cd_open_menu))
+                contentDescription = stringResource(R.string.cd_open_menu),
+            )
           }
-        })
+        },
+    )
     val selectedTabIndex = if (selectedTab == BookmarkFilterMode.Local) 0 else 1
     PrimaryTabRow(
-        selectedTabIndex = selectedTabIndex, indicator = { PagerSyncedTabIndicator(pagerState) }) {
-          Tab(
-              selected = selectedTab == BookmarkFilterMode.Local,
-              onClick = { onTabSelected(BookmarkFilterMode.Local) },
-              text = { Text(stringResource(R.string.tab_local)) })
-          Tab(
-              selected = selectedTab == BookmarkFilterMode.Global,
-              onClick = { onTabSelected(BookmarkFilterMode.Global) },
-              text = { Text(stringResource(R.string.tab_global)) })
-        }
+        selectedTabIndex = selectedTabIndex,
+        indicator = { PagerSyncedTabIndicator(pagerState) },
+    ) {
+      Tab(
+          selected = selectedTab == BookmarkFilterMode.Local,
+          onClick = { onTabSelected(BookmarkFilterMode.Local) },
+          text = { Text(stringResource(R.string.tab_local)) },
+      )
+      Tab(
+          selected = selectedTab == BookmarkFilterMode.Global,
+          onClick = { onTabSelected(BookmarkFilterMode.Global) },
+          text = { Text(stringResource(R.string.tab_global)) },
+      )
+    }
   }
 }
 
@@ -242,55 +254,60 @@ private fun BookmarkContent(
   PullToRefreshBox(
       isRefreshing = tab.isLoading,
       onRefresh = { callbacks.onRefresh(mode) },
-      modifier = modifier) {
-        when {
-          tab.isLoading && tab.items.isEmpty() -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-              CircularProgressIndicator()
-            }
-          }
-          tab.error != null && tab.items.isEmpty() -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-              Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = tab.error,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error)
-              }
-            }
-          }
-          tab.items.isEmpty() && tab.isLoaded -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-              Text(
-                  text = stringResource(R.string.message_no_bookmarks),
-                  style = MaterialTheme.typography.bodyLarge)
-            }
-          }
-          tab.items.isEmpty() -> {
-            // Never-loaded tab (the pager is still settling before onLoad fires): show a spinner
-            // rather than briefly flashing the "no bookmarks" message.
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-              CircularProgressIndicator()
-            }
-          }
-          else -> {
-            when (displayMode) {
-              BookmarkDisplayMode.List ->
-                  BookmarkListView(
-                      mode = mode,
-                      bookmarks = tab.items,
-                      isLoadingMore = tab.isLoadingMore,
-                      callbacks = callbacks)
-              BookmarkDisplayMode.Grid ->
-                  BookmarkGridView(
-                      mode = mode,
-                      bookmarks = tab.items,
-                      isLoadingMore = tab.isLoadingMore,
-                      callbacks = callbacks)
-            }
+      modifier = modifier,
+  ) {
+    when {
+      tab.isLoading && tab.items.isEmpty() -> {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      }
+      tab.error != null && tab.items.isEmpty() -> {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = tab.error,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+            )
           }
         }
       }
+      tab.items.isEmpty() && tab.isLoaded -> {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          Text(
+              text = stringResource(R.string.message_no_bookmarks),
+              style = MaterialTheme.typography.bodyLarge,
+          )
+        }
+      }
+      tab.items.isEmpty() -> {
+        // Never-loaded tab (the pager is still settling before onLoad fires): show a spinner
+        // rather than briefly flashing the "no bookmarks" message.
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      }
+      else -> {
+        when (displayMode) {
+          BookmarkDisplayMode.List ->
+              BookmarkListView(
+                  mode = mode,
+                  bookmarks = tab.items,
+                  isLoadingMore = tab.isLoadingMore,
+                  callbacks = callbacks,
+              )
+          BookmarkDisplayMode.Grid ->
+              BookmarkGridView(
+                  mode = mode,
+                  bookmarks = tab.items,
+                  isLoadingMore = tab.isLoadingMore,
+                  callbacks = callbacks,
+              )
+        }
+      }
+    }
+  }
 }
 
 @Composable
@@ -304,10 +321,10 @@ private fun BookmarkListView(
 
   LaunchedEffect(listState) {
     snapshotFlow {
-          listState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { lastItem ->
-            lastItem.index >= listState.layoutInfo.totalItemsCount - 2
-          } ?: false
-        }
+      listState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { lastItem ->
+        lastItem.index >= listState.layoutInfo.totalItemsCount - 2
+      } ?: false
+    }
         .distinctUntilChanged()
         .collect { nearEnd -> if (nearEnd) callbacks.onLoadMore(mode) }
   }
@@ -316,24 +333,27 @@ private fun BookmarkListView(
       state = listState,
       modifier = Modifier.fillMaxSize(),
       contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(bookmarks, key = { bookmark -> bookmark.stableKey }) { bookmark ->
-          BookmarkItemCard(
-              bookmark = bookmark,
-              onClick = callbacks.onClick,
-              onLongPress = bookmark.rawJson?.let { callbacks.onLongPress },
-              onCopyNostrLink = bookmark.event?.dTag()?.let { callbacks.onCopyNostrLink })
-        }
-        if (isLoadingMore) {
-          item {
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                contentAlignment = Alignment.Center) {
-                  CircularProgressIndicator()
-                }
-          }
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    items(bookmarks, key = { bookmark -> bookmark.stableKey }) { bookmark ->
+      BookmarkItemCard(
+          bookmark = bookmark,
+          onClick = callbacks.onClick,
+          onLongPress = bookmark.rawJson?.let { callbacks.onLongPress },
+          onCopyNostrLink = bookmark.event?.dTag()?.let { callbacks.onCopyNostrLink },
+      )
+    }
+    if (isLoadingMore) {
+      item {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+          CircularProgressIndicator()
         }
       }
+    }
+  }
 }
 
 @Composable
@@ -347,10 +367,10 @@ private fun BookmarkGridView(
 
   LaunchedEffect(gridState) {
     snapshotFlow {
-          gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { lastItem ->
-            lastItem.index >= gridState.layoutInfo.totalItemsCount - 2
-          } ?: false
-        }
+      gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { lastItem ->
+        lastItem.index >= gridState.layoutInfo.totalItemsCount - 2
+      } ?: false
+    }
         .distinctUntilChanged()
         .collect { nearEnd -> if (nearEnd) callbacks.onLoadMore(mode) }
   }
@@ -361,24 +381,27 @@ private fun BookmarkGridView(
       modifier = Modifier.fillMaxSize(),
       contentPadding = PaddingValues(16.dp),
       verticalItemSpacing = 8.dp,
-      horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(bookmarks, key = { bookmark -> bookmark.stableKey }) { bookmark ->
-          BookmarkGridItemCard(
-              bookmark = bookmark,
-              onClick = callbacks.onClick,
-              onLongPress = bookmark.rawJson?.let { callbacks.onLongPress },
-              onCopyNostrLink = bookmark.event?.dTag()?.let { callbacks.onCopyNostrLink })
-        }
-        if (isLoadingMore) {
-          item {
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                contentAlignment = Alignment.Center) {
-                  CircularProgressIndicator()
-                }
-          }
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    items(bookmarks, key = { bookmark -> bookmark.stableKey }) { bookmark ->
+      BookmarkGridItemCard(
+          bookmark = bookmark,
+          onClick = callbacks.onClick,
+          onLongPress = bookmark.rawJson?.let { callbacks.onLongPress },
+          onCopyNostrLink = bookmark.event?.dTag()?.let { callbacks.onCopyNostrLink },
+      )
+    }
+    if (isLoadingMore) {
+      item {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+          CircularProgressIndicator()
         }
       }
+    }
+  }
 }
 
 @Preview(showBackground = true)
@@ -387,7 +410,8 @@ private fun BookmarkScreenLoadingPreview() {
   BookmarkScreen(
       uiState = BookmarkUiState(local = BookmarkTabState(isLoading = true)),
       onRefresh = {},
-      onLoad = {})
+      onLoad = {},
+  )
 }
 
 @Preview(showBackground = true)
@@ -396,7 +420,8 @@ private fun BookmarkScreenEmptyPreview() {
   BookmarkScreen(
       uiState = BookmarkUiState(local = BookmarkTabState(isLoaded = true)),
       onRefresh = {},
-      onLoad = {})
+      onLoad = {},
+  )
 }
 
 @Preview(showBackground = true)
@@ -416,7 +441,9 @@ private fun BookmarkScreenWithDataPreview() {
                       content = "This is a sample bookmark description from the event content.",
                       author = "abcd1234abcd1234",
                       createdAt = System.currentTimeMillis() / 1000,
-                      tags = emptyList())),
+                      tags = emptyList(),
+                  ),
+          ),
           BookmarkItem(
               type = "event",
               eventId = "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
@@ -429,13 +456,17 @@ private fun BookmarkScreenWithDataPreview() {
                       content = "Fetched title from OG metadata.",
                       author = "efgh5678efgh5678",
                       createdAt = System.currentTimeMillis() / 1000 - 3600,
-                      tags = emptyList())),
+                      tags = emptyList(),
+                  ),
+          ),
       )
   BookmarkScreen(
       uiState =
           BookmarkUiState(
               global = BookmarkTabState(items = sampleBookmarks),
-              selectedTab = BookmarkFilterMode.Global),
+              selectedTab = BookmarkFilterMode.Global,
+          ),
       onRefresh = {},
-      onLoad = {})
+      onLoad = {},
+  )
 }

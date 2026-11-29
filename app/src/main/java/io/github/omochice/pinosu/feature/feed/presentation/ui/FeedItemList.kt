@@ -42,14 +42,16 @@ internal fun FeedItems(
             failedFeeds = loaded.failedFeeds,
             articleImages = articleImages,
             readItems = readItems,
-            callbacks = callbacks)
+            callbacks = callbacks,
+        )
     BookmarkDisplayMode.Grid ->
         FeedGrid(
             items = loaded.items,
             failedFeeds = loaded.failedFeeds,
             articleImages = articleImages,
             readItems = readItems,
-            callbacks = callbacks)
+            callbacks = callbacks,
+        )
   }
 }
 
@@ -73,24 +75,26 @@ private fun FeedList(
   LazyColumn(
       modifier = Modifier.fillMaxSize(),
       contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (failedFeeds.isNotEmpty()) {
-          item(key = "failedFeeds") { FailedFeedsNotice(failedFeeds = failedFeeds) }
-        }
-        items(items, key = ::feedItemKey) { item ->
-          val isRead = item.key in readItems
-          FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
-              imageUrl,
-              actions ->
-            FeedItemCard(
-                item = item,
-                imageUrl = imageUrl,
-                isRead = isRead,
-                onOpen = callbacks.onOpen,
-                actions = actions)
-          }
-        }
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    if (failedFeeds.isNotEmpty()) {
+      item(key = "failedFeeds") { FailedFeedsNotice(failedFeeds = failedFeeds) }
+    }
+    items(items, key = ::feedItemKey) { item ->
+      val isRead = item.key in readItems
+      FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
+          imageUrl,
+          actions ->
+        FeedItemCard(
+            item = item,
+            imageUrl = imageUrl,
+            isRead = isRead,
+            onOpen = callbacks.onOpen,
+            actions = actions,
+        )
       }
+    }
+  }
 }
 
 /** Lazy list key of [item]; its id is unique only within its own feed */
@@ -118,24 +122,26 @@ private fun FeedGrid(
       modifier = Modifier.fillMaxSize(),
       contentPadding = PaddingValues(16.dp),
       verticalItemSpacing = 8.dp,
-      horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (failedFeeds.isNotEmpty()) {
-          item(key = "failedFeeds", span = StaggeredGridItemSpan.FullLine) {
-            FailedFeedsNotice(failedFeeds = failedFeeds)
-          }
-        }
-        items(items, key = ::feedItemKey) { item ->
-          val isRead = item.key in readItems
-          FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
-              imageUrl,
-              actions ->
-            FeedItemGridCard(
-                item = item,
-                imageUrl = imageUrl,
-                isRead = isRead,
-                onOpen = callbacks.onOpen,
-                actions = actions)
-          }
-        }
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    if (failedFeeds.isNotEmpty()) {
+      item(key = "failedFeeds", span = StaggeredGridItemSpan.FullLine) {
+        FailedFeedsNotice(failedFeeds = failedFeeds)
       }
+    }
+    items(items, key = ::feedItemKey) { item ->
+      val isRead = item.key in readItems
+      FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
+          imageUrl,
+          actions ->
+        FeedItemGridCard(
+            item = item,
+            imageUrl = imageUrl,
+            isRead = isRead,
+            onOpen = callbacks.onOpen,
+            actions = actions,
+        )
+      }
+    }
+  }
 }

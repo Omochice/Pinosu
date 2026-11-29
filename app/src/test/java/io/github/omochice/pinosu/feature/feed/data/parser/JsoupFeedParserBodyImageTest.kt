@@ -12,7 +12,8 @@ class JsoupFeedParserBodyImageTest {
     val body =
         bodyOf(
             """<p>Hi</p><img src="/a.png" alt="A" width="10" height="20" align="left" """ +
-                """title="T" onerror="steal()">""")
+                """title="T" onerror="steal()">"""
+        )
 
     assertEquals("""<p>Hi</p><img src="https://example.com/a.png" alt="A">""", body)
   }
@@ -22,7 +23,8 @@ class JsoupFeedParserBodyImageTest {
     val body =
         bodyOf(
             """<p>Hi</p><img src="javascript:alert(1)"><img src="data:image/png;base64,AAAA">""" +
-                """<img><img src=" "><img data-src="https://example.com/lazy.png">""")
+                """<img><img src=" "><img data-src="https://example.com/lazy.png">"""
+        )
 
     assertEquals("<p>Hi</p>", body)
   }
@@ -38,7 +40,8 @@ class JsoupFeedParserBodyImageTest {
 
     assertEquals(
         """<a href="https://example.com/post"><img src="https://example.com/a.png" alt="A"></a>""",
-        body)
+        body,
+    )
   }
 
   @Test
@@ -48,7 +51,8 @@ class JsoupFeedParserBodyImageTest {
             """<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">""" +
                 "<channel><title>T</title><item>" +
                 """<content:encoded><![CDATA[<img src="a.png">]]></content:encoded>""" +
-                "<description>Short</description></item></channel></rss>")
+                "<description>Short</description></item></channel></rss>"
+        )
 
     assertEquals("Short", body)
   }
@@ -59,7 +63,8 @@ class JsoupFeedParserBodyImageTest {
         contentHtmlOf(
             """<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>1</id>""" +
                 """<content type="html">&lt;img src="a.png"&gt;</content>""" +
-                "<summary>Short</summary></entry></feed>")
+                "<summary>Short</summary></entry></feed>"
+        )
 
     assertEquals("Short", body)
   }
@@ -75,7 +80,8 @@ class JsoupFeedParserBodyImageTest {
                       "<content:encoded><![CDATA[$html]]></content:encoded>" +
                       "</item></channel></rss>")
                   .byteInputStream(),
-              FEED_URL)
+              FEED_URL,
+          )
           .getOrThrow()
           .items
           .single()

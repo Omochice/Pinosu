@@ -50,7 +50,7 @@ interface CommentRepository {
       content: String,
       rootPubkey: String,
       identifier: String,
-      rootEventId: String
+      rootEventId: String,
   ): UnsignedNostrEvent
 
   /**

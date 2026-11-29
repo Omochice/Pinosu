@@ -58,7 +58,7 @@ fun PostBookmarkScreen(
     onCommentChange: (String) -> Unit,
     onPostClick: () -> Unit,
     onNavigateBack: () -> Unit,
-    onDismissError: () -> Unit
+    onDismissError: () -> Unit,
 ) {
   Scaffold(
       topBar = {
@@ -76,98 +76,111 @@ fun PostBookmarkScreen(
               IconButton(onClick = onNavigateBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_up))
+                    contentDescription = stringResource(R.string.cd_navigate_up),
+                )
               }
-            })
-      }) { paddingValues ->
-        if (uiState.isSubmitting) {
-          Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            val loadingDescription = stringResource(R.string.message_loading)
-            CircularProgressIndicator(
-                modifier =
-                    Modifier.align(Alignment.Center).semantics {
-                      contentDescription = loadingDescription
-                    })
-          }
-        } else {
-          Column(
-              modifier =
-                  Modifier.fillMaxSize()
-                      .padding(paddingValues)
-                      .padding(horizontal = 16.dp)
-                      .verticalScroll(rememberScrollState())) {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "URL",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically) {
-                      Text(
-                          text = "https://",
-                          style = MaterialTheme.typography.bodyLarge,
-                          color = MaterialTheme.colorScheme.onSurfaceVariant)
-                      Spacer(modifier = Modifier.width(4.dp))
-                      OutlinedTextField(
-                          value = uiState.url,
-                          onValueChange = onUrlChange,
-                          modifier = Modifier.weight(1f).testTag(URL_FIELD_TEST_TAG),
-                          singleLine = true,
-                          readOnly = uiState.isEditMode,
-                          placeholder = { Text("example.com/path") })
-                    }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = uiState.title,
-                    onValueChange = onTitleChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.label_title)) },
-                    singleLine = true,
-                    placeholder = { Text(stringResource(R.string.hint_bookmark_title)) })
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = uiState.categories,
-                    onValueChange = onCategoriesChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.label_categories)) },
-                    singleLine = true,
-                    placeholder = { Text("tech, programming, kotlin") },
-                    supportingText = { Text(stringResource(R.string.hint_categories_help)) })
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = uiState.comment,
-                    onValueChange = onCommentChange,
-                    modifier = Modifier.fillMaxWidth().height(120.dp),
-                    label = { Text(stringResource(R.string.label_comment)) },
-                    placeholder = { Text(stringResource(R.string.hint_bookmark_comment)) },
-                    maxLines = 5)
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = onPostClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = uiState.url.isNotBlank()) {
-                      Text(stringResource(R.string.button_submit_bookmark))
-                    }
-
-                Spacer(modifier = Modifier.height(16.dp))
-              }
-        }
-
-        if (uiState.errorMessage != null) {
-          ErrorDialog(message = uiState.errorMessage, onDismiss = onDismissError)
-        }
+            },
+        )
       }
+  ) { paddingValues ->
+    if (uiState.isSubmitting) {
+      Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        val loadingDescription = stringResource(R.string.message_loading)
+        CircularProgressIndicator(
+            modifier =
+                Modifier.align(Alignment.Center).semantics {
+                  contentDescription = loadingDescription
+                }
+        )
+      }
+    } else {
+      Column(
+          modifier =
+              Modifier.fillMaxSize()
+                  .padding(paddingValues)
+                  .padding(horizontal = 16.dp)
+                  .verticalScroll(rememberScrollState())
+      ) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "URL",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+              text = "https://",
+              style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(modifier = Modifier.width(4.dp))
+          OutlinedTextField(
+              value = uiState.url,
+              onValueChange = onUrlChange,
+              modifier = Modifier.weight(1f).testTag(URL_FIELD_TEST_TAG),
+              singleLine = true,
+              readOnly = uiState.isEditMode,
+              placeholder = { Text("example.com/path") },
+          )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = uiState.title,
+            onValueChange = onTitleChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.label_title)) },
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.hint_bookmark_title)) },
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = uiState.categories,
+            onValueChange = onCategoriesChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.label_categories)) },
+            singleLine = true,
+            placeholder = { Text("tech, programming, kotlin") },
+            supportingText = { Text(stringResource(R.string.hint_categories_help)) },
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = uiState.comment,
+            onValueChange = onCommentChange,
+            modifier = Modifier.fillMaxWidth().height(120.dp),
+            label = { Text(stringResource(R.string.label_comment)) },
+            placeholder = { Text(stringResource(R.string.hint_bookmark_comment)) },
+            maxLines = 5,
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = onPostClick,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = uiState.url.isNotBlank(),
+        ) {
+          Text(stringResource(R.string.button_submit_bookmark))
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+      }
+    }
+
+    if (uiState.errorMessage != null) {
+      ErrorDialog(message = uiState.errorMessage, onDismiss = onDismissError)
+    }
+  }
 }
 
 @Preview(showBackground = true)
@@ -181,7 +194,8 @@ private fun PostBookmarkScreenPreview() {
       onCommentChange = {},
       onPostClick = {},
       onNavigateBack = {},
-      onDismissError = {})
+      onDismissError = {},
+  )
 }
 
 @Preview(showBackground = true)
@@ -193,14 +207,16 @@ private fun PostBookmarkScreenFilledPreview() {
               url = "example.com/article",
               title = "Sample Article",
               categories = "tech, kotlin",
-              comment = "This is a great article about Kotlin"),
+              comment = "This is a great article about Kotlin",
+          ),
       onUrlChange = {},
       onTitleChange = {},
       onCategoriesChange = {},
       onCommentChange = {},
       onPostClick = {},
       onNavigateBack = {},
-      onDismissError = {})
+      onDismissError = {},
+  )
 }
 
 @Preview(showBackground = true)
@@ -214,7 +230,8 @@ private fun PostBookmarkScreenLoadingPreview() {
       onCommentChange = {},
       onPostClick = {},
       onNavigateBack = {},
-      onDismissError = {})
+      onDismissError = {},
+  )
 }
 
 /** Test tag for the URL input field */

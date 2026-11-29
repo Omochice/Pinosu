@@ -51,7 +51,8 @@ class FeedItemReaderScreenTest {
           link = "https://blog.example/hello",
           publishedAt = Instant.parse("2026-01-02T03:04:05Z"),
           summary = "A short summary",
-          contentHtml = "<p>First paragraph of the article</p><p>Second <b>bold</b> paragraph</p>")
+          contentHtml = "<p>First paragraph of the article</p><p>Second <b>bold</b> paragraph</p>",
+      )
 
   private val openedUris = mutableListOf<String>()
 
@@ -76,7 +77,8 @@ class FeedItemReaderScreenTest {
             imageUrl = imageUrl,
             onNavigateUp = onNavigateUp,
             onBookmark = onBookmark,
-            isReadOnly = isReadOnly)
+            isReadOnly = isReadOnly,
+        )
       }
     }
   }
@@ -98,7 +100,8 @@ class FeedItemReaderScreenTest {
     assertTrue(column.right - column.left <= 640.dp, "column was ${column.right - column.left}")
     assertTrue(
         abs(((column.left - screen.left) - (screen.right - column.right)).value) < 1f,
-        "the column should be centered")
+        "the column should be centered",
+    )
     assertTrue(button.left >= column.left, "the content should be inside the column")
   }
 
@@ -131,7 +134,9 @@ class FeedItemReaderScreenTest {
     image.assertExists()
     val title = composeTestRule.onNodeWithText("Hello feeds").getUnclippedBoundsInRoot()
     assertTrue(
-        image.getUnclippedBoundsInRoot().bottom <= title.top, "the image should be above the title")
+        image.getUnclippedBoundsInRoot().bottom <= title.top,
+        "the image should be above the title",
+    )
   }
 
   @Test
@@ -148,7 +153,9 @@ class FeedItemReaderScreenTest {
             contentHtml =
                 "<p>Before the picture</p>" +
                     "<img src=\"https://blog.example/body.png\" alt=\"Body picture\">" +
-                    "<p>After the picture</p>"))
+                    "<p>After the picture</p>"
+        )
+    )
 
     val before = composeTestRule.onNodeWithText("Before the picture").getUnclippedBoundsInRoot()
     val image =
@@ -168,8 +175,10 @@ class FeedItemReaderScreenTest {
             contentHtml =
                 "<img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\">" +
                     "<p>Text</p>" +
-                    "<img src=\"https://blog.example/other.png\" alt=\"Other picture\">"),
-        imageUrl = "https://blog.example/cover.png")
+                    "<img src=\"https://blog.example/other.png\" alt=\"Other picture\">"
+        ),
+        imageUrl = "https://blog.example/cover.png",
+    )
 
     composeTestRule.onNodeWithContentDescription("Hello feeds").assertExists()
     composeTestRule.onNodeWithContentDescription("Cover in the body").assertDoesNotExist()
@@ -180,8 +189,10 @@ class FeedItemReaderScreenTest {
   fun `a body holding only the article image still shows it`() {
     setReader(
         item.copy(
-            contentHtml = "<img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\">"),
-        imageUrl = "https://blog.example/cover.png")
+            contentHtml = "<img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\">"
+        ),
+        imageUrl = "https://blog.example/cover.png",
+    )
 
     composeTestRule.onNodeWithContentDescription("Cover in the body").assertExists()
   }
@@ -215,7 +226,9 @@ class FeedItemReaderScreenTest {
   fun `a heading is laid out apart from the paragraphs around it`() {
     setReader(
         item.copy(
-            contentHtml = "<p>Intro paragraph</p><h2>Section heading</h2><p>After paragraph</p>"))
+            contentHtml = "<p>Intro paragraph</p><h2>Section heading</h2><p>After paragraph</p>"
+        )
+    )
 
     val intro = composeTestRule.onNodeWithText("Intro paragraph").getUnclippedBoundsInRoot()
     val heading =
@@ -229,7 +242,8 @@ class FeedItemReaderScreenTest {
     assertTrue(gapBelowHeading >= 8.dp, "gap below the heading was $gapBelowHeading")
     assertTrue(
         heading.top - intro.bottom > gapBelowHeading,
-        "a heading should be further from the text above it than from the text below it")
+        "a heading should be further from the text above it than from the text below it",
+    )
   }
 
   @Test
@@ -324,7 +338,9 @@ class FeedItemReaderScreenTest {
             contentHtml =
                 "<table><tr><th>Site</th><th>Note</th></tr>" +
                     "<tr><td><a href=\"https://blog.example/cell\">Cell link</a></td>" +
-                    "<td>Plain</td></tr></table>"))
+                    "<td>Plain</td></tr></table>"
+        )
+    )
 
     composeTestRule.onNodeWithText("Cell link").performClick()
 

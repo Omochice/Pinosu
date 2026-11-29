@@ -42,7 +42,8 @@ class Nip01ProfileFetcherTest {
             kind = 0,
             tags = emptyList(),
             content = """{"name":"Alice","picture":"https://example.com/a.png"}""",
-            sig = "sig1")
+            sig = "sig1",
+        )
 
     coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns listOf(event)
     every { parser.parseProfileEvent(event) } returns
@@ -74,7 +75,8 @@ class Nip01ProfileFetcherTest {
             kind = 0,
             tags = emptyList(),
             content = """{"name":"Alice"}""",
-            sig = "sig1")
+            sig = "sig1",
+        )
 
     coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns listOf(event)
     every { parser.parseProfileEvent(event) } returns UserProfile(pubkey = "aabb", name = "Alice")
@@ -95,7 +97,8 @@ class Nip01ProfileFetcherTest {
             kind = 0,
             tags = emptyList(),
             content = """{"name":"OldName"}""",
-            sig = "sig-old")
+            sig = "sig-old",
+        )
     val newEvent =
         NostrEvent(
             id = "evt-new",
@@ -104,7 +107,8 @@ class Nip01ProfileFetcherTest {
             kind = 0,
             tags = emptyList(),
             content = """{"name":"NewName"}""",
-            sig = "sig-new")
+            sig = "sig-new",
+        )
 
     coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns
         listOf(oldEvent, newEvent)
@@ -139,7 +143,8 @@ class Nip01ProfileFetcherTest {
             it.single().contains(""""kinds":[0]""") &&
                 it.single().contains(""""authors":["aabb","ccdd"]""")
           },
-          any())
+          any(),
+      )
     }
   }
 }

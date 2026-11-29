@@ -40,7 +40,7 @@ class LocalAuthDataSource @Inject constructor(private val dataStore: DataStore<A
    */
   suspend fun saveUser(
       user: User,
-      loginMode: io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
+      loginMode: io.github.omochice.pinosu.feature.auth.domain.model.LoginMode,
   ) {
     try {
       val currentTime = System.currentTimeMillis()
@@ -50,7 +50,8 @@ class LocalAuthDataSource @Inject constructor(private val dataStore: DataStore<A
             createdAt = currentTime,
             lastAccessed = currentTime,
             relayList = current.relayList,
-            loginMode = loginMode)
+            loginMode = loginMode,
+        )
       }
     } catch (e: IOException) {
       throw StorageError.WriteError("Failed to save user: ${e.message}", e)

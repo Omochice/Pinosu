@@ -26,7 +26,9 @@ constructor(@param:ApplicationContext private val context: Context) {
   fun checkNip55SignerInstalled(): Boolean {
     return try {
       context.packageManager.getPackageInfo(
-          NIP55_SIGNER_PACKAGE_NAME, PackageManager.GET_ACTIVITIES)
+          NIP55_SIGNER_PACKAGE_NAME,
+          PackageManager.GET_ACTIVITIES,
+      )
       true
     } catch (_: PackageManager.NameNotFoundException) {
       false
@@ -71,7 +73,9 @@ constructor(@param:ApplicationContext private val context: Context) {
     if (npub == null) {
       return Result.failure(
           Nip55Error.InvalidResponse(
-              "Invalid pubkey format: must be Bech32-encoded (npub1...) or 64-character hex"))
+              "Invalid pubkey format: must be Bech32-encoded (npub1...) or 64-character hex"
+          )
+      )
     }
 
     return Result.success(Nip55Response(npub, NIP55_SIGNER_PACKAGE_NAME))
