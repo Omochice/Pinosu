@@ -28,14 +28,16 @@ internal class FakeReadItemRepository : ReadItemRepository {
     return answer
   }
 
-  override suspend fun markRead(item: FeedItemKey) {
+  override suspend fun markRead(items: Set<FeedItemKey>): Set<FeedItemKey> {
     beforeStoring?.await()
-    read = read + item
+    val newlyRead = items - read
+    read = read + items
+    return newlyRead
   }
 
-  override suspend fun markUnread(item: FeedItemKey) {
+  override suspend fun markUnread(items: Set<FeedItemKey>) {
     beforeStoring?.await()
-    read = read - item
+    read = read - items
   }
 
   override suspend fun forgetDeparted(timeline: FeedTimeline) {

@@ -27,18 +27,28 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
           .flatMap { (feedUrl, items) -> items.keys.map { FeedItemKey(feedUrl, it) } }
           .toSet()
 
-  override suspend fun markRead(item: FeedItemKey) {
+  override suspend fun markRead(items: Set<FeedItemKey>): Set<FeedItemKey> {
     val now = clock.millis()
+    var newlyRead = emptySet<FeedItemKey>()
     store.update { stored ->
-      val itemsOfFeed = stored.lastSeenByFeed[item.feedUrl].orEmpty() + (item.itemId to now)
-      ReadItems(stored.lastSeenByFeed + (item.feedUrl to itemsOfFeed))
+      newlyRead =
+          items.filterNot { it.itemId in stored.lastSeenByFeed[it.feedUrl].orEmpty() }.toSet()
+      val newlyReadByFeed =
+          newlyRead.groupBy({ it.feedUrl }, { it.itemId }).mapValues { (feedUrl, itemIds) ->
+            stored.lastSeenByFeed[feedUrl].orEmpty() + itemIds.associateWith { now }
+          }
+      ReadItems(stored.lastSeenByFeed + newlyReadByFeed)
     }
+    return newlyRead
   }
 
-  override suspend fun markUnread(item: FeedItemKey) {
+  override suspend fun markUnread(items: Set<FeedItemKey>) {
+    val itemIdsByFeed = items.groupBy({ it.feedUrl }, { it.itemId })
     store.update { stored ->
-      val itemsOfFeed = stored.lastSeenByFeed[item.feedUrl].orEmpty() - item.itemId
-      ReadItems(stored.lastSeenByFeed + (item.feedUrl to itemsOfFeed))
+      ReadItems(
+          stored.lastSeenByFeed.mapValues { (feedUrl, itemsOfFeed) ->
+            itemsOfFeed - itemIdsByFeed[feedUrl].orEmpty().toSet()
+          })
     }
   }
 

@@ -10,18 +10,38 @@ interface ReadItemRepository {
   suspend fun readItems(): Set<FeedItemKey>
 
   /**
+   * Mark items read, all at once
+   *
+   * @param items Items the user has read
+   * @return The items among [items] that were not read before, which a later [markUnread] can take
+   *   back without touching the ones read earlier
+   */
+  suspend fun markRead(items: Set<FeedItemKey>): Set<FeedItemKey>
+
+  /**
    * Mark an item read
    *
    * @param item Item the user has read
    */
-  suspend fun markRead(item: FeedItemKey)
+  suspend fun markRead(item: FeedItemKey) {
+    markRead(setOf(item))
+  }
+
+  /**
+   * Mark items unread again, all at once
+   *
+   * @param items Items to take back from the read items
+   */
+  suspend fun markUnread(items: Set<FeedItemKey>)
 
   /**
    * Mark an item unread again
    *
    * @param item Item to take back from the read items
    */
-  suspend fun markUnread(item: FeedItemKey)
+  suspend fun markUnread(item: FeedItemKey) {
+    markUnread(setOf(item))
+  }
 
   /**
    * Forget the read items that left their feeds long ago

@@ -106,6 +106,77 @@ class LocalReadItemRepositoryTest {
   }
 
   @Test
+  fun `marking several items read stores them in one write and reports them all`() = runTest {
+    val repository = repository()
+    val writesBefore = serializer.writes
+
+    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED))
+
+    assertEquals(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED), marked)
+    assertEquals(writesBefore + 1, serializer.writes)
+    assertEquals(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED), repository().readItems())
+  }
+
+  @Test
+  fun `marking several items read reports only the ones that were not read before`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+
+    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM))
+
+    assertEquals(setOf(OTHER_ITEM), marked)
+    assertEquals(setOf(ITEM, OTHER_ITEM), repository.readItems())
+  }
+
+  @Test
+  fun `marking items read that are all read already changes nothing and writes nothing`() =
+      runTest {
+        val repository = repository()
+        val readAt = clock.now
+        repository.markRead(ITEM)
+        val writesBefore = serializer.writes
+        clock.advance(Duration.ofHours(1))
+
+        val marked = repository.markRead(setOf(ITEM))
+
+        assertEquals(emptySet(), marked)
+        assertEquals(writesBefore, serializer.writes, "the file should not be written again")
+        assertEquals(stampedAt(readAt), stored())
+      }
+
+  @Test
+  fun `marking no item read writes nothing`() = runTest {
+    val repository = repository()
+    val writesBefore = serializer.writes
+
+    assertEquals(emptySet(), repository.markRead(emptySet()))
+    assertEquals(writesBefore, serializer.writes)
+  }
+
+  @Test
+  fun `marking several items unread takes them back in one write and keeps the others`() = runTest {
+    val repository = repository()
+    repository.markRead(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED))
+    val writesBefore = serializer.writes
+
+    repository.markUnread(setOf(ITEM, SAME_ID_OTHER_FEED))
+
+    assertEquals(writesBefore + 1, serializer.writes)
+    assertEquals(setOf(OTHER_ITEM), repository().readItems())
+  }
+
+  @Test
+  fun `taking back the items a marking reported leaves the ones read before it read`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM))
+
+    repository.markUnread(marked)
+
+    assertEquals(setOf(ITEM), repository.readItems())
+  }
+
+  @Test
   fun `a read item still in its feed is kept however long ago it was read`() = runTest {
     val repository = repository()
     repository.markRead(ITEM)
