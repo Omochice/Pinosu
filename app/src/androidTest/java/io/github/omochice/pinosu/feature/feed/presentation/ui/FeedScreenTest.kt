@@ -395,7 +395,10 @@ class FeedScreenTest {
   fun `the top bar offers to show read items while they are hidden`() {
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
-      FeedScreen(uiState = loaded(item), onRefresh = {}, onShowReadItems = { chosen.add(it) })
+      FeedScreen(
+          uiState = loaded(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
     }
 
     composeTestRule
@@ -415,7 +418,7 @@ class FeedScreenTest {
       FeedScreen(
           uiState = loaded(item).copy(showsReadItems = true),
           onRefresh = {},
-          onShowReadItems = { chosen.add(it) })
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
     }
 
     composeTestRule
@@ -444,7 +447,9 @@ class FeedScreenTest {
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item).hiding(item), onRefresh = {}, onShowReadItems = { chosen.add(it) })
+          uiState = loaded(item).hiding(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
     }
 
     composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
@@ -468,7 +473,9 @@ class FeedScreenTest {
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
       FeedScreen(
-          uiState = grid(item).hiding(item), onRefresh = {}, onShowReadItems = { chosen.add(it) })
+          uiState = grid(item).hiding(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
     }
 
     composeTestRule

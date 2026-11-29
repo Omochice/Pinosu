@@ -54,7 +54,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
  *   one; shown for items whose feed gives them no image
  * @param onLoadArticleImage Called with the link of a shown item whose feed gives it no image;
  *   cancelled when the item leaves the screen
- * @param onShowReadItems Callback with whether the user asks for read items to be shown
+ * @param readCallbacks Callbacks for what the user does about read items
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +69,7 @@ fun FeedScreen(
     onSelectCategory: (String?) -> Unit = {},
     articleImages: Map<String, String?> = emptyMap(),
     onLoadArticleImage: suspend (link: String) -> Unit = {},
-    onShowReadItems: (Boolean) -> Unit = {},
+    readCallbacks: FeedReadCallbacks = FeedReadCallbacks(),
 ) {
   val manageSubscriptions = if (isReadOnly) null else onManageSubscriptions
 
@@ -85,7 +85,7 @@ fun FeedScreen(
             content = content,
             onRetry = onRefresh,
             onAddFeed = manageSubscriptions,
-            onShowAllItems = { onShowReadItems(true) }) { loaded ->
+            onShowAllItems = { readCallbacks.onShowReadItems(true) }) { loaded ->
               FeedItems(
                   loaded = loaded,
                   displayMode = uiState.displayMode,
@@ -106,7 +106,7 @@ fun FeedScreen(
               onOpenDrawer = onOpenDrawer,
               onManageSubscriptions = manageSubscriptions,
               showsReadItems = uiState.showsReadItems,
-              onShowReadItems = onShowReadItems)
+              onShowReadItems = readCallbacks.onShowReadItems)
           pagerState?.let {
             FeedCategoryTabRow(
                 categories = uiState.categories,

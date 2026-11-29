@@ -26,6 +26,7 @@ import io.github.omochice.pinosu.core.navigation.defaultExitTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedItemReaderScreen
+import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedReadCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedScreen
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsScreen
@@ -120,6 +121,9 @@ private fun FeedTimelineDestination(
     }
   }
 
+  val readCallbacks =
+      remember(feedViewModel) { FeedReadCallbacks(onShowReadItems = feedViewModel::showReadItems) }
+
   FeedScreen(
       uiState = feedUiState,
       onRefresh = feedViewModel::refresh,
@@ -138,7 +142,7 @@ private fun FeedTimelineDestination(
       onSelectCategory = feedViewModel::selectCategory,
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
-      onShowReadItems = feedViewModel::showReadItems)
+      readCallbacks = readCallbacks)
 }
 
 @Composable
