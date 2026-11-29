@@ -1,5 +1,6 @@
 package io.github.omochice.pinosu.feature.feed.data.local
 
+import androidx.datastore.core.Serializer
 import kotlinx.serialization.Serializable
 
 /**
@@ -9,3 +10,8 @@ import kotlinx.serialization.Serializable
  *   when the item was last known to be in the feed, in milliseconds since the epoch
  */
 @Serializable data class ReadItems(val lastSeenByFeed: Map<String, Map<String, Long>> = emptyMap())
+
+/** DataStore serializer storing [ReadItems] as JSON */
+val ReadItemsSerializer: Serializer<ReadItems> =
+    JsonDataStoreSerializer(
+        serializer = ReadItems.serializer(), description = "read items", defaultValue = ReadItems())
