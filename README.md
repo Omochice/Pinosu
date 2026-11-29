@@ -28,14 +28,17 @@ This project was inspired by the following apps:
 
 ## Development
 
-This project uses [devbox](https://www.jetify.com/devbox) for development environment management.
+The toolchain (JDK, Android SDK and development tools) comes from the [Nix](https://nixos.org/) flake.
 
 ```console
+# Enter the dev shell (or use direnv)
+nix develop
+
 # Testing
-devbox run ./gradlew :app:test
+./gradlew :app:test
 
 # Building
-devbox run ./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md).

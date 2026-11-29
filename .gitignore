@@ -33,3 +33,7 @@ google-services.json
 # Android Profiling
 *.hprof
 
+# Nix
+.direnv/
+.envrc.local
+.pre-commit-config.yaml

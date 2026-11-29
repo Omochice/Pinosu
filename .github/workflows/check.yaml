@@ -19,10 +19,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       # keep-sorted start
-      actions: ${{steps.changes.outputs.actions}}
       android: ${{steps.changes.outputs.android}}
-      devbox: ${{steps.changes.outputs.devbox}}
-      renovate: ${{steps.changes.outputs.renovate}}
+      flake: ${{steps.changes.outputs.flake}}
       version: ${{steps.changes.outputs.version}}
       # keep-sorted end
     runs-on: ubuntu-latest
@@ -36,10 +34,6 @@ jobs:
         id: changes
         with:
           filters: |
-            actions:
-              - .github/workflows/*.yaml
-              - devbox.json
-              - devbox.lock
             android:
               - build.gradle.kts
               - settings.gradle.kts
@@ -48,21 +42,17 @@ jobs:
               - gradlew
               - gradlew.bat
               - app/**/*
-              - devbox.json
-              - devbox.lock
-            devbox:
-              - devbox.lock
-            renovate:
-              - renovate.json5
-              - devbox.json
-              - devbox.lock
+              - flake.nix
+              - flake.lock
+            flake:
+              - flake.nix
+              - flake.lock
+              - .github/actions/setup-nix/**/*
             version:
               - version.json
-  check-actions:
-    needs: path-filter
-    if: needs.path-filter.outputs.actions == 'true'
-    timeout-minutes: 10
-    name: Check github actions files
+  flake-check:
+    timeout-minutes: 20
+    name: Check flake
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -71,28 +61,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - uses: $/.github/actions/setup-nix
         with:
-          enable-cache: true
-      - run: devbox run actionlint
-      - run: devbox run ghalint run
-      - run: devbox run zizmor .github/
-  check-format:
-    timeout-minutes: 10
-    name: Check code format
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
-        with:
-          enable-cache: true
-      - run: devbox run fmt
-      - run: git diff --exit-code
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nix flake check --print-build-logs
   check-android:
     timeout-minutes: 10
     needs: path-filter
@@ -105,9 +77,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - uses: $/.github/actions/setup-nix
         with:
-          enable-cache: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
@@ -118,7 +90,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
-      - run: devbox run check
+      - run: nix develop --command ./gradlew :app:lint :app:detekt
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -145,9 +117,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - uses: $/.github/actions/setup-nix
         with:
-          enable-cache: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
@@ -159,7 +131,7 @@ jobs:
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
       - name: Run unit tests with coverage
-        run: devbox run ./gradlew testDebugUnitTest koverXmlReportDebug
+        run: nix develop --command ./gradlew testDebugUnitTest koverXmlReportDebug
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -191,9 +163,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - uses: $/.github/actions/setup-nix
         with:
-          enable-cache: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
@@ -217,7 +189,7 @@ jobs:
           arch: x86_64
           profile: pixel
           disable-animations: true
-          script: devbox run ./gradlew :app:connectedDebugAndroidTest :app:jacocoInstrumentationTestReport --stacktrace
+          script: nix develop --command ./gradlew :app:connectedDebugAndroidTest :app:jacocoInstrumentationTestReport --stacktrace
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -244,9 +216,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - uses: $/.github/actions/setup-nix
         with:
-          enable-cache: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
@@ -257,7 +229,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
-      - run: devbox run ./gradlew assembleDebug
+      - run: nix develop --command ./gradlew assembleDebug
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -271,28 +243,11 @@ jobs:
           name: app-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
-  check-renovate:
-    timeout-minutes: 10
-    name: Check Renovate config
+  check-dev-shell:
+    timeout-minutes: 20
+    name: Check dev shell ${{ matrix.name }}
     needs: path-filter
-    if: needs.path-filter.outputs.renovate == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
-        with:
-          enable-cache: true
-      - run: devbox run renovate-config-validator --strict
-  check-devbox:
-    timeout-minutes: 10
-    name: Check devbox ${{ matrix.name }}
-    needs: path-filter
-    if: needs.path-filter.outputs.devbox == 'true'
+    if: needs.path-filter.outputs.flake == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -311,10 +266,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+      - uses: $/.github/actions/setup-nix
         with:
-          enable-cache: true
-      - run: devbox run echo "ok"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nix develop --command java -version
   check-version-code:
     timeout-minutes: 5
     name: Check versionCode increment
@@ -407,14 +362,12 @@ jobs:
     needs:
       # keep-sorted start
       - build-apk
-      - check-actions
       - check-android
-      - check-devbox
+      - check-dev-shell
       - check-fixup
-      - check-format
-      - check-renovate
       - check-version-code
       - coverage-report
+      - flake-check
       - instrumentation-test
       - test-android
       # keep-sorted end
