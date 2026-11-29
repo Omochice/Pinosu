@@ -139,7 +139,7 @@ nix develop
 - **Linting**: detekt (Kotlin static analysis), actionlint/ghalint/zizmor (GitHub Actions correctness and security), mado (Markdown linting)
 - **Spell Check**: typos for typo detection
 - **Dependency Updates**: renovate
-- **Formatter**: `nix fmt` runs treefmt with the formatter set defined in `flake.nix`; ktfmt is pinned to 0.51 there
+- **Formatter**: `nix fmt` runs treefmt with the formatter set defined in `flake.nix`; ktfmt is the version nixpkgs ships, run with its default style
 - **Flake Checks**: `nix flake check` verifies formatting, GitHub Actions files, the Renovate configuration, and the git hooks
 - **Scripts**: `nix run .#version-up` increments `versionCode` in `version.json`
 
