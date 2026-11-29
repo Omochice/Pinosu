@@ -1,13 +1,16 @@
 package io.github.omochice.pinosu.feature.feed.data.repository
 
+import androidx.datastore.core.Serializer
 import io.github.omochice.pinosu.feature.feed.data.local.DataStoreFile
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
+import io.github.omochice.pinosu.feature.feed.data.local.ReadItems
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemsSerializer
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
 import java.io.IOException
+import java.io.OutputStream
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -34,13 +37,30 @@ class LocalReadItemRepositoryTest {
     }
   }
 
-  private val storeFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
+  /** Serializer of the app, counting how often the store is written */
+  private class CountingSerializer : Serializer<ReadItems> by ReadItemsSerializer {
+    var writes = 0
+
+    override suspend fun writeTo(t: ReadItems, output: OutputStream) {
+      writes++
+      ReadItemsSerializer.writeTo(t, output)
+    }
+  }
+
+  private val serializer = CountingSerializer()
+  private val storeFile = DataStoreFile(serializer, "feed_read_items.json")
   private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
 
   /** A repository of a fresh run of the app, which knows only what earlier runs stored */
   private suspend fun repository() = LocalReadItemRepository(ReadItemStore(storeFile.open()), clock)
+
+  /** What the file holds, as a later run of the app finds it */
+  private suspend fun stored(): ReadItems = ReadItemStore(storeFile.open()).load()
+
+  private fun stampedAt(instant: Instant) =
+      ReadItems(mapOf(ITEM.feedUrl to mapOf(ITEM.itemId to instant.toEpochMilli())))
 
   @Test
   fun `no item is read before any is marked`() = runTest {
@@ -108,17 +128,100 @@ class LocalReadItemRepositoryTest {
   }
 
   @Test
-  fun `a read item that left its feed longer ago than the retention is forgotten`() = runTest {
+  fun `a read item that left its feed longer ago than the retention and a day is forgotten`() =
+      runTest {
+        val repository = repository()
+        repository.markRead(ITEM)
+        repository.markRead(OTHER_ITEM)
+        clock.advance(RETENTION + STAMP_REFRESH_INTERVAL + Duration.ofMillis(1))
+
+        repository.forgetDeparted(timeline(present = setOf(OTHER_ITEM)))
+
+        assertEquals(setOf(OTHER_ITEM), repository.readItems())
+        assertEquals(setOf(OTHER_ITEM), repository().readItems(), "also in a later run of the app")
+      }
+
+  @Test
+  fun `a load soon after a read item was stamped changes nothing and writes nothing`() = runTest {
+    val repository = repository()
+    val readAt = clock.now
+    repository.markRead(ITEM)
+    val writesBefore = serializer.writes
+    clock.advance(STAMP_REFRESH_INTERVAL)
+
+    repository.forgetDeparted(timeline(present = setOf(ITEM)))
+
+    assertEquals(writesBefore, serializer.writes, "the file should not be written again")
+    assertEquals(stampedAt(readAt), stored())
+  }
+
+  @Test
+  fun `a load that only meets a feed that could not be fetched writes nothing`() = runTest {
     val repository = repository()
     repository.markRead(ITEM)
-    repository.markRead(OTHER_ITEM)
+    val writesBefore = serializer.writes
+    clock.advance(RETENTION + Duration.ofDays(2))
+
+    repository.forgetDeparted(timeline(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl)))
+
+    assertEquals(writesBefore, serializer.writes, "the file should not be written again")
+  }
+
+  @Test
+  fun `the stamp of a read item still in its feed is refreshed once it is older than a day`() =
+      runTest {
+        val repository = repository()
+        repository.markRead(ITEM)
+        clock.advance(STAMP_REFRESH_INTERVAL + Duration.ofMillis(1))
+
+        repository.forgetDeparted(timeline(present = setOf(ITEM)))
+
+        assertEquals(stampedAt(clock.now), stored())
+      }
+
+  @Test
+  fun `a read item is kept for the whole retention after it left, however stale its stamp`() =
+      runTest {
+        val repository = repository()
+        repository.markRead(ITEM)
+        clock.advance(STAMP_REFRESH_INTERVAL)
+        repository.forgetDeparted(timeline(present = setOf(ITEM)))
+        clock.advance(RETENTION)
+
+        repository.forgetDeparted(timeline(present = emptySet()))
+
+        assertEquals(setOf(ITEM), repository.readItems())
+      }
+
+  @Test
+  fun `a read item with the stalest stamp is forgotten right after the retention`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    clock.advance(STAMP_REFRESH_INTERVAL)
+    repository.forgetDeparted(timeline(present = setOf(ITEM)))
     clock.advance(RETENTION + Duration.ofMillis(1))
 
-    repository.forgetDeparted(timeline(present = setOf(OTHER_ITEM)))
+    repository.forgetDeparted(timeline(present = emptySet()))
 
-    assertEquals(setOf(OTHER_ITEM), repository.readItems())
-    assertEquals(setOf(OTHER_ITEM), repository().readItems(), "also in a later run of the app")
+    assertEquals(emptySet(), repository.readItems())
   }
+
+  @Test
+  fun `a read item with a fresh stamp is forgotten at the latest a day after the retention`() =
+      runTest {
+        val repository = repository()
+        repository.markRead(ITEM)
+        clock.advance(RETENTION + STAMP_REFRESH_INTERVAL)
+
+        repository.forgetDeparted(timeline(present = emptySet()))
+
+        assertEquals(setOf(ITEM), repository.readItems(), "a stamp could be this stale")
+
+        clock.advance(Duration.ofMillis(1))
+        repository.forgetDeparted(timeline(present = emptySet()))
+
+        assertEquals(emptySet(), repository.readItems())
+      }
 
   @Test
   fun `the retention counts from when the item was last in its feed, not from when it was read`() =
@@ -139,7 +242,7 @@ class LocalReadItemRepositoryTest {
     val repository = repository()
     repository.markRead(ITEM)
     repository.markRead(SAME_ID_OTHER_FEED)
-    clock.advance(RETENTION + Duration.ofDays(1))
+    clock.advance(RETENTION + Duration.ofDays(2))
 
     repository.forgetDeparted(timeline(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl)))
 
@@ -152,7 +255,7 @@ class LocalReadItemRepositoryTest {
     repository.markRead(ITEM)
     clock.advance(RETENTION)
     repository.forgetDeparted(timeline(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl)))
-    clock.advance(Duration.ofDays(1))
+    clock.advance(Duration.ofDays(2))
 
     repository.forgetDeparted(timeline(present = emptySet()))
 
@@ -165,7 +268,7 @@ class LocalReadItemRepositoryTest {
         val repository = repository()
         repository.markRead(ITEM)
         repository.markRead(SAME_ID_OTHER_FEED)
-        clock.advance(RETENTION + Duration.ofDays(1))
+        clock.advance(RETENTION + Duration.ofDays(2))
 
         repository.forgetDeparted(timeline(present = setOf(ITEM)))
 
@@ -218,6 +321,7 @@ class LocalReadItemRepositoryTest {
 
   private companion object {
     val RETENTION: Duration = LocalReadItemRepository.RETENTION
+    val STAMP_REFRESH_INTERVAL: Duration = LocalReadItemRepository.STAMP_REFRESH_INTERVAL
     val ITEM = FeedItemKey("https://a.example/feed", "1")
     val OTHER_ITEM = FeedItemKey("https://a.example/feed", "2")
     val SAME_ID_OTHER_FEED = FeedItemKey("https://b.example/feed", "1")

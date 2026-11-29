@@ -46,7 +46,8 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
     val present = timeline.items.map { it.key }.toSet()
     val failedFeedUrls = timeline.failedFeeds.map { it.feedUrl }.toSet()
     val now = clock.millis()
-    val oldestKept = now - RETENTION.toMillis()
+    val oldestFreshStamp = now - STAMP_REFRESH_INTERVAL.toMillis()
+    val oldestKeptStamp = oldestFreshStamp - RETENTION.toMillis()
     store.update { stored ->
       ReadItems(
           stored.lastSeenByFeed
@@ -56,9 +57,10 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
                 } else {
                   items
                       .mapValues { (itemId, lastSeen) ->
-                        if (FeedItemKey(feedUrl, itemId) in present) now else lastSeen
+                        val isStale = lastSeen < oldestFreshStamp
+                        if (isStale && FeedItemKey(feedUrl, itemId) in present) now else lastSeen
                       }
-                      .filterValues { it >= oldestKept }
+                      .filterValues { it >= oldestKeptStamp }
                 }
               }
               .filterValues { it.isNotEmpty() })
@@ -66,7 +68,22 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
   }
 
   companion object {
-    /** How long a read item is kept after it was last in its feed */
+    /**
+     * How long a read item is kept at least after it was last in its feed
+     *
+     * It is kept up to [STAMP_REFRESH_INTERVAL] longer, because that is how far behind the stored
+     * time of when it was last in its feed can be.
+     */
     val RETENTION: Duration = Duration.ofDays(30)
+
+    /**
+     * How far behind the stored time of when a read item was last in its feed may fall before it is
+     * brought up to date
+     *
+     * The time is not brought up to date on every load, because a stored value that changes on
+     * every load makes every load rewrite the whole file; within this interval a load that forgets
+     * nothing stores nothing.
+     */
+    val STAMP_REFRESH_INTERVAL: Duration = Duration.ofDays(1)
   }
 }
