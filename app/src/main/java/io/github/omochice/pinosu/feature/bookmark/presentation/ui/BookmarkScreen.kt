@@ -94,35 +94,12 @@ fun BookmarkScreen(
     onLoadMore: (BookmarkFilterMode) -> Unit = {},
     isReadOnly: Boolean = false,
 ) {
-  val clipboardManager = LocalClipboardManager.current
-  val hapticFeedback = LocalHapticFeedback.current
-
-  val onBookmarkLongPress: (BookmarkItem) -> Unit = { bookmark ->
-    bookmark.rawJson?.let { rawJson ->
-      clipboardManager.setClip(ClipEntry(ClipData.newPlainText("rawJson", rawJson)))
-      hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-      onLongPressBookmark(rawJson)
-    }
-  }
-
-  val onBookmarkCopyNostrLink: (BookmarkItem) -> Unit = { bookmark ->
-    bookmark.event?.let { event ->
-      event.dTag()?.let { dTag ->
-        val encoded =
-            sharedEncoder.encodeNAddr(kind = event.kind, pubkey = event.author, dTag = dTag)
-        clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
-        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-        onCopyNostrLink(encoded)
-      }
-    }
-  }
-
   val callbacks =
-      BookmarkListCallbacks(
+      rememberBookmarkListCallbacks(
           onRefresh = onRefresh,
-          onClick = onBookmarkDetailNavigate,
-          onLongPress = onBookmarkLongPress,
-          onCopyNostrLink = onBookmarkCopyNostrLink,
+          onBookmarkDetailNavigate = onBookmarkDetailNavigate,
+          onLongPressBookmark = onLongPressBookmark,
+          onCopyNostrLink = onCopyNostrLink,
           onLoadMore = onLoadMore,
       )
 
@@ -161,6 +138,46 @@ fun BookmarkScreen(
         modifier = Modifier.padding(paddingValues).fillMaxSize(),
     )
   }
+}
+
+@Composable
+private fun rememberBookmarkListCallbacks(
+    onRefresh: (BookmarkFilterMode) -> Unit,
+    onBookmarkDetailNavigate: (BookmarkItem) -> Unit,
+    onLongPressBookmark: (String) -> Unit,
+    onCopyNostrLink: (String) -> Unit,
+    onLoadMore: (BookmarkFilterMode) -> Unit,
+): BookmarkListCallbacks {
+  val clipboardManager = LocalClipboardManager.current
+  val hapticFeedback = LocalHapticFeedback.current
+
+  val onBookmarkLongPress: (BookmarkItem) -> Unit = { bookmark ->
+    bookmark.rawJson?.let { rawJson ->
+      clipboardManager.setClip(ClipEntry(ClipData.newPlainText("rawJson", rawJson)))
+      hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+      onLongPressBookmark(rawJson)
+    }
+  }
+
+  val onBookmarkCopyNostrLink: (BookmarkItem) -> Unit = { bookmark ->
+    bookmark.event?.let { event ->
+      event.dTag()?.let { dTag ->
+        val encoded =
+            sharedEncoder.encodeNAddr(kind = event.kind, pubkey = event.author, dTag = dTag)
+        clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
+        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+        onCopyNostrLink(encoded)
+      }
+    }
+  }
+
+  return BookmarkListCallbacks(
+      onRefresh = onRefresh,
+      onClick = onBookmarkDetailNavigate,
+      onLongPress = onBookmarkLongPress,
+      onCopyNostrLink = onBookmarkCopyNostrLink,
+      onLoadMore = onLoadMore,
+  )
 }
 
 @Composable
