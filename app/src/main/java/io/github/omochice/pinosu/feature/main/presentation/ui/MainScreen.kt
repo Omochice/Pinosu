@@ -69,48 +69,57 @@ fun MainScreen(
         )
       }
   ) { paddingValues ->
-    Surface(
+    MainContent(
+        uiState = uiState,
+        onLogout = onLogout,
         modifier = Modifier.padding(paddingValues).fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+    )
+  }
+}
+
+@Composable
+private fun MainContent(uiState: MainUiState, onLogout: () -> Unit, modifier: Modifier = Modifier) {
+  Surface(
+      modifier = modifier,
+      color = MaterialTheme.colorScheme.background,
+  ) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-      Column(
-          modifier = Modifier.fillMaxSize().padding(16.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.Center,
-      ) {
-        if (uiState.userPubkey != null) {
+      if (uiState.userPubkey != null) {
+        Text(
+            text = stringResource(R.string.text_logged_in),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = formatPubkey(uiState.userPubkey),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        if (uiState.isLoggingOut) {
           Text(
-              text = stringResource(R.string.text_logged_in),
-              style = MaterialTheme.typography.headlineMedium,
+              text = stringResource(R.string.message_logging_out),
+              style = MaterialTheme.typography.bodyLarge,
               textAlign = TextAlign.Center,
           )
-
-          Spacer(modifier = Modifier.height(16.dp))
-
-          Text(
-              text = formatPubkey(uiState.userPubkey),
-              style = MaterialTheme.typography.bodyMedium,
-              textAlign = TextAlign.Center,
-          )
-
-          Spacer(modifier = Modifier.height(32.dp))
-
-          if (uiState.isLoggingOut) {
-            Text(
-                text = stringResource(R.string.message_logging_out),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-          } else {
-            Button(onClick = onLogout) { Text(stringResource(R.string.button_logout)) }
-          }
         } else {
-          Text(
-              text = stringResource(R.string.text_not_logged_in),
-              style = MaterialTheme.typography.headlineMedium,
-              textAlign = TextAlign.Center,
-          )
+          Button(onClick = onLogout) { Text(stringResource(R.string.button_logout)) }
         }
+      } else {
+        Text(
+            text = stringResource(R.string.text_not_logged_in),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+        )
       }
     }
   }
