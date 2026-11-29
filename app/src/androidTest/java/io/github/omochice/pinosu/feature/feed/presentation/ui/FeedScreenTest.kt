@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -33,6 +34,7 @@ import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
 import io.github.omochice.pinosu.getTestString
@@ -120,6 +122,12 @@ class FeedScreenTest {
     val keys = read.map { it.key }.toSet()
     return copy(readItems = keys, hiddenItems = keys)
   }
+
+  private fun onBookmarkAction() =
+      composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_bookmark_feed_item))
+
+  private fun onMarkReadAction() =
+      composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_item_read))
 
   private fun onReadCard(title: String) =
       composeTestRule.onNode(
@@ -568,6 +576,135 @@ class FeedScreenTest {
     composeTestRule.waitForIdle()
 
     assertTrue(refreshed, "pulling down should refresh")
+  }
+
+  @Test
+  fun `an unread card offers to mark the item read below its bookmark action`() {
+    composeTestRule.setContent { FeedScreen(uiState = loaded(item), onRefresh = {}) }
+
+    val bookmark = onBookmarkAction().assertIsDisplayed().getBoundsInRoot()
+    val markRead = onMarkReadAction().assertIsDisplayed().getBoundsInRoot()
+    assertTrue(markRead.top >= bookmark.bottom, " should be below ")
+    assertTrue(abs((markRead.left - bookmark.left).value) < 1f, ", ")
+  }
+
+  @Test
+  fun `an unread grid card offers to mark the item read left of its bookmark action`() {
+    composeTestRule.setContent { FeedScreen(uiState = grid(item), onRefresh = {}) }
+
+    val bookmark = onBookmarkAction().assertIsDisplayed().getBoundsInRoot()
+    val markRead = onMarkReadAction().assertIsDisplayed().getBoundsInRoot()
+    assertTrue(markRead.right <= bookmark.left, " should be left of ")
+    assertTrue(abs((markRead.top - bookmark.top).value) < 1f, ", ")
+  }
+
+  @Test
+  fun `marking an item read reports that item`() {
+    val marked = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }))
+    }
+
+    composeTestRule
+        .onAllNodesWithContentDescription(getTestString(R.string.cd_mark_feed_item_read))[1]
+        .performClick()
+
+    assertEquals(listOf(secondItem.key), marked)
+  }
+
+  @Test
+  fun `marking an item read from a grid card reports that item`() {
+    val marked = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = grid(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onMarkRead = { marked.add(it.key) }))
+    }
+
+    onMarkReadAction().performClick()
+
+    assertEquals(listOf(item.key), marked)
+  }
+
+  @Test
+  fun `marking an item read does not open it`() {
+    var opened: FeedItem? = null
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, onOpenItem = { opened = it })
+    }
+
+    onMarkReadAction().performClick()
+
+    assertNull(opened, "the item should not open")
+  }
+
+  @Test
+  fun `a read card does not offer to mark the item read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item).hiding(item).copy(showsReadItems = true), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onMarkReadAction().assertDoesNotExist()
+    onBookmarkAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `a read grid card does not offer to mark the item read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item).hiding(item).copy(showsReadItems = true), onRefresh = {})
+    }
+
+    onMarkReadAction().assertDoesNotExist()
+    onBookmarkAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item can be marked read in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    onBookmarkAction().assertDoesNotExist()
+    onMarkReadAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item without a link can be marked read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item.copy(link = null)), onRefresh = {})
+    }
+
+    onBookmarkAction().assertDoesNotExist()
+    onMarkReadAction().assertIsDisplayed()
+  }
+
+  @Test
+  fun `the mark read action takes the place of a hidden bookmark action`() {
+    var isReadOnly by mutableStateOf(false)
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = isReadOnly)
+    }
+    val bookmark = onBookmarkAction().getBoundsInRoot()
+
+    isReadOnly = true
+    composeTestRule.waitForIdle()
+
+    assertEquals(bookmark, onMarkReadAction().getBoundsInRoot())
+  }
+
+  @Test
+  fun `a grid card can be marked read in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    onBookmarkAction().assertDoesNotExist()
+    onMarkReadAction().assertIsDisplayed()
   }
 
   @Test

@@ -110,6 +110,23 @@ constructor(
   }
 
   /**
+   * Mark an item read because the user asked for it, which takes it out of a timeline hiding read
+   * items at once
+   *
+   * @param item Item the user marked
+   */
+  fun markRead(item: FeedItem) {
+    viewModelScope.launch {
+      readItemsLock.withLock {
+        readItems.markRead(item.key)
+        _uiState.update {
+          it.copy(readItems = it.readItems + item.key, hiddenItems = it.hiddenItems + item.key)
+        }
+      }
+    }
+  }
+
+  /**
    * Choose whether the timeline shows the items the user has read, and remember the choice
    *
    * Items read since the timeline loaded stop being kept in place: they are hidden whenever read

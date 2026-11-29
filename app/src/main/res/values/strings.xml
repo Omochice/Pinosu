@@ -116,6 +116,7 @@
     <string name="error_feed_unreachable">Could not reach any of your relays to load your feed list.</string>
     <string name="error_feed_load_failed">Failed to load feeds</string>
     <string name="cd_bookmark_feed_item">Bookmark this article</string>
+    <string name="cd_mark_feed_item_read">Mark as read</string>
     <string name="state_feed_item_read">Read</string>
     <string name="cd_show_read_feed_items">Show read articles</string>
     <string name="cd_hide_read_feed_items">Hide read articles</string>

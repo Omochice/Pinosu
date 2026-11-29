@@ -312,6 +312,68 @@ class FeedViewModelReadItemsTest {
         viewModel.uiState.value.contentIn("Quiet"))
   }
 
+  @Test
+  fun `marking an item read hides it at once and keeps it read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), readItems.readItems(), "the item stays read after a restart")
+    coVerify(exactly = 1) { loadFeedTimeline(any()) }
+  }
+
+  @Test
+  fun `an item marked read while read items are shown stays in the timeline as read`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `marking the last unread item of a tab read leaves the tab all read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markRead(TECH_ITEM)
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(
+        FeedUiState.Content.Loaded(emptyList(), listOf(TECH_FAILURE), isAllRead = true),
+        state.contentIn("Tech"))
+    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `an item marked read is still hidden after a refresh`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")

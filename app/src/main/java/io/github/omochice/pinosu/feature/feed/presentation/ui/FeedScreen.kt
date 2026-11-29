@@ -77,6 +77,7 @@ fun FeedScreen(
       FeedItemCallbacks(
           onOpen = onOpenItem,
           onBookmark = if (isReadOnly) null else onBookmarkItem,
+          onMarkRead = readCallbacks.onMarkRead,
           onLoadArticleImage = onLoadArticleImage)
 
   val showContent: @Composable (FeedUiState.Content, FeedItemCallbacks) -> Unit =

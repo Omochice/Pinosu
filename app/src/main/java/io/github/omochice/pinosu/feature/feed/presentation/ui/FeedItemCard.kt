@@ -1,8 +1,8 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -64,7 +64,10 @@ fun FeedItemCard(
               title = title,
               byline = feedItemByline(item),
               modifier = Modifier.weight(1f).alpha(readAlpha(isRead)))
-          actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
+          Column {
+            actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
+            actions.onMarkRead?.let { FeedItemMarkReadButton(onClick = it) }
+          }
         }
   }
 }
@@ -72,8 +75,8 @@ fun FeedItemCard(
 /**
  * Card showing one feed item in the timeline grid, laid out like a bookmark in the bookmark grid
  *
- * The bookmark action sits below the text rather than beside it, because a grid column is too
- * narrow to give the title room next to the button.
+ * The actions sit below the text rather than beside it, because a grid column is too narrow to give
+ * the title room next to the buttons.
  *
  * @param item Item to show
  * @param imageUrl Image to show above the item, or null to show the placeholder
@@ -101,8 +104,9 @@ fun FeedItemGridCard(
             title = title,
             byline = feedItemByline(item),
             modifier = Modifier.alpha(readAlpha(isRead)))
-        actions.onBookmark?.let {
-          Box(modifier = Modifier.align(Alignment.End)) { FeedItemBookmarkButton(onClick = it) }
+        Row(modifier = Modifier.align(Alignment.End)) {
+          actions.onMarkRead?.let { FeedItemMarkReadButton(onClick = it) }
+          actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
         }
       }
     }
@@ -157,7 +161,7 @@ private fun FeedItemCardPreview() {
       imageUrl = null,
       isRead = false,
       onOpen = {},
-      actions = FeedItemActions(onBookmark = {}))
+      actions = FeedItemActions(onBookmark = {}, onMarkRead = {}))
 }
 
 @Preview(showBackground = true)
@@ -176,5 +180,5 @@ private fun FeedItemCardReadPreview() {
       imageUrl = null,
       isRead = true,
       onOpen = {},
-      actions = FeedItemActions(onBookmark = {}))
+      actions = FeedItemActions(onBookmark = {}, onMarkRead = null))
 }

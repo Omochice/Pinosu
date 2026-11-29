@@ -8,6 +8,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
  * @property onOpen Callback when an item is tapped
  * @property onBookmark Callback with the link and title of the item whose bookmark action is
  *   tapped, or null to hide the action
+ * @property onMarkRead Callback with the item whose action marking it read is tapped
  * @property onLoadArticleImage Called with the link of a shown item whose feed gives it no image;
  *   cancelled when the item leaves the screen, or null while its items are composed but not on
  *   screen
@@ -15,6 +16,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 data class FeedItemCallbacks(
     val onOpen: (FeedItem) -> Unit,
     val onBookmark: ((link: String, title: String) -> Unit)?,
+    val onMarkRead: (FeedItem) -> Unit,
     val onLoadArticleImage: (suspend (link: String) -> Unit)?,
 ) {
 

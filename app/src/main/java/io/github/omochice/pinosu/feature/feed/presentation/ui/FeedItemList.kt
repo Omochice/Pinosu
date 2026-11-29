@@ -78,16 +78,18 @@ private fun FeedList(
           item(key = "failedFeeds") { FailedFeedsNotice(failedFeeds = failedFeeds) }
         }
         items(items, key = ::feedItemKey) { item ->
-          FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
-              imageUrl,
-              actions ->
-            FeedItemCard(
-                item = item,
-                imageUrl = imageUrl,
-                isRead = item.key in readItems,
-                onOpen = callbacks.onOpen,
-                actions = actions)
-          }
+          val isRead = item.key in readItems
+          FeedListItem(
+              item = item, isRead = isRead, articleImages = articleImages, callbacks = callbacks) {
+                  imageUrl,
+                  actions ->
+                FeedItemCard(
+                    item = item,
+                    imageUrl = imageUrl,
+                    isRead = isRead,
+                    onOpen = callbacks.onOpen,
+                    actions = actions)
+              }
         }
       }
 }
@@ -124,16 +126,18 @@ private fun FeedGrid(
           }
         }
         items(items, key = ::feedItemKey) { item ->
-          FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
-              imageUrl,
-              actions ->
-            FeedItemGridCard(
-                item = item,
-                imageUrl = imageUrl,
-                isRead = item.key in readItems,
-                onOpen = callbacks.onOpen,
-                actions = actions)
-          }
+          val isRead = item.key in readItems
+          FeedListItem(
+              item = item, isRead = isRead, articleImages = articleImages, callbacks = callbacks) {
+                  imageUrl,
+                  actions ->
+                FeedItemGridCard(
+                    item = item,
+                    imageUrl = imageUrl,
+                    isRead = isRead,
+                    onOpen = callbacks.onOpen,
+                    actions = actions)
+              }
         }
       }
 }

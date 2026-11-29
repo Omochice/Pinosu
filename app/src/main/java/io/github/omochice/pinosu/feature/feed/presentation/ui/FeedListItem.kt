@@ -12,6 +12,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
  * so that only the pages of items the user scrolls to are fetched.
  *
  * @param item Item to show
+ * @param isRead Whether the user has read the item, which hides the action marking it read
  * @param articleImages Image of each article link looked up so far, null for an article without one
  * @param callbacks Callbacks for the item's interactions and its article image lookup
  * @param card Card laying out the item with the image to show, or null for the placeholder, and the
@@ -20,6 +21,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 @Composable
 internal fun FeedListItem(
     item: FeedItem,
+    isRead: Boolean,
     articleImages: Map<String, String?>,
     callbacks: FeedItemCallbacks,
     card: @Composable (imageUrl: String?, actions: FeedItemActions) -> Unit,
@@ -37,5 +39,13 @@ internal fun FeedListItem(
       } else {
         null
       }
-  card(item.imageUrl ?: articleLink?.let(articleImages::get), FeedItemActions(onBookmark))
+  val onMarkRead: (() -> Unit)? =
+      if (isRead) {
+        null
+      } else {
+        { callbacks.onMarkRead(item) }
+      }
+  card(
+      item.imageUrl ?: articleLink?.let(articleImages::get),
+      FeedItemActions(onBookmark = onBookmark, onMarkRead = onMarkRead))
 }
