@@ -387,41 +387,41 @@
         }
       }
     },
-    "rumdl@0.3.2": {
-      "last_modified": "2026-11-13T07:26:56Z",
-      "resolved": "github:NixOS/nixpkgs/e126e9e73c335158ff8279ac14d5f4afec153716#rumdl",
+    "rumdl@0.3.5": {
+      "last_modified": "2026-11-22T18:15:35Z",
+      "resolved": "github:NixOS/nixpkgs/619c39f6eac5d1ed6b8f073a9414baf7034b2356#rumdl",
       "source": "devbox-search",
-      "version": "0.3.2",
+      "version": "0.3.5",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/x82xibzbqzdzxi90gnc1my2kdkr6r6f3-rumdl-0.3.2",
+              "path": "/nix/store/9454l3l99pj3gma5zwwccwjq9czs13zy-rumdl-0.3.5",
               "default": true
             }
           ],
-          "store_path": "/nix/store/x82xibzbqzdzxi90gnc1my2kdkr6r6f3-rumdl-0.3.2"
+          "store_path": "/nix/store/9454l3l99pj3gma5zwwccwjq9czs13zy-rumdl-0.3.5"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/ycxnm90ss8wq81451s6z1wl0qd5k9jd0-rumdl-0.3.2",
+              "path": "/nix/store/89lpw6v691jal1hwy2dvz8ggp2rrq0l5-rumdl-0.3.5",
               "default": true
             }
           ],
-          "store_path": "/nix/store/ycxnm90ss8wq81451s6z1wl0qd5k9jd0-rumdl-0.3.2"
+          "store_path": "/nix/store/89lpw6v691jal1hwy2dvz8ggp2rrq0l5-rumdl-0.3.5"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/bxak97h5s3iyvzhr8nsvj3z74i9v2gs5-rumdl-0.3.2",
+              "path": "/nix/store/83m3mdbxqd3j6cwp5hsp77pjkczj4hsc-rumdl-0.3.5",
               "default": true
             }
           ],
-          "store_path": "/nix/store/bxak97h5s3iyvzhr8nsvj3z74i9v2gs5-rumdl-0.3.2"
+          "store_path": "/nix/store/83m3mdbxqd3j6cwp5hsp77pjkczj4hsc-rumdl-0.3.5"
         }
       }
     },
