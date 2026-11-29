@@ -1,0 +1,6 @@
+paths:
+  .github/**/*.{yml,yaml}:
+    ignore:
+      # zizmor's self-repository audit requires `uses: $/...`, but actionlint cannot parse it yet.
+      # Remove this once https://github.com/rhysd/actionlint/issues/711 is resolved.
+      - 'specifying action "\$/.+" in invalid format because ref is missing'
