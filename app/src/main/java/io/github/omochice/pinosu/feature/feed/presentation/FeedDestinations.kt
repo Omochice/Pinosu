@@ -124,7 +124,10 @@ private fun FeedTimelineDestination(
   val readCallbacks =
       remember(feedViewModel) {
         FeedReadCallbacks(
-            onShowReadItems = feedViewModel::showReadItems, onMarkRead = feedViewModel::markRead)
+            onShowReadItems = feedViewModel::showReadItems,
+            onMarkRead = feedViewModel::markRead,
+            onUndoMarkRead = feedViewModel::undoMarkRead,
+            onUndoDismissed = feedViewModel::dismissUndo)
       }
 
   FeedScreen(

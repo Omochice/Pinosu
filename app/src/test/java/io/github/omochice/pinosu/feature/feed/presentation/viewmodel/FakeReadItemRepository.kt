@@ -31,6 +31,10 @@ internal class FakeReadItemRepository : ReadItemRepository {
     read = read + item
   }
 
+  override suspend fun markUnread(item: FeedItemKey) {
+    read = read - item
+  }
+
   override suspend fun forgetDeparted(present: Set<FeedItemKey>, failedFeedUrls: Set<String>) {
     presences += Presence(present, failedFeedUrls)
     if (forgetsAbsentItems) read = read intersect present

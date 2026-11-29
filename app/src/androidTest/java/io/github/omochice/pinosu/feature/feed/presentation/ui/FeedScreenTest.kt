@@ -708,6 +708,85 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `a marking that can be undone is announced with an offer to undo it`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_item_marked_read))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(item.key), undone)
+    assertTrue(dismissed.isEmpty(), "an undone marking is not also reported as run out")
+  }
+
+  @Test
+  fun `nothing is announced when no marking can be undone`() {
+    composeTestRule.setContent { FeedScreen(uiState = loaded(item), onRefresh = {}) }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_item_marked_read))
+        .assertDoesNotExist()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the offer to undo goes away by itself and is reported as run out`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    composeTestRule.waitUntil(UNDO_OFFER_TIMEOUT_MILLIS) { dismissed.isNotEmpty() }
+
+    assertEquals(listOf(item.key), dismissed)
+    assertTrue(undone.isEmpty(), "nothing is undone without the user asking")
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `undo after a second marking undoes the second one only`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    var uiState by
+        mutableStateOf(loaded(item, secondItem).hiding(item).copy(undoableRead = item.key))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          readCallbacks =
+              FeedReadCallbacks(
+                  onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    uiState = uiState.hiding(item, secondItem).copy(undoableRead = secondItem.key)
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(secondItem.key), undone)
+    assertTrue(dismissed.isEmpty(), "the replaced offer is not reported as run out: ")
+  }
+
+  @Test
   fun `empty state says there are no feeds yet`() {
     composeTestRule.setContent {
       FeedScreen(uiState = FeedUiState(content = FeedUiState.Content.Empty), onRefresh = {})
@@ -1232,5 +1311,6 @@ class FeedScreenTest {
   companion object {
     private const val NO_IMAGE = "NO IMAGE"
     private const val PULL_START_FRACTION = 0.3f
+    private const val UNDO_OFFER_TIMEOUT_MILLIS = 15_000L
   }
 }

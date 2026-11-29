@@ -167,6 +167,39 @@ class LocalReadItemRepositoryTest {
         assertEquals(setOf(ITEM), repository.readItems())
       }
 
+  @Test
+  fun `an item marked unread is no longer read, also in a later run of the app`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+
+    repository.markUnread(ITEM)
+
+    assertEquals(emptySet(), repository.readItems())
+    assertEquals(emptySet(), repository().readItems())
+  }
+
+  @Test
+  fun `marking an item unread keeps the other read items`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    repository.markRead(OTHER_ITEM)
+    repository.markRead(SAME_ID_OTHER_FEED)
+
+    repository.markUnread(ITEM)
+
+    assertEquals(setOf(OTHER_ITEM, SAME_ID_OTHER_FEED), repository.readItems())
+  }
+
+  @Test
+  fun `marking unread an item that was never read changes nothing`() = runTest {
+    val repository = repository()
+    repository.markRead(OTHER_ITEM)
+
+    repository.markUnread(ITEM)
+
+    assertEquals(setOf(OTHER_ITEM), repository.readItems())
+  }
+
   private companion object {
     val RETENTION: Duration = LocalReadItemRepository.RETENTION
     val ITEM = FeedItemKey("https://a.example/feed", "1")

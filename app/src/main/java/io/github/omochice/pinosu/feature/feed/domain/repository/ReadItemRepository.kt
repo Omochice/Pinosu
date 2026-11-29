@@ -16,6 +16,13 @@ interface ReadItemRepository {
   suspend fun markRead(item: FeedItemKey)
 
   /**
+   * Mark an item unread again
+   *
+   * @param item Item to take back from the read items
+   */
+  suspend fun markUnread(item: FeedItemKey)
+
+  /**
    * Forget the read items that left their feeds long ago
    *
    * An item that leaves its feed is kept for a while, because feeds drop items and add them back,

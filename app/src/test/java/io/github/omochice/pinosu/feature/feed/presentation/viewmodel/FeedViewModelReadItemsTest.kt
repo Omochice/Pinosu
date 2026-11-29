@@ -18,6 +18,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -372,6 +373,146 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `marking an item read offers to undo it`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    assertNull(viewModel.uiState.value.undoableRead, "nothing to undo before any marking")
+
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+  }
+
+  @Test
+  fun `undoing a marking brings the item back where it was, unread`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(OTHER_ITEM, ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM, ITEM), shownIn(viewModel))
+    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    assertEquals(emptySet(), readItems.readItems(), "the item is unread after a restart too")
+    assertNull(viewModel.uiState.value.undoableRead, "an undone marking cannot be undone again")
+  }
+
+  @Test
+  fun `undoing a marking while read items are shown makes the item unread again`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `a marking can still be undone after the timeline loaded again`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `only the most recent marking can be undone`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    viewModel.markRead(OTHER_ITEM)
+    advanceUntilIdle()
+    assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead)
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
+    assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead, "still on offer")
+
+    viewModel.undoMarkRead(OTHER_ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key), readItems.readItems(), "the earlier item stays read")
+  }
+
+  @Test
+  fun `an offer to undo that ran out leaves the item read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.dismissUndo(ITEM.key)
+
+    assertNull(viewModel.uiState.value.undoableRead)
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), readItems.readItems(), "too late to undo")
+  }
+
+  @Test
+  fun `the offer of an earlier marking running out keeps the offer of the latest one`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    viewModel.markRead(OTHER_ITEM)
+    advanceUntilIdle()
+
+    viewModel.dismissUndo(ITEM.key)
+
+    assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead)
+  }
+
+  @Test
+  fun `opening an item offers nothing to undo`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertNull(viewModel.uiState.value.undoableRead)
   }
 
   private companion object {

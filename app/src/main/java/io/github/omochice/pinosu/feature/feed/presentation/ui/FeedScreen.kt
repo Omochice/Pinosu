@@ -100,6 +100,12 @@ fun FeedScreen(
                 onSelect = onSelectCategory)
           }
         }
+      },
+      snackbarHost = {
+        MarkedReadSnackbarHost(
+            undoableRead = uiState.undoableRead,
+            onUndo = readCallbacks.onUndoMarkRead,
+            onDismissed = readCallbacks.onUndoDismissed)
       }) { paddingValues ->
         PullToRefreshBox(
             isRefreshing = uiState.isRefreshing,

@@ -21,6 +21,8 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  * @property hiddenItems Items the tabs leave out unless [showsReadItems]: the items that were read
  *   when the timeline last loaded or [showsReadItems] last changed, so that an item read since
  *   stays where the user left it
+ * @property undoableRead Item the user marked read last, while that marking can still be undone, or
+ *   null
  */
 data class FeedUiState(
     val content: Content = Content.Loading,
@@ -31,6 +33,7 @@ data class FeedUiState(
     val readItems: Set<FeedItemKey> = emptySet(),
     val showsReadItems: Boolean = false,
     val hiddenItems: Set<FeedItemKey> = emptySet(),
+    val undoableRead: FeedItemKey? = null,
 ) {
 
   /**

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
@@ -111,7 +112,9 @@ constructor(
 
   /**
    * Mark an item read because the user asked for it, which takes it out of a timeline hiding read
-   * items at once
+   * items at once, and offer to undo it
+   *
+   * Only this marking stays on offer: an earlier one can no longer be undone.
    *
    * @param item Item the user marked
    */
@@ -120,10 +123,43 @@ constructor(
       readItemsLock.withLock {
         readItems.markRead(item.key)
         _uiState.update {
-          it.copy(readItems = it.readItems + item.key, hiddenItems = it.hiddenItems + item.key)
+          it.copy(
+              readItems = it.readItems + item.key,
+              hiddenItems = it.hiddenItems + item.key,
+              undoableRead = item.key)
         }
       }
     }
+  }
+
+  /**
+   * Take back the marking of an item as read, if it is still the one on offer to be undone
+   *
+   * @param item Item whose marking to undo
+   */
+  fun undoMarkRead(item: FeedItemKey) {
+    viewModelScope.launch {
+      readItemsLock.withLock {
+        if (_uiState.value.undoableRead == item) {
+          readItems.markUnread(item)
+          _uiState.update {
+            it.copy(
+                readItems = it.readItems - item,
+                hiddenItems = it.hiddenItems - item,
+                undoableRead = null)
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Stop offering to undo the marking of an item, if it is still the one on offer
+   *
+   * @param item Item whose marking was on offer
+   */
+  fun dismissUndo(item: FeedItemKey) {
+    _uiState.update { if (it.undoableRead == item) it.copy(undoableRead = null) else it }
   }
 
   /**

@@ -34,6 +34,18 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
     }
   }
 
+  override suspend fun markUnread(item: FeedItemKey) {
+    store.update { stored ->
+      val itemsOfFeed = stored.lastSeenByFeed[item.feedUrl].orEmpty() - item.itemId
+      ReadItems(
+          if (itemsOfFeed.isEmpty()) {
+            stored.lastSeenByFeed - item.feedUrl
+          } else {
+            stored.lastSeenByFeed + (item.feedUrl to itemsOfFeed)
+          })
+    }
+  }
+
   override suspend fun forgetDeparted(present: Set<FeedItemKey>, failedFeedUrls: Set<String>) {
     val now = clock.millis()
     val oldestKept = now - RETENTION.toMillis()

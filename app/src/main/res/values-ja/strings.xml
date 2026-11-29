@@ -113,6 +113,8 @@
     <string name="error_feed_load_failed">フィードの読み込みに失敗しました</string>
     <string name="cd_bookmark_feed_item">この記事をブックマーク</string>
     <string name="cd_mark_feed_item_read">既読にする</string>
+    <string name="message_feed_item_marked_read">既読にしました</string>
+    <string name="button_undo">元に戻す</string>
     <string name="state_feed_item_read">既読</string>
     <string name="cd_show_read_feed_items">既読の記事を表示</string>
     <string name="cd_hide_read_feed_items">既読の記事を隠す</string>
