@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Omochice/Pinosu/compare/v1.0.0...v1.1.0) (2026-11-29)
+
+
+### Features
+
+* hide read feed items from the timeline ([#991](https://github.com/Omochice/Pinosu/issues/991)) ([d47ae45](https://github.com/Omochice/Pinosu/commit/d47ae45d4674ba2831a217b92f3224814983dbfa))
+
 ## [1.0.0](https://github.com/Omochice/Pinosu/compare/v0.21.0...v1.0.0) (2026-11-29)
 
 
