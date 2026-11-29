@@ -47,22 +47,6 @@
             buildToolsVersions = [ "36.0.0" ];
             includeCmake = false;
           }).androidsdk;
-        # A newer ktfmt formats the same Kotlin differently, so the version stays pinned instead of following nixpkgs.
-        # Building it from source would need its own locked Gradle dependency set, so the released jar is wrapped instead.
-        ktfmt =
-          let
-            version = "0.64";
-            jar = pkgs.fetchurl {
-              url = "https://repo1.maven.org/maven2/com/facebook/ktfmt/${version}/ktfmt-${version}-with-dependencies.jar";
-              hash = "sha256-Wz1Shv0t78x9yOKMId3xVsxrLYaCvc2SnOQzPnpiAfI=";
-            };
-          in
-          pkgs.writeShellApplication {
-            name = "ktfmt";
-            text = ''
-              exec ${pkgs.lib.getExe' jdk "java"} -jar ${jar} "$@"
-            '';
-          };
         treefmt = treefmt-nix.lib.evalModule pkgs (
           { ... }:
           let
@@ -131,10 +115,7 @@
                 };
               };
               keep-sorted.enable = true;
-              ktfmt = {
-                enable = true;
-                package = ktfmt;
-              };
+              ktfmt.enable = true;
               nixfmt.enable = true;
               rumdl-format.enable = true;
               tombi.enable = true;
