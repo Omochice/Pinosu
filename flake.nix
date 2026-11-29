@@ -48,13 +48,13 @@
             includeCmake = false;
           }).androidsdk;
         # A newer ktfmt formats the same Kotlin differently, so the version stays pinned instead of following nixpkgs.
-        # Building 0.51 from source would need its own locked Gradle dependency set, so the released jar is wrapped instead.
+        # Building it from source would need its own locked Gradle dependency set, so the released jar is wrapped instead.
         ktfmt =
           let
-            version = "0.51";
+            version = "0.64";
             jar = pkgs.fetchurl {
-              url = "https://repo1.maven.org/maven2/com/facebook/ktfmt/${version}/ktfmt-${version}-jar-with-dependencies.jar";
-              hash = "sha256-6Vgr0aAyhFy3Et9V+hH5Wzja2IE77jeMIcyp61IXgMQ=";
+              url = "https://repo1.maven.org/maven2/com/facebook/ktfmt/${version}/ktfmt-${version}-with-dependencies.jar";
+              hash = "sha256-Wz1Shv0t78x9yOKMId3xVsxrLYaCvc2SnOQzPnpiAfI=";
             };
           in
           pkgs.writeShellApplication {
