@@ -53,6 +53,10 @@ constructor(
    * Held while the read items are read or changed together with the state showing them. Without it,
    * a load that read them before an item was opened would publish its older answer after the item
    * was marked, and show the item as unread.
+   *
+   * A change is shown before it is stored, so that the timeline answers the user without waiting
+   * for the disk, and the lock is kept until it is stored, so that a load cannot read the store in
+   * between.
    */
   private val readItemsLock = Mutex()
 
@@ -104,8 +108,8 @@ constructor(
   fun markOpened(item: FeedItem) {
     viewModelScope.launch {
       readItemsLock.withLock {
-        readItems.markRead(item.key)
         _uiState.update { it.copy(readItems = it.readItems + item.key) }
+        readItems.markRead(item.key)
       }
     }
   }
@@ -121,13 +125,13 @@ constructor(
   fun markRead(item: FeedItem) {
     viewModelScope.launch {
       readItemsLock.withLock {
-        readItems.markRead(item.key)
         _uiState.update {
           it.copy(
               readItems = it.readItems + item.key,
               hiddenItems = it.hiddenItems + item.key,
               undoableRead = item.key)
         }
+        readItems.markRead(item.key)
       }
     }
   }
@@ -141,13 +145,13 @@ constructor(
     viewModelScope.launch {
       readItemsLock.withLock {
         if (_uiState.value.undoableRead == item) {
-          readItems.markUnread(item)
           _uiState.update {
             it.copy(
                 readItems = it.readItems - item,
                 hiddenItems = it.hiddenItems - item,
                 undoableRead = null)
           }
+          readItems.markUnread(item)
         }
       }
     }

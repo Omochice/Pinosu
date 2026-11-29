@@ -13,6 +13,9 @@ internal class FakeReadItemRepository : ReadItemRepository {
   /** Completed by the test to let the next [readItems] answer with what was read before it */
   var beforeAnswering: CompletableDeferred<Unit>? = null
 
+  /** Completed by the test to let the next [markRead] or [markUnread] store what it was asked */
+  var beforeStoring: CompletableDeferred<Unit>? = null
+
   /** The timeline of every [forgetDeparted] call so far */
   val timelines = mutableListOf<FeedTimeline>()
 
@@ -26,10 +29,12 @@ internal class FakeReadItemRepository : ReadItemRepository {
   }
 
   override suspend fun markRead(item: FeedItemKey) {
+    beforeStoring?.await()
     read = read + item
   }
 
   override suspend fun markUnread(item: FeedItemKey) {
+    beforeStoring?.await()
     read = read - item
   }
 

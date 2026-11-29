@@ -511,6 +511,96 @@ class FeedViewModelReadItemsTest {
     assertNull(viewModel.uiState.value.undoableRead)
   }
 
+  @Test
+  fun `an item marked read leaves the timeline before the device has stored the marking`() =
+      runTest {
+        coEvery { loadFeedTimeline(any()) } returns
+            Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        val stored = CompletableDeferred<Unit>()
+        readItems.beforeStoring = stored
+
+        viewModel.markRead(ITEM)
+        runCurrent()
+
+        assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+        assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+        assertEquals(emptySet(), readItems.readItems(), "the marking is not stored yet")
+
+        stored.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key), readItems.readItems())
+      }
+
+  @Test
+  fun `an opened item is shown as read before the device has stored it`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    val stored = CompletableDeferred<Unit>()
+    readItems.beforeStoring = stored
+
+    viewModel.markOpened(ITEM)
+    runCurrent()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(emptySet(), readItems.readItems(), "the opening is not stored yet")
+
+    stored.complete(Unit)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `an undone marking brings the item back before the device has stored the undoing`() =
+      runTest {
+        coEvery { loadFeedTimeline(any()) } returns
+            Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.markRead(ITEM)
+        advanceUntilIdle()
+        val stored = CompletableDeferred<Unit>()
+        readItems.beforeStoring = stored
+
+        viewModel.undoMarkRead(ITEM.key)
+        runCurrent()
+
+        assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+        assertEquals(emptySet(), viewModel.uiState.value.readItems)
+        assertEquals(setOf(ITEM.key), readItems.readItems(), "the undoing is not stored yet")
+
+        stored.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(emptySet(), readItems.readItems())
+      }
+
+  @Test
+  fun `a refresh that ends while a marking is being stored keeps the marked item hidden`() =
+      runTest {
+        coEvery { loadFeedTimeline(any()) } returns
+            Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        val stored = CompletableDeferred<Unit>()
+        readItems.beforeStoring = stored
+
+        viewModel.markRead(ITEM)
+        runCurrent()
+        viewModel.refresh()
+        runCurrent()
+        stored.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+      }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")
