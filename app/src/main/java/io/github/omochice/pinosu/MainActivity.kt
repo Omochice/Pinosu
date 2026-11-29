@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -41,6 +42,7 @@ import io.github.omochice.pinosu.core.model.Pubkey
 import io.github.omochice.pinosu.core.navigation.AppInfo
 import io.github.omochice.pinosu.core.navigation.Bookmark
 import io.github.omochice.pinosu.core.navigation.BookmarkDetail
+import io.github.omochice.pinosu.core.navigation.Feed
 import io.github.omochice.pinosu.core.navigation.License
 import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.Main
@@ -70,7 +72,9 @@ import io.github.omochice.pinosu.feature.postbookmark.presentation.ui.PostBookma
 import io.github.omochice.pinosu.feature.postbookmark.presentation.viewmodel.PostBookmarkViewModel
 import io.github.omochice.pinosu.feature.settings.data.local.LocalSettingsDataSource
 import io.github.omochice.pinosu.feature.settings.domain.model.LanguageMode
+import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveLanguageModeUseCase
+import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveStartupScreenUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import io.github.omochice.pinosu.feature.settings.presentation.ui.SettingsScreen
 import io.github.omochice.pinosu.feature.settings.presentation.viewmodel.SettingsViewModel
@@ -101,6 +105,8 @@ class MainActivity : ComponentActivity() {
   @Inject lateinit var observeThemeModeUseCase: ObserveThemeModeUseCase
 
   @Inject lateinit var observeLanguageModeUseCase: ObserveLanguageModeUseCase
+
+  @Inject lateinit var observeStartupScreenUseCase: ObserveStartupScreenUseCase
 
   @androidx.annotation.VisibleForTesting
   internal var pendingSharedContent by mutableStateOf<SharedContent?>(null)
@@ -147,6 +153,7 @@ class MainActivity : ComponentActivity() {
     setContent {
       val themeMode by observeThemeModeUseCase().collectAsStateWithLifecycle()
       val languageMode by observeLanguageModeUseCase().collectAsStateWithLifecycle()
+      val startupScreen = rememberSaveable { observeStartupScreenUseCase().value }
 
       // Skip the initial emission to avoid unnecessary recreate() on launch;
       // attachBaseContext already applied the saved locale for API < 33.
@@ -172,6 +179,7 @@ class MainActivity : ComponentActivity() {
         PinosuApp(
             viewModel = loginViewModel,
             nip55SignerClient = nip55SignerClient,
+            startupScreen = startupScreen,
             pendingSharedContent = pendingSharedContent,
             onSharedContentConsumed = {
               pendingSharedContent = null
@@ -206,6 +214,7 @@ class MainActivity : ComponentActivity() {
  *
  * @param viewModel ViewModel managing login/logout state
  * @param nip55SignerClient Client for NIP-55 communication
+ * @param startupScreen Screen to open on once the user is logged in
  * @param pendingSharedContent Content received from an external share intent, or null
  * @param onSharedContentConsumed Callback invoked after navigating to consume the shared content
  */
@@ -213,6 +222,7 @@ class MainActivity : ComponentActivity() {
 fun PinosuApp(
     viewModel: LoginViewModel,
     nip55SignerClient: Nip55SignerClient,
+    startupScreen: StartupScreen = StartupScreen.Bookmarks,
     pendingSharedContent: SharedContent? = null,
     onSharedContentConsumed: () -> Unit = {}
 ) {
@@ -231,13 +241,14 @@ fun PinosuApp(
             viewModel.processNip55Response(result.resultCode, result.data)
           }
 
-  val startDestination: Route = mainUiState.userPubkey?.let { Bookmark } ?: Login
+  val startupRoute = startupScreen.toRoute()
+  val startDestination: Route = mainUiState.userPubkey?.let { startupRoute } ?: Login
 
   LaunchedEffect(mainUiState.userPubkey) {
     if (mainUiState.userPubkey != null) {
       val currentDestination = navController.currentBackStackEntry?.destination
       if (currentDestination?.hasRoute<Login>() ?: false) {
-        navController.navigate(Bookmark) {
+        navController.navigate(startupRoute) {
           popUpTo<Login> { inclusive = true }
           launchSingleTop = true
         }
@@ -557,6 +568,12 @@ fun PinosuApp(
         }
       }
 }
+
+private fun StartupScreen.toRoute(): Route =
+    when (this) {
+      StartupScreen.Bookmarks -> Bookmark
+      StartupScreen.Feeds -> Feed
+    }
 
 /**
  * Navigate to bookmark detail screen if the bookmark has valid event data
