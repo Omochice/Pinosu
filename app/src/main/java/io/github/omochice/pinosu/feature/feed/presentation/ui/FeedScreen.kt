@@ -80,11 +80,7 @@ fun FeedScreen(
           onLoadArticleImage = onLoadArticleImage,
       )
 
-  val pagerState =
-      rememberFeedCategoryPagerState(
-          categories = uiState.categories,
-          selectedCategory = uiState.selectedCategory,
-      )
+  val pagerState = rememberFeedCategoryPagerState(uiState.categories, uiState.selectedCategory)
 
   Scaffold(
       topBar = {
@@ -95,23 +91,10 @@ fun FeedScreen(
               showsReadItems = uiState.showsReadItems,
               onToggleReadItems = readCallbacks.onToggleReadItems,
           )
-          pagerState?.let {
-            FeedCategoryTabRow(
-                categories = uiState.categories,
-                selectedCategory = uiState.selectedCategory,
-                pagerState = it,
-                onSelect = onSelectCategory,
-            )
-          }
+          FeedCategoryTabs(uiState, pagerState, onSelectCategory)
         }
       },
-      snackbarHost = {
-        MarkedReadSnackbarHost(
-            undoableRead = uiState.undoableRead,
-            onUndo = readCallbacks.onUndoMarkRead,
-            onDismissed = readCallbacks.onUndoDismissed,
-        )
-      },
+      snackbarHost = { MarkedReadSnackbarHost(uiState.undoableRead, readCallbacks) },
   ) { paddingValues ->
     PullToRefreshBox(
         isRefreshing = uiState.isRefreshing,
@@ -139,6 +122,22 @@ fun FeedScreen(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun FeedCategoryTabs(
+    uiState: FeedUiState,
+    pagerState: PagerState?,
+    onSelectCategory: (String?) -> Unit,
+) {
+  pagerState?.let {
+    FeedCategoryTabRow(
+        categories = uiState.categories,
+        selectedCategory = uiState.selectedCategory,
+        pagerState = it,
+        onSelect = onSelectCategory,
+    )
   }
 }
 

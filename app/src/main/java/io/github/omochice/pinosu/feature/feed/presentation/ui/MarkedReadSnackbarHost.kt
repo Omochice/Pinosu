@@ -61,3 +61,18 @@ internal fun MarkedReadSnackbarHost(
 
   SnackbarHost(hostState)
 }
+
+/**
+ * Snackbar host wired to the read callbacks of the feed screen
+ *
+ * @param undoableRead Item whose marking can be undone, or null to show nothing
+ * @param readCallbacks Callbacks whose undo and dismissal entries receive the snackbar's outcome
+ */
+@Composable
+internal fun MarkedReadSnackbarHost(undoableRead: FeedItemKey?, readCallbacks: FeedReadCallbacks) {
+  MarkedReadSnackbarHost(
+      undoableRead = undoableRead,
+      onUndo = readCallbacks.onUndoMarkRead,
+      onDismissed = readCallbacks.onUndoDismissed,
+  )
+}
