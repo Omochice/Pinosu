@@ -211,6 +211,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      artifact-url: ${{ steps.upload-apk.outputs.artifact-url }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -230,6 +232,8 @@ jobs:
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
       - run: nix develop --command ./gradlew assembleDebug
+      - name: Name the APK after the commit
+        run: cp app/build/outputs/apk/debug/app-debug.apk "${RUNNER_TEMP}/app-debug-${GITHUB_SHA}.apk"
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -239,10 +243,45 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload-apk
         with:
-          name: app-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          archive: false
+          path: ${{ runner.temp }}/app-debug-${{ github.sha }}.apk
           retention-days: 7
+  comment-apk-link:
+    timeout-minutes: 5
+    name: Comment debug APK link
+    needs: build-apk
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post or update the debug APK comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ARTIFACT_URL: ${{ needs.build-apk.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          MARKER='<!-- debug-apk-link -->'
+          BODY="${MARKER}
+          ### Debug APK
+
+          [Download the debug APK](${ARTIFACT_URL}) built from ${HEAD_SHA}.
+
+          The link requires signing in to GitHub and expires 7 days after the build."
+
+          COMMENT_IDS=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${MARKER}\"))) | .id")
+          COMMENT_ID=${COMMENT_IDS%%$'\n'*}
+
+          if [[ -n "$COMMENT_ID" ]]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}" -f body="$BODY" >/dev/null
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -f body="$BODY" >/dev/null
+          fi
   check-dev-shell:
     timeout-minutes: 20
     name: Check dev shell ${{ matrix.name }}
@@ -366,6 +405,7 @@ jobs:
       - check-dev-shell
       - check-fixup
       - check-version-code
+      - comment-apk-link
       - coverage-report
       - flake-check
       - instrumentation-test
