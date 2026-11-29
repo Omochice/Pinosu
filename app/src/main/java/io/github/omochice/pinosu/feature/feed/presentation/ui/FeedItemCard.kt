@@ -14,7 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -31,11 +32,24 @@ import java.time.Instant
 private const val READ_ITEM_ALPHA = 0.5f
 
 /**
- * Opacity of the image and text of an item
+ * Dims the image or the text of a read item, and adds nothing to an unread one
  *
  * The actions of a read item keep their full opacity, because a dimmed action reads as disabled.
+ *
+ * @param isRead Whether the user has read the item
+ * @param strategy [CompositingStrategy.ModulateAlpha] for content that never draws over itself,
+ *   which spares the offscreen buffer; [CompositingStrategy.Auto] for content that does, such as
+ *   the placeholder image with its text over its background, which would otherwise show through
  */
-private fun readAlpha(isRead: Boolean): Float = if (isRead) READ_ITEM_ALPHA else 1f
+private fun Modifier.dimmedWhenRead(isRead: Boolean, strategy: CompositingStrategy): Modifier =
+    if (isRead) {
+      graphicsLayer {
+        alpha = READ_ITEM_ALPHA
+        compositingStrategy = strategy
+      }
+    } else {
+      this
+    }
 
 /**
  * Card showing one feed item, laid out like a bookmark in the bookmark list
@@ -59,11 +73,12 @@ fun FeedItemCard(
     ThumbnailRow(
         imageUrl = imageUrl,
         contentDescription = title,
-        imageModifier = Modifier.alpha(readAlpha(isRead))) {
+        imageModifier = Modifier.dimmedWhenRead(isRead, CompositingStrategy.Auto)) {
           FeedItemText(
               title = title,
               byline = feedItemByline(item),
-              modifier = Modifier.weight(1f).alpha(readAlpha(isRead)))
+              modifier =
+                  Modifier.weight(1f).dimmedWhenRead(isRead, CompositingStrategy.ModulateAlpha))
           Column {
             actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
             FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
@@ -98,12 +113,15 @@ fun FeedItemGridCard(
       OgpThumbnail(
           imageUrl = imageUrl,
           contentDescription = title,
-          modifier = Modifier.fillMaxWidth().height(100.dp).alpha(readAlpha(isRead)))
+          modifier =
+              Modifier.fillMaxWidth()
+                  .height(100.dp)
+                  .dimmedWhenRead(isRead, CompositingStrategy.Auto))
       Column(modifier = Modifier.padding(12.dp)) {
         FeedItemText(
             title = title,
             byline = feedItemByline(item),
-            modifier = Modifier.alpha(readAlpha(isRead)))
+            modifier = Modifier.dimmedWhenRead(isRead, CompositingStrategy.ModulateAlpha))
         Row(modifier = Modifier.align(Alignment.End)) {
           FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
           actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }

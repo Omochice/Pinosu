@@ -6,12 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -137,6 +141,22 @@ class FeedScreenTest {
     composeTestRule.waitForIdle()
 
     return unreadHeight to onReadCard("Hello feeds").assertIsDisplayed().getBoundsInRoot().height
+  }
+
+  /** How far apart the lightest and the darkest pixel of the text node showing [text] are */
+  private fun contrastOf(text: String): Float =
+      contrastOf(
+          composeTestRule
+              .onNodeWithText(text, useUnmergedTree = true)
+              .captureToImage()
+              .toPixelMap())
+
+  private fun contrastOf(pixels: PixelMap): Float {
+    val luminances =
+        (0 until pixels.width).flatMap { x ->
+          (0 until pixels.height).map { y -> pixels[x, y].luminance() }
+        }
+    return luminances.max() - luminances.min()
   }
 
   private fun onBookmarkAction() =
@@ -828,6 +848,56 @@ class FeedScreenTest {
     val (unread, read) = cardHeightUnreadThenRead(grid(item), isReadOnly = true)
 
     assertEquals(unread, read)
+  }
+
+  @Test
+  fun `the title and the image of a read card are drawn fainter than when it was unread`() {
+    var uiState by mutableStateOf(loaded(item))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          articleImages = mapOf("https://blog.example/hello" to null))
+    }
+    val unreadTitle = contrastOf("Hello feeds")
+    val unreadImage = contrastOf(NO_IMAGE)
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    assertTrue(contrastOf("Hello feeds") < unreadTitle, "the title should be fainter")
+    assertTrue(contrastOf(NO_IMAGE) < unreadImage, "the image should be fainter")
+  }
+
+  @Test
+  fun `the title and the image of a read grid card are drawn fainter than when it was unread`() {
+    var uiState by mutableStateOf(grid(item))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          articleImages = mapOf("https://blog.example/hello" to null))
+    }
+    val unreadTitle = contrastOf("Hello feeds")
+    val unreadImage = contrastOf(NO_IMAGE)
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    assertTrue(contrastOf("Hello feeds") < unreadTitle, "the title should be fainter")
+    assertTrue(contrastOf(NO_IMAGE) < unreadImage, "the image should be fainter")
+  }
+
+  @Test
+  fun `the actions of a read card are drawn as strongly as when it was unread`() {
+    var uiState by mutableStateOf(loaded(item))
+    composeTestRule.setContent { FeedScreen(uiState = uiState, onRefresh = {}) }
+    val unread = onBookmarkAction().captureToImage().toPixelMap().let(::contrastOf)
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    assertEquals(unread, onBookmarkAction().captureToImage().toPixelMap().let(::contrastOf))
   }
 
   @Test
