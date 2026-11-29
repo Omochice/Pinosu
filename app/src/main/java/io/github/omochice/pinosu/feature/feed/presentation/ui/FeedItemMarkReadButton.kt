@@ -18,11 +18,12 @@ import io.github.omochice.pinosu.R
  * An item already read keeps the place of the action empty, so that its card does not change size
  * when the item becomes read and the timeline does not move under the user.
  *
- * @param onClick Callback when the action is tapped, or null for an item already read
+ * @param isRead Whether the item is already read
+ * @param onClick Callback when the action is tapped
  */
 @Composable
-internal fun FeedItemMarkReadButton(onClick: (() -> Unit)?) {
-  if (onClick == null) {
+internal fun FeedItemMarkReadButton(isRead: Boolean, onClick: () -> Unit) {
+  if (isRead) {
     Spacer(modifier = Modifier.size(LocalMinimumInteractiveComponentSize.current))
   } else {
     IconButton(onClick = onClick) {

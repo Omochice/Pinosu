@@ -66,7 +66,7 @@ fun FeedItemCard(
               modifier = Modifier.weight(1f).alpha(readAlpha(isRead)))
           Column {
             actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
-            FeedItemMarkReadButton(onClick = actions.onMarkRead)
+            FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
           }
         }
   }
@@ -105,7 +105,7 @@ fun FeedItemGridCard(
             byline = feedItemByline(item),
             modifier = Modifier.alpha(readAlpha(isRead)))
         Row(modifier = Modifier.align(Alignment.End)) {
-          FeedItemMarkReadButton(onClick = actions.onMarkRead)
+          FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
           actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
         }
       }
@@ -180,5 +180,5 @@ private fun FeedItemCardReadPreview() {
       imageUrl = null,
       isRead = true,
       onOpen = {},
-      actions = FeedItemActions(onBookmark = {}, onMarkRead = null))
+      actions = FeedItemActions(onBookmark = {}, onMarkRead = {}))
 }
