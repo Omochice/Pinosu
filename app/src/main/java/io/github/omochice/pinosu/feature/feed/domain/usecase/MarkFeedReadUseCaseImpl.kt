@@ -1,5 +1,6 @@
 package io.github.omochice.pinosu.feature.feed.domain.usecase
 
+import io.github.omochice.pinosu.core.result.andThen
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
@@ -15,11 +16,9 @@ constructor(
 ) : MarkFeedReadUseCase {
 
   override suspend fun mark(feedUrl: String): Result<Set<FeedItemKey>> =
-      feedRepository.fetchFeed(feedUrl, FeedFetchMode.Normal).map { feed ->
+      feedRepository.fetchFeed(feedUrl, FeedFetchMode.Normal).andThen { feed ->
         readItems.markRead(feed.items.map { it.key }.toSet())
       }
 
-  override suspend fun undo(marked: Set<FeedItemKey>) {
-    readItems.markUnread(marked)
-  }
+  override suspend fun undo(marked: Set<FeedItemKey>): Result<Unit> = readItems.markUnread(marked)
 }

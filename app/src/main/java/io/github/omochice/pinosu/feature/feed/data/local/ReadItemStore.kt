@@ -9,8 +9,9 @@ import kotlinx.coroutines.flow.first
 /**
  * Read items kept on disk
  *
- * A store that cannot be read or written is treated as holding nothing, because showing a read item
- * as unread again costs the user less than failing the timeline.
+ * A store that cannot be read is treated as holding nothing, because showing a read item as unread
+ * again costs the user less than failing the timeline. A write that fails is logged and reported to
+ * the caller, who knows whether the user has to be told.
  */
 class ReadItemStore @Inject constructor(private val dataStore: DataStore<ReadItems>) {
 
@@ -27,14 +28,17 @@ class ReadItemStore @Inject constructor(private val dataStore: DataStore<ReadIte
    * Replace what is stored
    *
    * @param transform Gives what to store from what is stored now
+   * @return Success once it is stored, or a failure with the [IOException] that kept it from being
+   *   stored
    */
-  suspend fun update(transform: (ReadItems) -> ReadItems) {
-    try {
-      dataStore.updateData { transform(it) }
-    } catch (e: IOException) {
-      Log.w(TAG, "Failed to store the read items", e)
-    }
-  }
+  suspend fun update(transform: (ReadItems) -> ReadItems): Result<Unit> =
+      try {
+        dataStore.updateData { transform(it) }
+        Result.success(Unit)
+      } catch (e: IOException) {
+        Log.w(TAG, "Failed to store the read items", e)
+        Result.failure(e)
+      }
 
   /**
    * Forget every read item

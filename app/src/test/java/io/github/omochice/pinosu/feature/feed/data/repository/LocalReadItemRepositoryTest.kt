@@ -1,5 +1,6 @@
 package io.github.omochice.pinosu.feature.feed.data.repository
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import io.github.omochice.pinosu.feature.feed.data.local.DataStoreFile
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
@@ -8,7 +9,11 @@ import io.github.omochice.pinosu.feature.feed.data.local.ReadItemsSerializer
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.error.ReadItemsNotStoredException
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
 import java.io.IOException
 import java.io.OutputStream
 import java.time.Clock
@@ -19,6 +24,8 @@ import java.time.ZoneOffset
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 
@@ -55,6 +62,16 @@ class LocalReadItemRepositoryTest {
 
   /** A repository of a fresh run of the app, which knows only what earlier runs stored */
   private suspend fun repository() = LocalReadItemRepository(ReadItemStore(storeFile.open()), clock)
+
+  /** A repository whose store can be read, holding nothing, but refuses every write */
+  private fun unwritableRepository(): LocalReadItemRepository {
+    val unwritable =
+        mockk<DataStore<ReadItems>> {
+          every { data } returns flowOf(ReadItems())
+          coEvery { updateData(any()) } throws IOException("disk full")
+        }
+    return LocalReadItemRepository(ReadItemStore(unwritable), clock)
+  }
 
   /** What the file holds, as a later run of the app finds it */
   private suspend fun stored(): ReadItems = ReadItemStore(storeFile.open()).load()
@@ -110,7 +127,7 @@ class LocalReadItemRepositoryTest {
     val repository = repository()
     val writesBefore = serializer.writes
 
-    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED))
+    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED)).getOrThrow()
 
     assertEquals(setOf(ITEM, OTHER_ITEM, SAME_ID_OTHER_FEED), marked)
     assertEquals(writesBefore + 1, serializer.writes)
@@ -122,7 +139,7 @@ class LocalReadItemRepositoryTest {
     val repository = repository()
     repository.markRead(ITEM)
 
-    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM))
+    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM)).getOrThrow()
 
     assertEquals(setOf(OTHER_ITEM), marked)
     assertEquals(setOf(ITEM, OTHER_ITEM), repository.readItems())
@@ -137,7 +154,7 @@ class LocalReadItemRepositoryTest {
         val writesBefore = serializer.writes
         clock.advance(Duration.ofHours(1))
 
-        val marked = repository.markRead(setOf(ITEM))
+        val marked = repository.markRead(setOf(ITEM)).getOrThrow()
 
         assertEquals(emptySet(), marked)
         assertEquals(writesBefore, serializer.writes, "the file should not be written again")
@@ -149,7 +166,7 @@ class LocalReadItemRepositoryTest {
     val repository = repository()
     val writesBefore = serializer.writes
 
-    assertEquals(emptySet(), repository.markRead(emptySet()))
+    assertEquals(Result.success(emptySet()), repository.markRead(emptySet()))
     assertEquals(writesBefore, serializer.writes)
   }
 
@@ -169,11 +186,44 @@ class LocalReadItemRepositoryTest {
   fun `taking back the items a marking reported leaves the ones read before it read`() = runTest {
     val repository = repository()
     repository.markRead(ITEM)
-    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM))
+    val marked = repository.markRead(setOf(ITEM, OTHER_ITEM)).getOrThrow()
 
     repository.markUnread(marked)
 
     assertEquals(setOf(ITEM), repository.readItems())
+  }
+
+  @Test
+  fun `items that could not be stored are reported as not stored, not as marked`() = runTest {
+    val marked = unwritableRepository().markRead(setOf(ITEM, OTHER_ITEM))
+
+    assertTrue(marked.exceptionOrNull() is ReadItemsNotStoredException, "was $marked")
+  }
+
+  @Test
+  fun `items that could not be taken back are reported as not stored`() = runTest {
+    val unmarked = unwritableRepository().markUnread(setOf(ITEM))
+
+    assertTrue(unmarked.exceptionOrNull() is ReadItemsNotStoredException, "was $unmarked")
+  }
+
+  @Test
+  fun `taking items back that is stored reports success`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+
+    assertEquals(Result.success(Unit), repository.markUnread(setOf(ITEM)))
+  }
+
+  @Test
+  fun `marking one item does not fail when it cannot be stored`() = runTest {
+    val repository = unwritableRepository()
+
+    repository.markRead(ITEM)
+    repository.markUnread(ITEM)
+    repository.forgetDeparted(timeline(present = setOf(ITEM)))
+
+    assertEquals(emptySet(), repository.readItems())
   }
 
   @Test

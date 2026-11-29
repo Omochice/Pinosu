@@ -28,4 +28,10 @@ sealed interface MarkFeedReadOutcome {
 
   /** The feed could not be fetched, so nothing was marked */
   data object FetchFailed : MarkFeedReadOutcome
+
+  /** The device did not store the marking, so nothing was marked */
+  data object SaveFailed : MarkFeedReadOutcome
+
+  /** The device did not store the undoing of a marking, so its items are still read */
+  data object UndoFailed : MarkFeedReadOutcome
 }

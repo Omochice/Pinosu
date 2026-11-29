@@ -3,6 +3,7 @@ package io.github.omochice.pinosu.feature.feed.domain.usecase
 import io.github.omochice.pinosu.feature.feed.domain.model.Feed
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.error.ReadItemsNotStoredException
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FakeReadItemRepository
@@ -12,6 +13,7 @@ import io.mockk.mockk
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
 class MarkFeedReadUseCaseTest {
@@ -82,6 +84,37 @@ class MarkFeedReadUseCaseTest {
 
     assertEquals(failure, marked.exceptionOrNull())
     assertEquals(setOf(READ_ELSEWHERE.key), readItems.readItems())
+  }
+
+  @Test
+  fun `a marking the device could not store is reported as not stored`() = runTest {
+    feedCarries(ITEM)
+    readItems.failsToStore = true
+
+    val marked = useCase.mark(FEED_URL)
+
+    assertTrue(marked.exceptionOrNull() is ReadItemsNotStoredException, "was $marked")
+    assertEquals(emptySet(), readItems.readItems())
+  }
+
+  @Test
+  fun `an undo the device could not store is reported as not stored`() = runTest {
+    feedCarries(ITEM)
+    val marked = useCase.mark(FEED_URL).getOrThrow()
+    readItems.failsToStore = true
+
+    val undone = useCase.undo(marked)
+
+    assertTrue(undone.exceptionOrNull() is ReadItemsNotStoredException, "was $undone")
+    assertEquals(setOf(ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `an undo that is stored reports success`() = runTest {
+    feedCarries(ITEM)
+    val marked = useCase.mark(FEED_URL).getOrThrow()
+
+    assertEquals(Result.success(Unit), useCase.undo(marked))
   }
 
   @Test

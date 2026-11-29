@@ -131,6 +131,8 @@
     </plurals>
     <string name="message_feed_nothing_to_mark_read">このフィードの記事はすべて既読です</string>
     <string name="error_feed_mark_read_failed">フィードを読み込めなかったため、既読にしませんでした</string>
+    <string name="error_feed_mark_read_not_saved">この端末に保存できなかったため、既読にしませんでした</string>
+    <string name="error_feed_mark_read_not_undone">この端末に保存できなかったため、記事は既読のままです</string>
     <string name="dialog_title_add_feed">フィードを追加</string>
     <string name="label_feed_url">フィードまたはサイトのURL</string>
     <string name="button_add_feed">追加</string>

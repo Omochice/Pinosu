@@ -136,6 +136,8 @@
     </plurals>
     <string name="message_feed_nothing_to_mark_read">Every article of this feed was already read.</string>
     <string name="error_feed_mark_read_failed">This feed could not be loaded, so nothing was marked as read.</string>
+    <string name="error_feed_mark_read_not_saved">The marking could not be saved on this device, so nothing was marked as read.</string>
+    <string name="error_feed_mark_read_not_undone">The undo could not be saved on this device, so the articles are still marked as read.</string>
     <string name="dialog_title_add_feed">Add feed</string>
     <string name="label_feed_url">Feed or website URL</string>
     <string name="button_add_feed">Add</string>

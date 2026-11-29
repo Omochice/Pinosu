@@ -66,13 +66,18 @@ class ReadItemStoreTest {
   }
 
   @Test
-  fun `a store that cannot be written does not fail the update`() = runTest {
-    val unwritable =
-        mockk<DataStore<ReadItems>> {
-          coEvery { updateData(any()) } throws IOException("disk full")
-        }
+  fun `a store that cannot be written reports that the update was not stored`() = runTest {
+    val failure = IOException("disk full")
+    val unwritable = mockk<DataStore<ReadItems>> { coEvery { updateData(any()) } throws failure }
 
-    ReadItemStore(unwritable).update { STORED }
+    val stored = ReadItemStore(unwritable).update { STORED }
+
+    assertEquals(failure, stored.exceptionOrNull())
+  }
+
+  @Test
+  fun `an update that is stored reports success`() = runTest {
+    assertEquals(Result.success(Unit), ReadItemStore(storeFile.open()).update { STORED })
   }
 
   @Test

@@ -14,12 +14,17 @@ interface ReadItemRepository {
    *
    * @param items Items the user has read
    * @return The items among [items] that were not read before, which a later [markUnread] can take
-   *   back without touching the ones read earlier
+   *   back without touching the ones read earlier, or a failure with
+   *   [io.github.omochice.pinosu.feature.feed.domain.model.error.ReadItemsNotStoredException] when
+   *   the device did not store them, in which case none is marked
    */
-  suspend fun markRead(items: Set<FeedItemKey>): Set<FeedItemKey>
+  suspend fun markRead(items: Set<FeedItemKey>): Result<Set<FeedItemKey>>
 
   /**
-   * Mark an item read
+   * Mark an item read, as far as the device allows
+   *
+   * A failure to store it is not reported, because the caller has shown the item as read already
+   * and can do nothing about it: the item shows as unread again once the timeline loads.
    *
    * @param item Item the user has read
    */
@@ -31,11 +36,16 @@ interface ReadItemRepository {
    * Mark items unread again, all at once
    *
    * @param items Items to take back from the read items
+   * @return Success once they are unread, or a failure with
+   *   [io.github.omochice.pinosu.feature.feed.domain.model.error.ReadItemsNotStoredException] when
+   *   the device did not store that, in which case they stay read
    */
-  suspend fun markUnread(items: Set<FeedItemKey>)
+  suspend fun markUnread(items: Set<FeedItemKey>): Result<Unit>
 
   /**
-   * Mark an item unread again
+   * Mark an item unread again, as far as the device allows
+   *
+   * A failure to store it is not reported, for the reason given for marking one item read.
    *
    * @param item Item to take back from the read items
    */

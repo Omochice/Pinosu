@@ -4,6 +4,7 @@ import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItems
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.error.ReadItemsNotStoredException
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import java.time.Clock
 import java.time.Duration
@@ -27,29 +28,32 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
           .flatMap { (feedUrl, items) -> items.keys.map { FeedItemKey(feedUrl, it) } }
           .toSet()
 
-  override suspend fun markRead(items: Set<FeedItemKey>): Set<FeedItemKey> {
+  override suspend fun markRead(items: Set<FeedItemKey>): Result<Set<FeedItemKey>> {
     val now = clock.millis()
     var newlyRead = emptySet<FeedItemKey>()
-    store.update { stored ->
-      newlyRead =
-          items.filterNot { it.itemId in stored.lastSeenByFeed[it.feedUrl].orEmpty() }.toSet()
-      val newlyReadByFeed =
-          newlyRead.groupBy({ it.feedUrl }, { it.itemId }).mapValues { (feedUrl, itemIds) ->
-            stored.lastSeenByFeed[feedUrl].orEmpty() + itemIds.associateWith { now }
-          }
-      ReadItems(stored.lastSeenByFeed + newlyReadByFeed)
-    }
-    return newlyRead
+    val written =
+        store.update { stored ->
+          newlyRead =
+              items.filterNot { it.itemId in stored.lastSeenByFeed[it.feedUrl].orEmpty() }.toSet()
+          val newlyReadByFeed =
+              newlyRead.groupBy({ it.feedUrl }, { it.itemId }).mapValues { (feedUrl, itemIds) ->
+                stored.lastSeenByFeed[feedUrl].orEmpty() + itemIds.associateWith { now }
+              }
+          ReadItems(stored.lastSeenByFeed + newlyReadByFeed)
+        }
+    return written.fold(onSuccess = { Result.success(newlyRead) }, onFailure = ::notStored)
   }
 
-  override suspend fun markUnread(items: Set<FeedItemKey>) {
+  override suspend fun markUnread(items: Set<FeedItemKey>): Result<Unit> {
     val itemIdsByFeed = items.groupBy({ it.feedUrl }, { it.itemId })
-    store.update { stored ->
-      ReadItems(
-          stored.lastSeenByFeed.mapValues { (feedUrl, itemsOfFeed) ->
-            itemsOfFeed - itemIdsByFeed[feedUrl].orEmpty().toSet()
-          })
-    }
+    return store
+        .update { stored ->
+          ReadItems(
+              stored.lastSeenByFeed.mapValues { (feedUrl, itemsOfFeed) ->
+                itemsOfFeed - itemIdsByFeed[feedUrl].orEmpty().toSet()
+              })
+        }
+        .fold(onSuccess = { Result.success(Unit) }, onFailure = ::notStored)
   }
 
   override suspend fun forgetDeparted(timeline: FeedTimeline) {
@@ -76,6 +80,9 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
               .filterValues { it.isNotEmpty() })
     }
   }
+
+  private fun <T> notStored(cause: Throwable): Result<T> =
+      Result.failure(ReadItemsNotStoredException(cause))
 
   companion object {
     /**

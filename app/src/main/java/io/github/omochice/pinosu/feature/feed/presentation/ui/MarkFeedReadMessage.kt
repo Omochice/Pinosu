@@ -76,4 +76,6 @@ private fun markFeedReadText(outcome: MarkFeedReadOutcome): String =
                 R.plurals.message_feed_marked_read, outcome.items.size, outcome.items.size)
           }
       MarkFeedReadOutcome.FetchFailed -> stringResource(R.string.error_feed_mark_read_failed)
+      MarkFeedReadOutcome.SaveFailed -> stringResource(R.string.error_feed_mark_read_not_saved)
+      MarkFeedReadOutcome.UndoFailed -> stringResource(R.string.error_feed_mark_read_not_undone)
     }

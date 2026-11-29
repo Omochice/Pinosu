@@ -407,6 +407,28 @@ class FeedSubscriptionsScreenTest {
   }
 
   @Test
+  fun `the user is told when the marking could not be saved and is offered no undo`() {
+    show(
+        loaded(FEED), markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.SaveFailed))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_mark_read_not_saved))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
+  fun `the user is told when an undo could not be saved`() {
+    show(
+        loaded(FEED), markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.UndoFailed))
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.error_feed_mark_read_not_undone))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
+  }
+
+  @Test
   fun `the offer to undo ends when the screen is left`() {
     val marked = setOf(FeedItemKey(FEED, "1"))
     var isShown by mutableStateOf(true)

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
+import io.github.omochice.pinosu.feature.feed.domain.model.error.ReadItemsNotStoredException
 import io.github.omochice.pinosu.feature.feed.domain.usecase.MarkFeedReadUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +44,13 @@ class MarkFeedReadViewModel @Inject constructor(private val markFeedRead: MarkFe
               .mark(feedUrl)
               .fold(
                   onSuccess = { MarkFeedReadOutcome.Marked(it) },
-                  onFailure = { MarkFeedReadOutcome.FetchFailed })
+                  onFailure = { error ->
+                    if (error is ReadItemsNotStoredException) {
+                      MarkFeedReadOutcome.SaveFailed
+                    } else {
+                      MarkFeedReadOutcome.FetchFailed
+                    }
+                  })
       val hasMarked = outcome is MarkFeedReadOutcome.Marked && outcome.items.isNotEmpty()
       _uiState.update {
         it.copy(
@@ -58,7 +65,8 @@ class MarkFeedReadViewModel @Inject constructor(private val markFeedRead: MarkFe
    * Take back the marking the user is being told about
    *
    * Nothing happens unless that marking is still the one on offer, so that an undo cannot reach a
-   * marking the user is no longer shown.
+   * marking the user is no longer shown. When the device does not store the undoing, the user is
+   * told that the items are still read.
    *
    * @param items Items the marking reported
    */
@@ -67,8 +75,11 @@ class MarkFeedReadViewModel @Inject constructor(private val markFeedRead: MarkFe
     if (state.isWorking || state.outcome != MarkFeedReadOutcome.Marked(items)) return
     _uiState.update { it.copy(isWorking = true, outcome = null) }
     viewModelScope.launch {
-      markFeedRead.undo(items)
-      _uiState.update { it.copy(isWorking = false) }
+      val undone = markFeedRead.undo(items)
+      _uiState.update {
+        it.copy(
+            isWorking = false, outcome = MarkFeedReadOutcome.UndoFailed.takeIf { undone.isFailure })
+      }
     }
   }
 
