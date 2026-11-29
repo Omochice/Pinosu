@@ -88,13 +88,13 @@ Undoing takes back only the items this action marked, so an item read earlier st
 
 ### Negative
 
-- The action needs the feed to be reachable, because the items to mark are the ones it carries now.
+- The items to mark are the ones the feed carries now, so the action needs the feed or the copy of it kept from an earlier fetch.
 - Once the undo is gone, the items can be brought back only by showing read items, not marked unread.
 - Items the feed publishes between the marking and the next load of the timeline are not covered.
 
 ### Mitigations
 
-- When the feed cannot be fetched, the user is told and nothing is marked.
+- When the feed cannot be reached, the copy kept from an earlier fetch is used, which is the copy the timeline shows then; when there is none, the user is told and nothing is marked.
 - The timeline can be switched to show read items, where the marked items remain reachable.
 - Items published later are new to the user and show as unread, which is what the timeline is for.
 
