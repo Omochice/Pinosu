@@ -8,6 +8,7 @@ import io.github.omochice.pinosu.core.nip.nipb0.NipB0
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class Nip19EventEncoderTest {
@@ -22,7 +23,7 @@ class Nip19EventEncoderTest {
     val result = encoder.encodeNAddr(kind = NipB0.KIND_BOOKMARK_LIST, pubkey = pubkey, dTag = dTag)
 
     assertTrue(
-        result.startsWith("nostr:naddr1"),
+        result?.startsWith("nostr:naddr1") == true,
         "Encoded naddr should start with nostr:naddr1 but was '$result'",
     )
   }
@@ -41,6 +42,31 @@ class Nip19EventEncoderTest {
         )
     assertEquals(NipB0.KIND_BOOKMARK_LIST, decoded.kind)
     assertEquals(pubkey, decoded.author)
+    assertEquals(dTag, decoded.dTag)
+  }
+
+  @Test
+  fun `encodeNAddr returns null when dTag is longer than 255 bytes in UTF-8`() {
+    val pubkey = "64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924"
+    val dTag = "example.com/search?q=" + "a".repeat(235)
+
+    val result = encoder.encodeNAddr(kind = NipB0.KIND_BOOKMARK_LIST, pubkey = pubkey, dTag = dTag)
+
+    assertNull(result, "A dTag of ${dTag.length} bytes cannot fit in a NIP-19 TLV value")
+  }
+
+  @Test
+  fun `encodeNAddr still encodes a dTag of exactly 255 bytes in UTF-8`() {
+    val pubkey = "64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924"
+    val dTag = "example.com/search?q=" + "a".repeat(234)
+
+    val encoded = encoder.encodeNAddr(kind = NipB0.KIND_BOOKMARK_LIST, pubkey = pubkey, dTag = dTag)
+
+    val decoded =
+        assertNotNull(
+            Nip19Parser.uriToRoute(encoded)?.entity as? NAddress,
+            "A dTag of ${dTag.length} bytes should still be encodable",
+        )
     assertEquals(dTag, decoded.dTag)
   }
 
