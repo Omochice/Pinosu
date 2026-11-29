@@ -66,7 +66,7 @@ fun FeedItemCard(
               modifier = Modifier.weight(1f).alpha(readAlpha(isRead)))
           Column {
             actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
-            actions.onMarkRead?.let { FeedItemMarkReadButton(onClick = it) }
+            FeedItemMarkReadButton(onClick = actions.onMarkRead)
           }
         }
   }
@@ -105,7 +105,7 @@ fun FeedItemGridCard(
             byline = feedItemByline(item),
             modifier = Modifier.alpha(readAlpha(isRead)))
         Row(modifier = Modifier.align(Alignment.End)) {
-          actions.onMarkRead?.let { FeedItemMarkReadButton(onClick = it) }
+          FeedItemMarkReadButton(onClick = actions.onMarkRead)
           actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
         }
       }

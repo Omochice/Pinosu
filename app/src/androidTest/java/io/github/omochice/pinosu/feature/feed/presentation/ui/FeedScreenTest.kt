@@ -30,6 +30,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.height
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
@@ -121,6 +123,20 @@ class FeedScreenTest {
   private fun FeedUiState.hiding(vararg read: FeedItem): FeedUiState {
     val keys = read.map { it.key }.toSet()
     return copy(readItems = keys, hiddenItems = keys)
+  }
+
+  /** Height of the card of [item] while it is unread, and once it has become read in place */
+  private fun cardHeightUnreadThenRead(unread: FeedUiState, isReadOnly: Boolean): Pair<Dp, Dp> {
+    var uiState by mutableStateOf(unread)
+    composeTestRule.setContent {
+      FeedScreen(uiState = uiState, onRefresh = {}, isReadOnly = isReadOnly)
+    }
+    val unreadHeight = composeTestRule.onNodeWithText("Hello feeds").getBoundsInRoot().height
+
+    uiState = uiState.copy(readItems = setOf(item.key))
+    composeTestRule.waitForIdle()
+
+    return unreadHeight to onReadCard("Hello feeds").assertIsDisplayed().getBoundsInRoot().height
   }
 
   private fun onBookmarkAction() =
@@ -784,6 +800,34 @@ class FeedScreenTest {
 
     assertEquals(listOf(secondItem.key), undone)
     assertTrue(dismissed.isEmpty(), "the replaced offer is not reported as run out: ")
+  }
+
+  @Test
+  fun `a list card keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(loaded(item), isReadOnly = false)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `a list card without a bookmark action keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(loaded(item), isReadOnly = true)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `a grid card keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(grid(item), isReadOnly = false)
+
+    assertEquals(unread, read)
+  }
+
+  @Test
+  fun `a grid card without a bookmark action keeps its height when its item becomes read`() {
+    val (unread, read) = cardHeightUnreadThenRead(grid(item), isReadOnly = true)
+
+    assertEquals(unread, read)
   }
 
   @Test
