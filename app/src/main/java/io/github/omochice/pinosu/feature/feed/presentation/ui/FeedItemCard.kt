@@ -44,7 +44,7 @@ private fun readAlpha(isRead: Boolean): Float = if (isRead) READ_ITEM_ALPHA else
  * @param imageUrl Image to show beside the item, or null to show the placeholder
  * @param isRead Whether the user has read the item, which dims its image and text
  * @param onOpen Callback when the card is tapped
- * @param onBookmark Callback when the bookmark action is tapped, or null to hide the action
+ * @param actions Actions the card offers for the item
  */
 @Composable
 fun FeedItemCard(
@@ -52,7 +52,7 @@ fun FeedItemCard(
     imageUrl: String?,
     isRead: Boolean,
     onOpen: (FeedItem) -> Unit,
-    onBookmark: (() -> Unit)?,
+    actions: FeedItemActions,
 ) {
   val title = feedItemTitle(item)
   FeedItemCardShell(isRead = isRead, onClick = { onOpen(item) }) {
@@ -64,7 +64,7 @@ fun FeedItemCard(
               title = title,
               byline = feedItemByline(item),
               modifier = Modifier.weight(1f).alpha(readAlpha(isRead)))
-          onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
+          actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
         }
   }
 }
@@ -79,7 +79,7 @@ fun FeedItemCard(
  * @param imageUrl Image to show above the item, or null to show the placeholder
  * @param isRead Whether the user has read the item, which dims its image and text
  * @param onOpen Callback when the card is tapped
- * @param onBookmark Callback when the bookmark action is tapped, or null to hide the action
+ * @param actions Actions the card offers for the item
  */
 @Composable
 fun FeedItemGridCard(
@@ -87,7 +87,7 @@ fun FeedItemGridCard(
     imageUrl: String?,
     isRead: Boolean,
     onOpen: (FeedItem) -> Unit,
-    onBookmark: (() -> Unit)?,
+    actions: FeedItemActions,
 ) {
   val title = feedItemTitle(item)
   FeedItemCardShell(isRead = isRead, onClick = { onOpen(item) }) {
@@ -101,7 +101,7 @@ fun FeedItemGridCard(
             title = title,
             byline = feedItemByline(item),
             modifier = Modifier.alpha(readAlpha(isRead)))
-        onBookmark?.let {
+        actions.onBookmark?.let {
           Box(modifier = Modifier.align(Alignment.End)) { FeedItemBookmarkButton(onClick = it) }
         }
       }
@@ -157,7 +157,7 @@ private fun FeedItemCardPreview() {
       imageUrl = null,
       isRead = false,
       onOpen = {},
-      onBookmark = {})
+      actions = FeedItemActions(onBookmark = {}))
 }
 
 @Preview(showBackground = true)
@@ -176,5 +176,5 @@ private fun FeedItemCardReadPreview() {
       imageUrl = null,
       isRead = true,
       onOpen = {},
-      onBookmark = {})
+      actions = FeedItemActions(onBookmark = {}))
 }

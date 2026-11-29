@@ -80,13 +80,13 @@ private fun FeedList(
         items(items, key = ::feedItemKey) { item ->
           FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
               imageUrl,
-              onBookmark ->
+              actions ->
             FeedItemCard(
                 item = item,
                 imageUrl = imageUrl,
                 isRead = item.key in readItems,
                 onOpen = callbacks.onOpen,
-                onBookmark = onBookmark)
+                actions = actions)
           }
         }
       }
@@ -126,13 +126,13 @@ private fun FeedGrid(
         items(items, key = ::feedItemKey) { item ->
           FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
               imageUrl,
-              onBookmark ->
+              actions ->
             FeedItemGridCard(
                 item = item,
                 imageUrl = imageUrl,
                 isRead = item.key in readItems,
                 onOpen = callbacks.onOpen,
-                onBookmark = onBookmark)
+                actions = actions)
           }
         }
       }
