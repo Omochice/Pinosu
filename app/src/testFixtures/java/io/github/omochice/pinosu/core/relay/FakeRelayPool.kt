@@ -22,7 +22,8 @@ class FakeRelayPool : RelayPool {
   /** Result to return from publishEvent */
   var publishResult: Result<PublishResult> =
       Result.success(
-          PublishResult(eventId = "", successfulRelays = emptyList(), failedRelays = emptyList()))
+          PublishResult(eventId = "", successfulRelays = emptyList(), failedRelays = emptyList())
+      )
 
   /** Recorded calls to subscribeWithTimeout */
   val subscribeCallArgs = mutableListOf<SubscribeCall>()
@@ -36,25 +37,25 @@ class FakeRelayPool : RelayPool {
   data class SubscribeCall(
       val relays: List<RelayConfig>,
       val filters: List<String>,
-      val timeoutMs: Long
+      val timeoutMs: Long,
   )
 
   data class QueryCall(
       val relays: List<RelayConfig>,
       val filters: List<String>,
-      val timeoutMs: Long
+      val timeoutMs: Long,
   )
 
   data class PublishCall(
       val relays: List<RelayConfig>,
       val signedEventJson: String,
-      val timeoutMs: Long
+      val timeoutMs: Long,
   )
 
   override suspend fun subscribeWithTimeout(
       relays: List<RelayConfig>,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): List<NostrEvent> {
     subscribeCallArgs.add(SubscribeCall(relays, filters, timeoutMs))
     return eventsToReturn
@@ -63,7 +64,7 @@ class FakeRelayPool : RelayPool {
   override suspend fun queryEachRelay(
       relays: List<RelayConfig>,
       filters: List<String>,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): List<RelayQueryResult> {
     queryCallArgs.add(QueryCall(relays, filters, timeoutMs))
     return relays.map { relay ->
@@ -74,7 +75,7 @@ class FakeRelayPool : RelayPool {
   override suspend fun publishEvent(
       relays: List<RelayConfig>,
       signedEventJson: String,
-      timeoutMs: Long
+      timeoutMs: Long,
   ): Result<PublishResult> {
     publishCallArgs.add(PublishCall(relays, signedEventJson, timeoutMs))
     return publishResult
@@ -86,7 +87,8 @@ class FakeRelayPool : RelayPool {
     queryResults.clear()
     publishResult =
         Result.success(
-            PublishResult(eventId = "", successfulRelays = emptyList(), failedRelays = emptyList()))
+            PublishResult(eventId = "", successfulRelays = emptyList(), failedRelays = emptyList())
+        )
     subscribeCallArgs.clear()
     queryCallArgs.clear()
     publishCallArgs.clear()

@@ -438,7 +438,8 @@ class LocalReadItemRepositoryTest {
   ) =
       FeedTimeline(
           items = present.map { feedItem(id = it.itemId, feedUrl = it.feedUrl) },
-          failedFeeds = failedFeedUrls.map { FeedFetchFailure(it, IOException("timeout")) })
+          failedFeeds = failedFeedUrls.map { FeedFetchFailure(it, IOException("timeout")) },
+      )
 
   private companion object {
     val RETENTION: Duration = LocalReadItemRepository.RETENTION

@@ -50,13 +50,15 @@ class MarkFeedReadViewModel @Inject constructor(private val markFeedRead: MarkFe
                     } else {
                       MarkFeedReadOutcome.FetchFailed
                     }
-                  })
+                  },
+              )
       val hasMarked = outcome is MarkFeedReadOutcome.Marked && outcome.items.isNotEmpty()
       _uiState.update {
         it.copy(
             isWorking = false,
             outcome = outcome,
-            hasChangedReadItems = it.hasChangedReadItems || hasMarked)
+            hasChangedReadItems = it.hasChangedReadItems || hasMarked,
+        )
       }
     }
   }
@@ -78,7 +80,9 @@ class MarkFeedReadViewModel @Inject constructor(private val markFeedRead: MarkFe
       val undone = markFeedRead.undo(items)
       _uiState.update {
         it.copy(
-            isWorking = false, outcome = MarkFeedReadOutcome.UndoFailed.takeIf { undone.isFailure })
+            isWorking = false,
+            outcome = MarkFeedReadOutcome.UndoFailed.takeIf { undone.isFailure },
+        )
       }
     }
   }

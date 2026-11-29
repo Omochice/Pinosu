@@ -55,15 +55,15 @@ constructor(
       }
     }
     loadJob?.cancel()
-    loadJob =
-        viewModelScope.launch {
-          val content =
-              loadSubscriptions()
-                  .fold(
-                      onSuccess = { FeedSubscriptionsUiState.Content.Loaded(it) },
-                      onFailure = { FeedSubscriptionsUiState.Content.Error(feedLoadErrorOf(it)) })
-          _uiState.update { it.copy(content = content) }
-        }
+    loadJob = viewModelScope.launch {
+      val content =
+          loadSubscriptions()
+              .fold(
+                  onSuccess = { FeedSubscriptionsUiState.Content.Loaded(it) },
+                  onFailure = { FeedSubscriptionsUiState.Content.Error(feedLoadErrorOf(it)) },
+              )
+      _uiState.update { it.copy(content = content) }
+    }
   }
 
   /**
@@ -125,7 +125,8 @@ constructor(
                   message =
                       FeedSubscriptionsMessage.PartiallyPublished.takeIf {
                         result.failedRelays.isNotEmpty()
-                      })
+                      },
+              )
             }
             reload()
           }

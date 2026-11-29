@@ -73,17 +73,18 @@ fun FeedItemCard(
     ThumbnailRow(
         imageUrl = imageUrl,
         contentDescription = title,
-        imageModifier = Modifier.dimmedWhenRead(isRead, CompositingStrategy.Auto)) {
-          FeedItemText(
-              title = title,
-              byline = feedItemByline(item),
-              modifier =
-                  Modifier.weight(1f).dimmedWhenRead(isRead, CompositingStrategy.ModulateAlpha))
-          Column {
-            actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
-            FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
-          }
-        }
+        imageModifier = Modifier.dimmedWhenRead(isRead, CompositingStrategy.Auto),
+    ) {
+      FeedItemText(
+          title = title,
+          byline = feedItemByline(item),
+          modifier = Modifier.weight(1f).dimmedWhenRead(isRead, CompositingStrategy.ModulateAlpha),
+      )
+      Column {
+        actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
+        FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
+      }
+    }
   }
 }
 
@@ -116,12 +117,14 @@ fun FeedItemGridCard(
           modifier =
               Modifier.fillMaxWidth()
                   .height(100.dp)
-                  .dimmedWhenRead(isRead, CompositingStrategy.Auto))
+                  .dimmedWhenRead(isRead, CompositingStrategy.Auto),
+      )
       Column(modifier = Modifier.padding(12.dp)) {
         FeedItemText(
             title = title,
             byline = feedItemByline(item),
-            modifier = Modifier.dimmedWhenRead(isRead, CompositingStrategy.ModulateAlpha))
+            modifier = Modifier.dimmedWhenRead(isRead, CompositingStrategy.ModulateAlpha),
+        )
         Row(modifier = Modifier.align(Alignment.End)) {
           FeedItemMarkReadButton(isRead = isRead, onClick = actions.onMarkRead)
           actions.onBookmark?.let { FeedItemBookmarkButton(onClick = it) }
@@ -144,9 +147,10 @@ private fun FeedItemCardShell(
             if (isRead) stateDescription = readDescription
           },
       elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        content()
-      }
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    content()
+  }
 }
 
 @Composable
@@ -159,7 +163,8 @@ private fun FeedItemText(title: String, byline: String, modifier: Modifier = Mod
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis)
+        overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 
@@ -175,11 +180,13 @@ private fun FeedItemCardPreview() {
               title = "Reading feeds on Nostr",
               link = "https://blog.example/feeds",
               publishedAt = Instant.parse("2026-01-02T03:04:05Z"),
-              summary = "A short summary of the article."),
+              summary = "A short summary of the article.",
+          ),
       imageUrl = null,
       isRead = false,
       onOpen = {},
-      actions = FeedItemActions(onBookmark = {}, onMarkRead = {}))
+      actions = FeedItemActions(onBookmark = {}, onMarkRead = {}),
+  )
 }
 
 @Preview(showBackground = true)
@@ -194,9 +201,11 @@ private fun FeedItemCardReadPreview() {
               title = "Reading feeds on Nostr",
               link = "https://blog.example/feeds",
               publishedAt = Instant.parse("2026-01-02T03:04:05Z"),
-              summary = "A short summary of the article."),
+              summary = "A short summary of the article.",
+          ),
       imageUrl = null,
       isRead = true,
       onOpen = {},
-      actions = FeedItemActions(onBookmark = {}, onMarkRead = {}))
+      actions = FeedItemActions(onBookmark = {}, onMarkRead = {}),
+  )
 }

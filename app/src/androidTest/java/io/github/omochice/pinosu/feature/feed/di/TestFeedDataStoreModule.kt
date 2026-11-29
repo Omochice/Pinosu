@@ -43,6 +43,7 @@ private class InMemoryDataStore<T>(initial: T) : DataStore<T> {
 
   override val data: Flow<T> = state
 
-  override suspend fun updateData(transform: suspend (t: T) -> T): T =
-      writes.withLock { transform(state.value).also { state.value = it } }
+  override suspend fun updateData(transform: suspend (t: T) -> T): T = writes.withLock {
+    transform(state.value).also { state.value = it }
+  }
 }

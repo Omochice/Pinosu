@@ -85,48 +85,60 @@ fun SettingsScreen(
               IconButton(onClick = onNavigateUp) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_up))
+                    contentDescription = stringResource(R.string.cd_navigate_up),
+                )
               }
-            })
-      }) { paddingValues ->
-        Column(
-            modifier =
-                Modifier.padding(paddingValues)
-                    .fillMaxSize()
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState())) {
-              DisplayModeSection(
-                  displayMode = uiState.displayMode, onDisplayModeChange = onDisplayModeChange)
-
-              Spacer(modifier = Modifier.height(24.dp))
-
-              StartupScreenSection(
-                  startupScreen = uiState.startupScreen,
-                  onStartupScreenChange = onStartupScreenChange)
-
-              Spacer(modifier = Modifier.height(24.dp))
-
-              ThemeModeSection(themeMode = uiState.themeMode, onThemeModeChange = onThemeModeChange)
-
-              Spacer(modifier = Modifier.height(24.dp))
-
-              LanguageModeSection(
-                  languageMode = uiState.languageMode, onLanguageModeChange = onLanguageModeChange)
-
-              Spacer(modifier = Modifier.height(24.dp))
-
-              BootstrapRelaysSection(
-                  relays = uiState.bootstrapRelays,
-                  onAddRelay = onAddBootstrapRelay,
-                  onRemoveRelay = onRemoveBootstrapRelay,
-                  onResetDefaults = onResetBootstrapRelays)
-
-              Spacer(modifier = Modifier.height(24.dp))
-
-              ClientTagSection(
-                  enabled = uiState.clientTagEnabled, onEnabledChange = onClientTagEnabledChange)
-            }
+            },
+        )
       }
+  ) { paddingValues ->
+    Column(
+        modifier =
+            Modifier.padding(paddingValues)
+                .fillMaxSize()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+    ) {
+      DisplayModeSection(
+          displayMode = uiState.displayMode,
+          onDisplayModeChange = onDisplayModeChange,
+      )
+
+      Spacer(modifier = Modifier.height(24.dp))
+
+      StartupScreenSection(
+          startupScreen = uiState.startupScreen,
+          onStartupScreenChange = onStartupScreenChange,
+      )
+
+      Spacer(modifier = Modifier.height(24.dp))
+
+      ThemeModeSection(themeMode = uiState.themeMode, onThemeModeChange = onThemeModeChange)
+
+      Spacer(modifier = Modifier.height(24.dp))
+
+      LanguageModeSection(
+          languageMode = uiState.languageMode,
+          onLanguageModeChange = onLanguageModeChange,
+      )
+
+      Spacer(modifier = Modifier.height(24.dp))
+
+      BootstrapRelaysSection(
+          relays = uiState.bootstrapRelays,
+          onAddRelay = onAddBootstrapRelay,
+          onRemoveRelay = onRemoveBootstrapRelay,
+          onResetDefaults = onResetBootstrapRelays,
+      )
+
+      Spacer(modifier = Modifier.height(24.dp))
+
+      ClientTagSection(
+          enabled = uiState.clientTagEnabled,
+          onEnabledChange = onClientTagEnabledChange,
+      )
+    }
+  }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -137,7 +149,8 @@ private fun DisplayModeSection(
 ) {
   Text(
       text = stringResource(R.string.settings_display_mode),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
 
   Spacer(modifier = Modifier.height(8.dp))
 
@@ -145,12 +158,14 @@ private fun DisplayModeSection(
     FilterChip(
         selected = displayMode == BookmarkDisplayMode.List,
         onClick = { onDisplayModeChange(BookmarkDisplayMode.List) },
-        label = { Text(stringResource(R.string.display_mode_list)) })
+        label = { Text(stringResource(R.string.display_mode_list)) },
+    )
 
     FilterChip(
         selected = displayMode == BookmarkDisplayMode.Grid,
         onClick = { onDisplayModeChange(BookmarkDisplayMode.Grid) },
-        label = { Text(stringResource(R.string.display_mode_grid)) })
+        label = { Text(stringResource(R.string.display_mode_grid)) },
+    )
   }
 }
 
@@ -162,7 +177,8 @@ private fun StartupScreenSection(
 ) {
   Text(
       text = stringResource(R.string.settings_startup_screen),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
 
   Spacer(modifier = Modifier.height(8.dp))
 
@@ -170,12 +186,14 @@ private fun StartupScreenSection(
     FilterChip(
         selected = startupScreen == StartupScreen.Bookmarks,
         onClick = { onStartupScreenChange(StartupScreen.Bookmarks) },
-        label = { Text(stringResource(R.string.menu_bookmarks)) })
+        label = { Text(stringResource(R.string.menu_bookmarks)) },
+    )
 
     FilterChip(
         selected = startupScreen == StartupScreen.Feeds,
         onClick = { onStartupScreenChange(StartupScreen.Feeds) },
-        label = { Text(stringResource(R.string.menu_feeds)) })
+        label = { Text(stringResource(R.string.menu_feeds)) },
+    )
   }
 }
 
@@ -184,7 +202,8 @@ private fun StartupScreenSection(
 private fun ThemeModeSection(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
   Text(
       text = stringResource(R.string.settings_theme_mode),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
 
   Spacer(modifier = Modifier.height(8.dp))
 
@@ -192,17 +211,20 @@ private fun ThemeModeSection(themeMode: ThemeMode, onThemeModeChange: (ThemeMode
     FilterChip(
         selected = themeMode == ThemeMode.System,
         onClick = { onThemeModeChange(ThemeMode.System) },
-        label = { Text(stringResource(R.string.theme_mode_system)) })
+        label = { Text(stringResource(R.string.theme_mode_system)) },
+    )
 
     FilterChip(
         selected = themeMode == ThemeMode.Light,
         onClick = { onThemeModeChange(ThemeMode.Light) },
-        label = { Text(stringResource(R.string.theme_mode_light)) })
+        label = { Text(stringResource(R.string.theme_mode_light)) },
+    )
 
     FilterChip(
         selected = themeMode == ThemeMode.Dark,
         onClick = { onThemeModeChange(ThemeMode.Dark) },
-        label = { Text(stringResource(R.string.theme_mode_dark)) })
+        label = { Text(stringResource(R.string.theme_mode_dark)) },
+    )
   }
 }
 
@@ -214,7 +236,8 @@ private fun LanguageModeSection(
 ) {
   Text(
       text = stringResource(R.string.settings_language_mode),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
 
   Spacer(modifier = Modifier.height(8.dp))
 
@@ -222,17 +245,20 @@ private fun LanguageModeSection(
     FilterChip(
         selected = languageMode == LanguageMode.System,
         onClick = { onLanguageModeChange(LanguageMode.System) },
-        label = { Text(stringResource(R.string.language_mode_system)) })
+        label = { Text(stringResource(R.string.language_mode_system)) },
+    )
 
     FilterChip(
         selected = languageMode == LanguageMode.English,
         onClick = { onLanguageModeChange(LanguageMode.English) },
-        label = { Text(stringResource(R.string.language_mode_english)) })
+        label = { Text(stringResource(R.string.language_mode_english)) },
+    )
 
     FilterChip(
         selected = languageMode == LanguageMode.Japanese,
         onClick = { onLanguageModeChange(LanguageMode.Japanese) },
-        label = { Text(stringResource(R.string.language_mode_japanese)) })
+        label = { Text(stringResource(R.string.language_mode_japanese)) },
+    )
   }
 }
 
@@ -245,31 +271,36 @@ private fun BootstrapRelaysSection(
 ) {
   Text(
       text = stringResource(R.string.settings_bootstrap_relays),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
 
   Spacer(modifier = Modifier.height(4.dp))
 
   Text(
       text = stringResource(R.string.settings_bootstrap_relays_description),
       style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant)
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
 
   Spacer(modifier = Modifier.height(8.dp))
 
   relays.sorted().forEach { url ->
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-          Text(
-              text = url,
-              modifier = Modifier.weight(1f),
-              style = MaterialTheme.typography.bodyMedium)
-          IconButton(onClick = { onRemoveRelay(url) }) {
-            Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.cd_remove_relay))
-          }
-        }
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+          text = url,
+          modifier = Modifier.weight(1f),
+          style = MaterialTheme.typography.bodyMedium,
+      )
+      IconButton(onClick = { onRemoveRelay(url) }) {
+        Icon(
+            imageVector = Icons.Filled.Close,
+            contentDescription = stringResource(R.string.cd_remove_relay),
+        )
+      }
+    }
   }
 
   var newRelayUrl by rememberSaveable { mutableStateOf("") }
@@ -282,7 +313,8 @@ private fun BootstrapRelaysSection(
         onValueChange = { newRelayUrl = it },
         modifier = Modifier.weight(1f),
         placeholder = { Text(stringResource(R.string.hint_relay_url)) },
-        singleLine = true)
+        singleLine = true,
+    )
 
     Spacer(modifier = Modifier.width(8.dp))
 
@@ -291,9 +323,10 @@ private fun BootstrapRelaysSection(
           onAddRelay(trimmedUrl)
           newRelayUrl = ""
         },
-        enabled = isUrlValid) {
-          Text(stringResource(R.string.button_add_relay))
-        }
+        enabled = isUrlValid,
+    ) {
+      Text(stringResource(R.string.button_add_relay))
+    }
   }
 
   Spacer(modifier = Modifier.height(8.dp))
@@ -305,7 +338,8 @@ private fun BootstrapRelaysSection(
 private fun ClientTagSection(enabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
   Text(
       text = stringResource(R.string.settings_client_tag),
-      style = MaterialTheme.typography.titleMedium)
+      style = MaterialTheme.typography.titleMedium,
+  )
 
   Spacer(modifier = Modifier.height(4.dp))
 
@@ -313,14 +347,16 @@ private fun ClientTagSection(enabled: Boolean, onEnabledChange: (Boolean) -> Uni
       modifier =
           Modifier.fillMaxWidth()
               .toggleable(value = enabled, onValueChange = onEnabledChange, role = Role.Switch),
-      verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(R.string.settings_client_tag_description),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Switch(checked = enabled, onCheckedChange = null)
-      }
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+        text = stringResource(R.string.settings_client_tag_description),
+        modifier = Modifier.weight(1f),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Switch(checked = enabled, onCheckedChange = null)
+  }
 }
 
 @Preview(showBackground = true)
@@ -331,7 +367,8 @@ private fun SettingsScreenPreview() {
       onNavigateUp = {},
       onDisplayModeChange = {},
       onThemeModeChange = {},
-      onLanguageModeChange = {})
+      onLanguageModeChange = {},
+  )
 }
 
 @Preview(showBackground = true)
@@ -342,5 +379,6 @@ private fun SettingsScreenGridPreview() {
       onNavigateUp = {},
       onDisplayModeChange = {},
       onThemeModeChange = {},
-      onLanguageModeChange = {})
+      onLanguageModeChange = {},
+  )
 }

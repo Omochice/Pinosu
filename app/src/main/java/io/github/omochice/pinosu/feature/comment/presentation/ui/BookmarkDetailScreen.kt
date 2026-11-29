@@ -95,13 +95,15 @@ fun BookmarkDetailScreen(
               Text(
                   text = bookmarkInfo.title ?: stringResource(R.string.title_bookmark_detail),
                   maxLines = 1,
-                  overflow = TextOverflow.Ellipsis)
+                  overflow = TextOverflow.Ellipsis,
+              )
             },
             navigationIcon = {
               IconButton(onClick = onNavigateBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_up))
+                    contentDescription = stringResource(R.string.cd_navigate_up),
+                )
               }
             },
             actions = {
@@ -109,10 +111,12 @@ fun BookmarkDetailScreen(
                 IconButton(onClick = onEdit) {
                   Icon(
                       imageVector = Icons.Filled.Edit,
-                      contentDescription = stringResource(R.string.cd_edit_bookmark))
+                      contentDescription = stringResource(R.string.cd_edit_bookmark),
+                  )
                 }
               }
-            })
+            },
+        )
       },
       bottomBar = {
         if (!isReadOnly) {
@@ -120,20 +124,23 @@ fun BookmarkDetailScreen(
               value = uiState.commentInput,
               onValueChange = onCommentInputChange,
               onPost = onPostComment,
-              isSubmitting = uiState.isSubmitting)
+              isSubmitting = uiState.isSubmitting,
+          )
         }
-      }) { paddingValues ->
-        BookmarkDetailContent(
-            uiState = uiState,
-            bookmarkInfo = bookmarkInfo,
-            paddingValues = paddingValues,
-            onOpenUrlFailed = onOpenUrlFailed,
-            onCopyNostrLink = onCopyNostrLink)
+      },
+  ) { paddingValues ->
+    BookmarkDetailContent(
+        uiState = uiState,
+        bookmarkInfo = bookmarkInfo,
+        paddingValues = paddingValues,
+        onOpenUrlFailed = onOpenUrlFailed,
+        onCopyNostrLink = onCopyNostrLink,
+    )
 
-        uiState.error?.let { error ->
-          ErrorDialog(message = error.asString(), onDismiss = onDismissError)
-        }
-      }
+    uiState.error?.let { error ->
+      ErrorDialog(message = error.asString(), onDismiss = onDismissError)
+    }
+  }
 }
 
 @Composable
@@ -147,40 +154,45 @@ private fun BookmarkDetailContent(
   if (uiState.isLoading) {
     Box(
         modifier = Modifier.fillMaxSize().padding(paddingValues),
-        contentAlignment = Alignment.Center) {
-          CircularProgressIndicator()
-        }
+        contentAlignment = Alignment.Center,
+    ) {
+      CircularProgressIndicator()
+    }
   } else {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(paddingValues),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          item {
-            BookmarkInfoSection(
-                bookmarkInfo = bookmarkInfo,
-                authorProfileImageUrl = uiState.profiles[bookmarkInfo.authorPubkey]?.picture,
-                onOpenUrlFailed = onOpenUrlFailed)
-          }
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      item {
+        BookmarkInfoSection(
+            bookmarkInfo = bookmarkInfo,
+            authorProfileImageUrl = uiState.profiles[bookmarkInfo.authorPubkey]?.picture,
+            onOpenUrlFailed = onOpenUrlFailed,
+        )
+      }
 
-          item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
+      item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
 
-          if (uiState.comments.isEmpty()) {
-            item {
-              Text(
-                  text = stringResource(R.string.message_no_comments),
-                  style = MaterialTheme.typography.bodyLarge,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.padding(vertical = 16.dp))
-            }
-          } else {
-            items(uiState.comments, key = { it.id }) { comment ->
-              CommentRow(
-                  comment = comment,
-                  profileImageUrl = uiState.profiles[comment.authorPubkey]?.picture,
-                  onCopyNostrLink = onCopyNostrLink)
-            }
-          }
+      if (uiState.comments.isEmpty()) {
+        item {
+          Text(
+              text = stringResource(R.string.message_no_comments),
+              style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(vertical = 16.dp),
+          )
         }
+      } else {
+        items(uiState.comments, key = { it.id }) { comment ->
+          CommentRow(
+              comment = comment,
+              profileImageUrl = uiState.profiles[comment.authorPubkey]?.picture,
+              onCopyNostrLink = onCopyNostrLink,
+          )
+        }
+      }
+    }
   }
 }
 
@@ -204,7 +216,8 @@ private fun CommentRow(
             comment.event?.let { event ->
               {
                 clipboardManager.setClip(
-                    ClipEntry(ClipData.newPlainText("rawJson", sharedJson.encodeToString(event))))
+                    ClipEntry(ClipData.newPlainText("rawJson", sharedJson.encodeToString(event)))
+                )
               }
             },
         onCopyNostrLink =
@@ -212,11 +225,15 @@ private fun CommentRow(
               {
                 val encoded =
                     sharedEncoder.encodeNEvent(
-                        eventId = event.id, pubkey = event.pubkey, kind = event.kind)
+                        eventId = event.id,
+                        pubkey = event.pubkey,
+                        kind = event.kind,
+                    )
                 clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
                 onCopyNostrLink(encoded)
               }
-            })
+            },
+    )
   }
 }
 
@@ -233,7 +250,8 @@ private fun BookmarkInfoSection(
           model = url,
           contentDescription = bookmarkInfo.title ?: stringResource(R.string.cd_ogp_image),
           modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp).clip(RoundedCornerShape(8.dp)),
-          contentScale = ContentScale.Crop)
+          contentScale = ContentScale.Crop,
+      )
       Spacer(modifier = Modifier.height(12.dp))
     }
 
@@ -249,7 +267,8 @@ private fun BookmarkInfoSection(
               text = url,
               style =
                   MaterialTheme.typography.bodySmall.copy(
-                      textDecoration = TextDecoration.Underline),
+                      textDecoration = TextDecoration.Underline
+                  ),
               color = MaterialTheme.colorScheme.primary,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -260,7 +279,8 @@ private fun BookmarkInfoSection(
                     } catch (_: Exception) {
                       onOpenUrlFailed()
                     }
-                  })
+                  },
+          )
         }
 
         if (bookmarkInfo.createdAt > 0) {
@@ -268,7 +288,8 @@ private fun BookmarkInfoSection(
           Text(
               text = formatTimestamp(bookmarkInfo.createdAt),
               style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant)
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }
@@ -287,29 +308,32 @@ private fun CommentInputBar(
           Modifier.fillMaxWidth()
               .navigationBarsPadding()
               .padding(horizontal = 16.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.weight(1f),
-            placeholder = { Text(stringResource(R.string.hint_comment_input)) },
-            maxLines = 3,
-            enabled = !isSubmitting)
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.weight(1f),
+        placeholder = { Text(stringResource(R.string.hint_comment_input)) },
+        maxLines = 3,
+        enabled = !isSubmitting,
+    )
 
-        Spacer(modifier = Modifier.width(8.dp))
+    Spacer(modifier = Modifier.width(8.dp))
 
-        if (isSubmitting) {
-          CircularProgressIndicator(
-              modifier = Modifier.padding(8.dp),
-          )
-        } else {
-          IconButton(onClick = onPost, enabled = value.isNotBlank()) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.Send,
-                contentDescription = stringResource(R.string.cd_post_comment))
-          }
-        }
+    if (isSubmitting) {
+      CircularProgressIndicator(
+          modifier = Modifier.padding(8.dp),
+      )
+    } else {
+      IconButton(onClick = onPost, enabled = value.isNotBlank()) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.Send,
+            contentDescription = stringResource(R.string.cd_post_comment),
+        )
       }
+    }
+  }
 }
 
 @Preview(showBackground = true)
@@ -324,22 +348,28 @@ private fun BookmarkDetailScreenPreview() {
                           id = "author",
                           content = "This is my bookmark note",
                           authorPubkey = "pk1",
-                          createdAt = 1_700_000_000L),
+                          createdAt = 1_700_000_000L,
+                      ),
                       Comment(
                           id = "c1",
                           content = "Nice bookmark!",
                           authorPubkey = "pk2",
-                          createdAt = 1_700_000_100L))),
+                          createdAt = 1_700_000_100L,
+                      ),
+                  )
+          ),
       bookmarkInfo =
           BookmarkInfo(
               title = "Example Article",
               urls = listOf("https://example.com/article"),
               createdAt = 1_700_000_000L,
-              authorPubkey = "pk1"),
+              authorPubkey = "pk1",
+          ),
       onCommentInputChange = {},
       onPostComment = {},
       onNavigateBack = {},
-      onDismissError = {})
+      onDismissError = {},
+  )
 }
 
 @Preview(showBackground = true)
@@ -352,9 +382,11 @@ private fun DetailScreenEmptyPreview() {
               title = "Empty Bookmark",
               urls = listOf("https://example.com"),
               createdAt = 1_700_000_000L,
-              authorPubkey = "pk_author"),
+              authorPubkey = "pk_author",
+          ),
       onCommentInputChange = {},
       onPostComment = {},
       onNavigateBack = {},
-      onDismissError = {})
+      onDismissError = {},
+  )
 }

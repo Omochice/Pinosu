@@ -14,7 +14,8 @@ class UserProfileTest {
             pubkey = "abcd1234",
             name = "Alice",
             picture = "https://example.com/avatar.png",
-            about = "Nostr user")
+            about = "Nostr user",
+        )
 
     assertEquals("abcd1234", profile.pubkey)
     assertEquals("Alice", profile.name)

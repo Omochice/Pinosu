@@ -90,15 +90,20 @@ fun FeedItemReaderScreen(
       topBar = {
         FeedItemReaderTopBar(link = item?.link, onNavigateUp = onNavigateUp, onBookmark = bookmark)
       },
-      snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
-        val modifier = Modifier.padding(paddingValues).fillMaxSize()
-        if (item == null) {
-          FeedItemNotFound(onNavigateUp = onNavigateUp, modifier = modifier)
-        } else {
-          FeedItemArticle(
-              item = item, imageUrl = imageUrl, onOpenLink = openLink, modifier = modifier)
-        }
-      }
+      snackbarHost = { SnackbarHost(snackbarHostState) },
+  ) { paddingValues ->
+    val modifier = Modifier.padding(paddingValues).fillMaxSize()
+    if (item == null) {
+      FeedItemNotFound(onNavigateUp = onNavigateUp, modifier = modifier)
+    } else {
+      FeedItemArticle(
+          item = item,
+          imageUrl = imageUrl,
+          onOpenLink = openLink,
+          modifier = modifier,
+      )
+    }
+  }
 }
 
 @Composable
@@ -128,14 +133,16 @@ private fun FeedItemReaderTopBar(
         IconButton(onClick = onNavigateUp) {
           Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = stringResource(R.string.cd_navigate_up))
+              contentDescription = stringResource(R.string.cd_navigate_up),
+          )
         }
       },
       actions = {
         if (link != null && onBookmark != null) {
           FeedItemBookmarkButton(onClick = { onBookmark(link) })
         }
-      })
+      },
+  )
 }
 
 @Composable
@@ -144,7 +151,8 @@ private fun OpenInBrowserButton(link: String, onOpenLink: (String) -> Unit) {
     Icon(
         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
         contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.IconSize))
+        modifier = Modifier.size(ButtonDefaults.IconSize),
+    )
     Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
     Text(stringResource(R.string.button_open_in_browser))
   }
@@ -159,45 +167,49 @@ private fun FeedItemArticle(
 ) {
   Box(
       modifier = modifier.verticalScroll(rememberScrollState()),
-      contentAlignment = Alignment.TopCenter) {
-        Column(
+      contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+        modifier =
+            Modifier.widthIn(max = ReaderMaxWidth)
+                .fillMaxWidth()
+                .testTag("readerArticle")
+                .padding(16.dp)
+    ) {
+      imageUrl?.let { url ->
+        AsyncImage(
+            model = url,
+            contentDescription = item.title.ifEmpty { stringResource(R.string.cd_ogp_image) },
             modifier =
-                Modifier.widthIn(max = ReaderMaxWidth)
-                    .fillMaxWidth()
-                    .testTag("readerArticle")
-                    .padding(16.dp)) {
-              imageUrl?.let { url ->
-                AsyncImage(
-                    model = url,
-                    contentDescription =
-                        item.title.ifEmpty { stringResource(R.string.cd_ogp_image) },
-                    modifier =
-                        Modifier.fillMaxWidth()
-                            .heightIn(max = 200.dp)
-                            .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop)
-                Spacer(modifier = Modifier.height(12.dp))
-              }
-              Text(
-                  text = feedItemTitle(item),
-                  modifier = Modifier.fillMaxWidth(),
-                  textAlign = TextAlign.Center,
-                  style =
-                      MaterialTheme.typography.headlineSmall.copy(
-                          lineBreak = PhraseParagraphBreak, localeList = item.localeList()))
-              Spacer(modifier = Modifier.height(8.dp))
-              Text(
-                  text = feedItemByline(item),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant)
-              item.link?.let { link ->
-                Spacer(modifier = Modifier.height(8.dp))
-                OpenInBrowserButton(link = link, onOpenLink = onOpenLink)
-              }
-              Spacer(modifier = Modifier.height(16.dp))
-              FeedItemBody(item = item, imageUrl = imageUrl, onOpenLink = onOpenLink)
-            }
+                Modifier.fillMaxWidth().heightIn(max = 200.dp).clip(RoundedCornerShape(8.dp)),
+            contentScale = ContentScale.Crop,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
       }
+      Text(
+          text = feedItemTitle(item),
+          modifier = Modifier.fillMaxWidth(),
+          textAlign = TextAlign.Center,
+          style =
+              MaterialTheme.typography.headlineSmall.copy(
+                  lineBreak = PhraseParagraphBreak,
+                  localeList = item.localeList(),
+              ),
+      )
+      Spacer(modifier = Modifier.height(8.dp))
+      Text(
+          text = feedItemByline(item),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      item.link?.let { link ->
+        Spacer(modifier = Modifier.height(8.dp))
+        OpenInBrowserButton(link = link, onOpenLink = onOpenLink)
+      }
+      Spacer(modifier = Modifier.height(16.dp))
+      FeedItemBody(item = item, imageUrl = imageUrl, onOpenLink = onOpenLink)
+    }
+  }
 }
 
 @Composable
@@ -207,7 +219,8 @@ private fun FeedItemBody(item: FeedItem, imageUrl: String?, onOpenLink: (String)
       MaterialTheme.typography.bodyLarge.copy(
           lineHeight = ReaderLineHeight,
           lineBreak = PhraseParagraphBreak,
-          localeList = item.localeList())
+          localeList = item.localeList(),
+      )
   when {
     html != null ->
         HtmlText(
@@ -215,13 +228,15 @@ private fun FeedItemBody(item: FeedItem, imageUrl: String?, onOpenLink: (String)
             onOpenLink = onOpenLink,
             style = bodyStyle,
             headingStyle = bodyStyle.copy(lineHeight = TextUnit.Unspecified),
-            omittedImageUrl = imageUrl)
+            omittedImageUrl = imageUrl,
+        )
     item.summary.isNotBlank() -> Text(text = item.summary, style = bodyStyle)
     else ->
         Text(
             text = stringResource(R.string.message_feed_item_no_content),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
   }
 }
 
@@ -230,14 +245,16 @@ private fun FeedItemNotFound(onNavigateUp: () -> Unit, modifier: Modifier) {
   Column(
       modifier = modifier.padding(16.dp),
       verticalArrangement = Arrangement.Center,
-      horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = stringResource(R.string.message_feed_item_not_found),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center)
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onNavigateUp) { Text(stringResource(R.string.button_back_to_feeds)) }
-      }
+      horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(
+        text = stringResource(R.string.message_feed_item_not_found),
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Button(onClick = onNavigateUp) { Text(stringResource(R.string.button_back_to_feeds)) }
+  }
 }
 
 @Preview(showBackground = true)
@@ -255,8 +272,10 @@ private fun FeedItemReaderScreenPreview() {
               summary = "A short summary of the article.",
               contentHtml =
                   "<h2>Introduction</h2><p>The whole article, with <b>bold</b> text and a " +
-                      "<a href=\"https://blog.example/\">link</a>.</p><ul><li>One</li><li>Two</li></ul>"),
-      onNavigateUp = {})
+                      "<a href=\"https://blog.example/\">link</a>.</p><ul><li>One</li><li>Two</li></ul>",
+          ),
+      onNavigateUp = {},
+  )
 }
 
 @Preview(showBackground = true)

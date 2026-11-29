@@ -61,14 +61,16 @@ fun FeedCategoryTabRow(
             edgePadding = 0.dp,
             minTabWidth = tabWidth,
             indicator = { PagerSyncedTabIndicator(pagerState) },
-            divider = {}) {
-              tabs.forEach { category ->
-                Tab(
-                    selected = category == selectedCategory,
-                    onClick = { onSelect(category) },
-                    text = { Text(feedCategoryLabel(category)) })
-              }
-            }
+            divider = {},
+        ) {
+          tabs.forEach { category ->
+            Tab(
+                selected = category == selectedCategory,
+                onClick = { onSelect(category) },
+                text = { Text(feedCategoryLabel(category)) },
+            )
+          }
+        }
         if (tabs.size > TABS_PER_SCREEN) {
           FeedCategoryMenu(tabs = tabs, selectedCategory = selectedCategory, onSelect = onSelect)
         }
@@ -89,7 +91,8 @@ private fun FeedCategoryMenu(
     IconButton(onClick = { expanded = true }) {
       Icon(
           imageVector = Icons.Default.MoreHoriz,
-          contentDescription = stringResource(R.string.cd_show_all_categories))
+          contentDescription = stringResource(R.string.cd_show_all_categories),
+      )
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       tabs.forEach { category ->
@@ -104,7 +107,8 @@ private fun FeedCategoryMenu(
                   { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
                 } else {
                   null
-                })
+                },
+        )
       }
     }
   }

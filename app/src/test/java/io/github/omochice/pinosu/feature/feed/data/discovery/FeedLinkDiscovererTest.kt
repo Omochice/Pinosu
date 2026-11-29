@@ -18,7 +18,8 @@ class FeedLinkDiscovererTest {
             <link rel="alternate" type="application/rss+xml" title="RSS" href="https://example.com/rss">
             <link rel="alternate" type="application/atom+xml" title="Atom" href="https://example.com/atom">
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(
         listOf(
@@ -33,7 +34,8 @@ class FeedLinkDiscovererTest {
   fun `rel and type are matched regardless of case`() {
     val candidates =
         discover(
-            """<LINK REL="Alternate" TYPE="Application/RSS+XML" HREF="https://example.com/rss">""")
+            """<LINK REL="Alternate" TYPE="Application/RSS+XML" HREF="https://example.com/rss">"""
+        )
 
     assertEquals(listOf("https://example.com/rss"), candidates.map { it.url })
   }
@@ -42,7 +44,8 @@ class FeedLinkDiscovererTest {
   fun `rel with several tokens matches when one of them is alternate`() {
     val candidates =
         discover(
-            """<link rel="home  alternate" type="application/atom+xml" href="https://example.com/atom">""")
+            """<link rel="home  alternate" type="application/atom+xml" href="https://example.com/atom">"""
+        )
 
     assertEquals(listOf("https://example.com/atom"), candidates.map { it.url })
   }
@@ -51,7 +54,8 @@ class FeedLinkDiscovererTest {
   fun `type with parameters still matches`() {
     val candidates =
         discover(
-            """<link rel="alternate" type="application/rss+xml; charset=utf-8" href="https://example.com/rss">""")
+            """<link rel="alternate" type="application/rss+xml; charset=utf-8" href="https://example.com/rss">"""
+        )
 
     assertEquals(listOf("https://example.com/rss"), candidates.map { it.url })
   }
@@ -66,7 +70,8 @@ class FeedLinkDiscovererTest {
             <link rel="alternateish" type="application/rss+xml" href="/not-a-token">
             <link rel="alternate" href="/no-type">
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(emptyList(), candidates)
   }
@@ -90,7 +95,8 @@ class FeedLinkDiscovererTest {
             <link rel="alternate" type="application/rss+xml" href="/rss">
             <link rel="alternate" type="application/atom+xml" title=" " href="/atom">
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(listOf(null, null), candidates.map { it.title })
   }
@@ -104,7 +110,8 @@ class FeedLinkDiscovererTest {
             <link rel="alternate" type="application/rss+xml" title="First" href="/rss">
             <link rel="alternate" type="application/rss+xml" title="Again" href="https://example.com/rss">
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(listOf(FeedCandidate("https://example.com/rss", "First")), candidates)
   }

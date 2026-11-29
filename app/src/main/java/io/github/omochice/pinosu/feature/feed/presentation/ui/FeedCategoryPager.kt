@@ -35,7 +35,9 @@ internal fun rememberFeedCategoryPagerState(
       key(categories) {
         val tabs = feedCategoryTabs(categories)
         rememberPagerState(
-            initialPage = feedCategoryTabIndex(tabs, selectedCategory), pageCount = { tabs.size })
+            initialPage = feedCategoryTabIndex(tabs, selectedCategory),
+            pageCount = { tabs.size },
+        )
       }
     }
 
@@ -82,11 +84,14 @@ internal fun FeedCategoryPager(
   }
 
   HorizontalPager(
-      state = pagerState, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 0) { index ->
-        val isShown by
-            remember(pagerState, index) {
-              derivedStateOf { pagerState.layoutInfo.visiblePagesInfo.any { it.index == index } }
-            }
-        page(tabs[index], isShown)
-      }
+      state = pagerState,
+      modifier = Modifier.fillMaxSize(),
+      beyondViewportPageCount = 0,
+  ) { index ->
+    val isShown by
+        remember(pagerState, index) {
+          derivedStateOf { pagerState.layoutInfo.visiblePagesInfo.any { it.index == index } }
+        }
+    page(tabs[index], isShown)
+  }
 }

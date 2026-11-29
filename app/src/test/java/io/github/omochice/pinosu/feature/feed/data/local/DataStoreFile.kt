@@ -38,7 +38,8 @@ internal class DataStoreFile<T>(private val serializer: Serializer<T>, fileName:
     return DataStoreFactory.create(
         serializer = serializer,
         scope = CoroutineScope(Dispatchers.IO + newJob),
-        produceFile = { file })
+        produceFile = { file },
+    )
   }
 
   /** Close the DataStore and delete the file */

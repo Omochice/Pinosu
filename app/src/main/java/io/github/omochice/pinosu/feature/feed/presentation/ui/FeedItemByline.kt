@@ -12,7 +12,8 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 internal fun feedItemByline(item: FeedItem): String =
     listOfNotNull(
             item.feedTitle.ifEmpty { item.feedUrl },
-            item.publishedAt?.let { formatTimestamp(it.epochSecond) })
+            item.publishedAt?.let { formatTimestamp(it.epochSecond) },
+        )
         .joinToString(separator = " · ")
 
 /** Title to show for [item], which is its link when the feed gives it no title */

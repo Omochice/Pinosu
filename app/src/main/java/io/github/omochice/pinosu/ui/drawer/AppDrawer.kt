@@ -74,7 +74,7 @@ fun AppDrawer(
     onNavigate: (Route) -> Unit,
     onLogout: () -> Unit,
     onCloseDrawer: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
   val navigate: (Route) -> Unit = { route ->
     onCloseDrawer()
@@ -86,7 +86,8 @@ fun AppDrawer(
       Text(
           text = stringResource(R.string.app_name),
           style = MaterialTheme.typography.titleLarge,
-          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+      )
 
       Spacer(modifier = Modifier.height(8.dp))
 
@@ -106,7 +107,8 @@ fun AppDrawer(
           onClick = {
             onCloseDrawer()
             onLogout()
-          })
+          },
+      )
     }
   }
 }
@@ -120,7 +122,8 @@ private fun DrawerDestinationItems(
     DrawerMenuItem(
         icon = destination.icon,
         text = stringResource(destination.label),
-        onClick = { onNavigate(destination.route) })
+        onClick = { onNavigate(destination.route) },
+    )
   }
 }
 

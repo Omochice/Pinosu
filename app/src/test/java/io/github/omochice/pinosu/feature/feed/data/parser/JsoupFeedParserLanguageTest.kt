@@ -19,7 +19,8 @@ class JsoupFeedParserLanguageTest {
               <item><title>B</title></item>
             </channel></rss>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(listOf("ja-jp", "ja-jp"), items.map { it.language })
   }
@@ -33,7 +34,8 @@ class JsoupFeedParserLanguageTest {
                   <item><title>A</title></item>
                 </channel></rss>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .single()
 
     assertEquals("en-US", item.language)
@@ -55,7 +57,8 @@ class JsoupFeedParserLanguageTest {
               </item>
             </rdf:RDF>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(listOf("ja", "en"), items.map { it.language })
   }
@@ -71,7 +74,8 @@ class JsoupFeedParserLanguageTest {
               <entry xml:lang="en-GB"><title>B</title><id>2</id></entry>
             </feed>
             """
-                .trimIndent())
+                .trimIndent()
+        )
 
     assertEquals(listOf("ja", "en-GB"), items.map { it.language })
   }
@@ -80,12 +84,14 @@ class JsoupFeedParserLanguageTest {
   fun `items of a feed that declares no language have none`() {
     val rss =
         parseItems(
-                """<rss version="2.0"><channel><title>T</title><item><title>A</title></item></channel></rss>""")
+                """<rss version="2.0"><channel><title>T</title><item><title>A</title></item></channel></rss>"""
+            )
             .single()
     val atom =
         parseItems(
                 """<feed xmlns="http://www.w3.org/2005/Atom"><title>T</title>""" +
-                    """<entry><title>A</title><id>1</id></entry></feed>""")
+                    """<entry><title>A</title><id>1</id></entry></feed>"""
+            )
             .single()
 
     assertNull(rss.language)
@@ -101,7 +107,8 @@ class JsoupFeedParserLanguageTest {
                   <item><title>A</title></item>
                 </channel></rss>
                 """
-                    .trimIndent())
+                    .trimIndent()
+            )
             .single()
 
     assertNull(item.language)

@@ -38,7 +38,9 @@ class LocalAuthDataSourceTest {
     testFile = File(context.filesDir, "test_init_auth_data_${System.currentTimeMillis()}.pb")
     testDataStore =
         DataStoreFactory.create(
-            serializer = AuthDataSerializer(tinkKeyManager.getAead()), produceFile = { testFile })
+            serializer = AuthDataSerializer(tinkKeyManager.getAead()),
+            produceFile = { testFile },
+        )
 
     dataSource = LocalAuthDataSource(testDataStore)
   }
@@ -79,7 +81,9 @@ class LocalAuthDataSourceTest {
     val testFile2 = File(context.filesDir, "test_init_auth_data_2_${System.currentTimeMillis()}.pb")
     val testDataStore2 =
         DataStoreFactory.create(
-            serializer = AuthDataSerializer(tinkKeyManager.getAead()), produceFile = { testFile2 })
+            serializer = AuthDataSerializer(tinkKeyManager.getAead()),
+            produceFile = { testFile2 },
+        )
     val dataSource1 = LocalAuthDataSource(testDataStore)
     val dataSource2 = LocalAuthDataSource(testDataStore2)
 

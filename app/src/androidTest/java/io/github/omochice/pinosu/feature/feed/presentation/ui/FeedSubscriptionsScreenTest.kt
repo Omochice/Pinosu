@@ -61,7 +61,8 @@ class FeedSubscriptionsScreenTest {
           onMessageShown = {},
           onMarkAllRead = { markedAllRead.add(it) },
           onMarkReadOutcomeShown = { markReadOutcomesShown++ },
-          onUndoMarkAllRead = { undoneMarkings.add(it) })
+          onUndoMarkAllRead = { undoneMarkings.add(it) },
+      )
 
   private val event =
       UnsignedNostrEvent(
@@ -69,11 +70,13 @@ class FeedSubscriptionsScreenTest {
           createdAt = 1L,
           kind = Nip78.KIND_APP_DATA,
           tags = emptyList(),
-          content = "")
+          content = "",
+      )
 
   private fun loaded(vararg feedUrls: String) =
       FeedSubscriptionsUiState(
-          content = FeedSubscriptionsUiState.Content.Loaded(feedUrls.map(::FeedSubscription)))
+          content = FeedSubscriptionsUiState.Content.Loaded(feedUrls.map(::FeedSubscription))
+      )
 
   private fun show(
       uiState: FeedSubscriptionsUiState,
@@ -85,7 +88,8 @@ class FeedSubscriptionsScreenTest {
           uiState = uiState,
           callbacks = callbacks,
           isReadOnly = isReadOnly,
-          markReadState = markReadState)
+          markReadState = markReadState,
+      )
     }
   }
 
@@ -187,7 +191,9 @@ class FeedSubscriptionsScreenTest {
   fun `a list that cannot be loaded explains why and retries`() {
     show(
         FeedSubscriptionsUiState(
-            content = FeedSubscriptionsUiState.Content.Error(FeedLoadError.AccessDenied)))
+            content = FeedSubscriptionsUiState.Content.Error(FeedLoadError.AccessDenied)
+        )
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.error_feed_access_denied))
@@ -328,7 +334,8 @@ class FeedSubscriptionsScreenTest {
             R.string.cd_mark_feed_all_read,
             R.string.cd_set_feed_category,
             R.string.cd_remove_feed,
-            R.string.cd_add_feed)
+            R.string.cd_add_feed,
+        )
         .forEach { action ->
           composeTestRule.onNodeWithContentDescription(getTestString(action)).assertIsNotEnabled()
         }
@@ -339,7 +346,8 @@ class FeedSubscriptionsScreenTest {
     val marked = setOf(FeedItemKey(FEED, "1"), FeedItemKey(FEED, "2"))
     show(
         loaded(FEED),
-        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)))
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)),
+    )
 
     composeTestRule
         .onNodeWithText(getTestQuantityString(R.plurals.message_feed_marked_read, 2))
@@ -350,7 +358,8 @@ class FeedSubscriptionsScreenTest {
   fun `the user is told when a feed had no article left to mark read`() {
     show(
         loaded(FEED),
-        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(emptySet())))
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(emptySet())),
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.message_feed_nothing_to_mark_read))
@@ -361,7 +370,8 @@ class FeedSubscriptionsScreenTest {
   fun `the user is told when the feed to mark read could not be fetched`() {
     show(
         loaded(FEED),
-        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.FetchFailed))
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.FetchFailed),
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.error_feed_mark_read_failed))
@@ -373,7 +383,8 @@ class FeedSubscriptionsScreenTest {
     val marked = setOf(FeedItemKey(FEED, "1"), FeedItemKey(FEED, "2"))
     show(
         loaded(FEED),
-        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)))
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)),
+    )
 
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
     composeTestRule.waitForIdle()
@@ -386,7 +397,8 @@ class FeedSubscriptionsScreenTest {
   fun `a feed with no article left to mark offers nothing to undo`() {
     show(
         loaded(FEED),
-        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(emptySet())))
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(emptySet())),
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.message_feed_nothing_to_mark_read))
@@ -398,7 +410,8 @@ class FeedSubscriptionsScreenTest {
   fun `a feed that could not be fetched offers nothing to undo`() {
     show(
         loaded(FEED),
-        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.FetchFailed))
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.FetchFailed),
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.error_feed_mark_read_failed))
@@ -409,7 +422,9 @@ class FeedSubscriptionsScreenTest {
   @Test
   fun `the user is told when the marking could not be saved and is offered no undo`() {
     show(
-        loaded(FEED), markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.SaveFailed))
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.SaveFailed),
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.error_feed_mark_read_not_saved))
@@ -420,7 +435,9 @@ class FeedSubscriptionsScreenTest {
   @Test
   fun `the user is told when an undo could not be saved`() {
     show(
-        loaded(FEED), markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.UndoFailed))
+        loaded(FEED),
+        markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.UndoFailed),
+    )
 
     composeTestRule
         .onNodeWithText(getTestString(R.string.error_feed_mark_read_not_undone))
@@ -437,7 +454,8 @@ class FeedSubscriptionsScreenTest {
         FeedSubscriptionsScreen(
             uiState = loaded(FEED),
             callbacks = callbacks,
-            markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)))
+            markReadState = MarkFeedReadUiState(outcome = MarkFeedReadOutcome.Marked(marked)),
+        )
       }
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()

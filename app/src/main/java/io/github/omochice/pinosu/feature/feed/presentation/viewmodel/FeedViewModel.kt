@@ -101,7 +101,8 @@ constructor(
     _uiState.update {
       it.copy(
           readItems = it.readItems + item.key,
-          undoableRead = it.undoableRead.takeUnless { offered -> offered == item.key })
+          undoableRead = it.undoableRead.takeUnless { offered -> offered == item.key },
+      )
     }
     readItemWrites.markRead(item.key)
   }
@@ -119,7 +120,8 @@ constructor(
       it.copy(
           readItems = it.readItems + item.key,
           hiddenItems = it.hiddenItems + item.key,
-          undoableRead = item.key)
+          undoableRead = item.key,
+      )
     }
     readItemWrites.markRead(item.key)
   }
@@ -135,7 +137,8 @@ constructor(
         it.copy(
             readItems = it.readItems - item,
             hiddenItems = it.hiddenItems - item,
-            undoableRead = null)
+            undoableRead = null,
+        )
       }
       readItemWrites.markUnread(item)
     }
@@ -174,26 +177,26 @@ constructor(
   }
 
   private fun load(mode: FeedFetchMode) {
-    loadJob =
-        viewModelScope.launch {
-          val timeline = loadFeedTimeline(mode)
-          val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
-          val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
-          timeline.onSuccess { readItemWrites.forgetDeparted(it) }
-          readItemWrites.whenStored { read ->
-            loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
-            _uiState.update { current ->
-              val selected = current.selectedCategory?.takeIf { it in categories }
-              current.copy(
-                  content = content,
-                  isRefreshing = false,
-                  categories = categories,
-                  selectedCategory = selected,
-                  readItems = read,
-                  hiddenItems = read)
-            }
-          }
+    loadJob = viewModelScope.launch {
+      val timeline = loadFeedTimeline(mode)
+      val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
+      val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
+      timeline.onSuccess { readItemWrites.forgetDeparted(it) }
+      readItemWrites.whenStored { read ->
+        loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
+        _uiState.update { current ->
+          val selected = current.selectedCategory?.takeIf { it in categories }
+          current.copy(
+              content = content,
+              isRefreshing = false,
+              categories = categories,
+              selectedCategory = selected,
+              readItems = read,
+              hiddenItems = read,
+          )
         }
+      }
+    }
   }
 }
 

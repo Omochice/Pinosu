@@ -34,7 +34,7 @@ constructor(
 
   override suspend fun setCategory(
       feedUrl: String,
-      category: String?
+      category: String?,
   ): Result<FeedSubscriptionChange> {
     val name = FeedSubscription.normalizeCategory(category)
     return writerPubkey().andThen { hexPubkey ->
@@ -54,7 +54,7 @@ constructor(
 
   private suspend fun addResolved(
       hexPubkey: String,
-      input: String
+      input: String,
   ): Result<FeedSubscriptionChange> =
       discoveryRepository.resolve(input).andThen { resolution ->
         when (resolution) {

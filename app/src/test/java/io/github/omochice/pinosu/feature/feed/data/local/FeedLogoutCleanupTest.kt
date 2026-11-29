@@ -40,7 +40,8 @@ class FeedLogoutCleanupTest {
   fun `the downloaded feeds, the article images, and the read items are deleted`() = runTest {
     val url = server.url("/feed.xml").toString()
     server.enqueue(
-        MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body("<rss/>").build())
+        MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body("<rss/>").build()
+    )
     HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build()).fetch(url).getOrThrow()
     val store = ArticleImageStore(storeFile.open())
     store.save(LINK, ArticleImageLookup(IMAGE, 1L))

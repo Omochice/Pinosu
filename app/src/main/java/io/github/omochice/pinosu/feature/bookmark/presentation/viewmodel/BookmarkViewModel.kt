@@ -79,7 +79,8 @@ constructor(
                     isLoading = false,
                     isLoaded = true,
                     items = emptyList(),
-                    error = "Not logged in")
+                    error = "Not logged in",
+                )
               }
               return
             }
@@ -94,7 +95,8 @@ constructor(
                     isLoaded = true,
                     items = bookmarkList?.items ?: emptyList(),
                     hasMoreItems = bookmarkList?.hasMore ?: false,
-                    error = null)
+                    error = null,
+                )
               }
             },
             onFailure = { e ->
@@ -103,9 +105,11 @@ constructor(
                     isLoading = false,
                     isLoadingMore = false,
                     isLoaded = true,
-                    error = e.message ?: "Failed to load bookmarks")
+                    error = e.message ?: "Failed to load bookmarks",
+                )
               }
-            })
+            },
+        )
   }
 
   /**
@@ -194,10 +198,12 @@ constructor(
                 current.copy(
                     isLoadingMore = false,
                     items = current.items + uniqueNewItems,
-                    hasMoreItems = uniqueNewItems.isNotEmpty() && bookmarkList?.hasMore == true)
+                    hasMoreItems = uniqueNewItems.isNotEmpty() && bookmarkList?.hasMore == true,
+                )
               }
             },
-            onFailure = { _uiState.updateTab(mode) { it.copy(isLoadingMore = false) } })
+            onFailure = { _uiState.updateTab(mode) { it.copy(isLoadingMore = false) } },
+        )
   }
 }
 

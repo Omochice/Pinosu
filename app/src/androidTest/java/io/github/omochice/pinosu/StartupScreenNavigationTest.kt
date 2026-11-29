@@ -58,7 +58,8 @@ class StartupScreenNavigationTest {
   private val testUser =
       User(
           pubkey =
-              requireNotNull(Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a")))
+              requireNotNull(Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a"))
+      )
 
   private val startupScreen = MutableStateFlow(StartupScreen.Feeds)
 

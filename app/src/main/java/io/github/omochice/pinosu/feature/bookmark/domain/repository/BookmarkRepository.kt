@@ -35,7 +35,7 @@ interface BookmarkRepository {
       url: String,
       title: String,
       categories: List<String>,
-      comment: String
+      comment: String,
   ): UnsignedNostrEvent
 
   /**

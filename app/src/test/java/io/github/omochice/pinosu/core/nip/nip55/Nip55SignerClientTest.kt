@@ -41,7 +41,9 @@ class Nip55SignerClientTest {
   fun `checkNip55SignerInstalled when installed should return true`() {
     every {
       packageManager.getPackageInfo(
-          Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME, PackageManager.GET_ACTIVITIES)
+          Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME,
+          PackageManager.GET_ACTIVITIES,
+      )
     } returns android.content.pm.PackageInfo()
 
     val result = nip55SignerClient.checkNip55SignerInstalled()
@@ -53,7 +55,9 @@ class Nip55SignerClientTest {
   fun `checkNip55SignerInstalled when not installed should return false`() {
     every {
       packageManager.getPackageInfo(
-          Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME, PackageManager.GET_ACTIVITIES)
+          Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME,
+          PackageManager.GET_ACTIVITIES,
+      )
     } throws PackageManager.NameNotFoundException()
 
     val result = nip55SignerClient.checkNip55SignerInstalled()
@@ -65,7 +69,9 @@ class Nip55SignerClientTest {
   fun `checkNip55SignerInstalled on exception should return false`() {
     every {
       packageManager.getPackageInfo(
-          Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME, PackageManager.GET_ACTIVITIES)
+          Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME,
+          PackageManager.GET_ACTIVITIES,
+      )
     } throws SecurityException("Unexpected error")
 
     val result = nip55SignerClient.checkNip55SignerInstalled()
@@ -81,7 +87,8 @@ class Nip55SignerClientTest {
     assertEquals(
         Nip55SignerClient.NOSTRSIGNER_SCHEME,
         intent.data?.scheme,
-        "URI scheme should be nostrsigner")
+        "URI scheme should be nostrsigner",
+    )
   }
 
   @Test
@@ -91,7 +98,8 @@ class Nip55SignerClientTest {
     assertEquals(
         Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME,
         intent.`package`,
-        "Package should be NIP-55 signer package name")
+        "Package should be NIP-55 signer package name",
+    )
   }
 
   @Test
@@ -101,7 +109,8 @@ class Nip55SignerClientTest {
     assertEquals(
         Nip55SignerClient.TYPE_GET_PUBLIC_KEY,
         intent.getStringExtra("type"),
-        "Type extra should be get_public_key")
+        "Type extra should be get_public_key",
+    )
   }
 
   @Test
@@ -114,7 +123,8 @@ class Nip55SignerClientTest {
 
     assertTrue(
         intent.flags and expectedFlags == expectedFlags,
-        "Intent should have SINGLE_TOP and CLEAR_TOP flags")
+        "Intent should have SINGLE_TOP and CLEAR_TOP flags",
+    )
   }
 
   @Test
@@ -122,7 +132,10 @@ class Nip55SignerClientTest {
     val intent = nip55SignerClient.createPublicKeyIntent()
 
     assertEquals(
-        android.content.Intent.ACTION_VIEW, intent.action, "Intent action should be ACTION_VIEW")
+        android.content.Intent.ACTION_VIEW,
+        intent.action,
+        "Intent action should be ACTION_VIEW",
+    )
   }
 
   @Test
@@ -140,7 +153,8 @@ class Nip55SignerClientTest {
     assertEquals(
         Nip55SignerClient.NIP55_SIGNER_PACKAGE_NAME,
         response.packageName,
-        "PackageName should be NIP-55 signer package")
+        "PackageName should be NIP-55 signer package",
+    )
   }
 
   @Test
@@ -154,7 +168,10 @@ class Nip55SignerClientTest {
 
     assertTrue(result.isSuccess, "Should return success")
     assertEquals(
-        expectedNpub, result.getOrNull()?.pubkey, "Hex pubkey should be normalized to npub")
+        expectedNpub,
+        result.getOrNull()?.pubkey,
+        "Hex pubkey should be normalized to npub",
+    )
   }
 
   @Test
@@ -170,7 +187,8 @@ class Nip55SignerClientTest {
     assertEquals(
         expectedNpub,
         result.getOrNull()?.pubkey,
-        "Hex casing should not decide whether login works")
+        "Hex casing should not decide whether login works",
+    )
   }
 
   @Test
@@ -184,7 +202,8 @@ class Nip55SignerClientTest {
     val error = result.exceptionOrNull()
     assertTrue(
         error is Nip55Error.UserRejected || error.toString().contains("UserRejected"),
-        "Error should be UserRejected")
+        "Error should be UserRejected",
+    )
   }
 
   @Test
@@ -197,7 +216,8 @@ class Nip55SignerClientTest {
     val error = result.exceptionOrNull()
     assertTrue(
         error is Nip55Error.UserRejected || error.toString().contains("UserRejected"),
-        "Error should be UserRejected")
+        "Error should be UserRejected",
+    )
   }
 
   @Test
@@ -208,7 +228,8 @@ class Nip55SignerClientTest {
     val error = result.exceptionOrNull()
     assertTrue(
         error is Nip55Error.InvalidResponse || error.toString().contains("InvalidResponse"),
-        "Error should be InvalidResponse")
+        "Error should be InvalidResponse",
+    )
   }
 
   @Test
@@ -222,7 +243,8 @@ class Nip55SignerClientTest {
     val error = result.exceptionOrNull()
     assertTrue(
         error is Nip55Error.InvalidResponse || error.toString().contains("InvalidResponse"),
-        "Error should be InvalidResponse")
+        "Error should be InvalidResponse",
+    )
   }
 
   @Test
@@ -236,7 +258,8 @@ class Nip55SignerClientTest {
     val error = result.exceptionOrNull()
     assertTrue(
         error is Nip55Error.InvalidResponse || error.toString().contains("InvalidResponse"),
-        "Error should be InvalidResponse")
+        "Error should be InvalidResponse",
+    )
   }
 
   @Test
@@ -250,7 +273,8 @@ class Nip55SignerClientTest {
     val error = result.exceptionOrNull()
     assertTrue(
         error is Nip55Error.InvalidResponse || error.toString().contains("InvalidResponse"),
-        "Error should be InvalidResponse")
+        "Error should be InvalidResponse",
+    )
   }
 
   @Test
@@ -282,7 +306,9 @@ class Nip55SignerClientTest {
 
     assertTrue(result.isFailure, "Should return failure")
     assertTrue(
-        result.exceptionOrNull() is Nip55Error.InvalidResponse, "Error should be InvalidResponse")
+        result.exceptionOrNull() is Nip55Error.InvalidResponse,
+        "Error should be InvalidResponse",
+    )
   }
 
   @Test
@@ -305,7 +331,9 @@ class Nip55SignerClientTest {
 
     assertTrue(result.isFailure, "Should return failure")
     assertTrue(
-        result.exceptionOrNull() is Nip55Error.InvalidResponse, "Error should be InvalidResponse")
+        result.exceptionOrNull() is Nip55Error.InvalidResponse,
+        "Error should be InvalidResponse",
+    )
   }
 
   @Test

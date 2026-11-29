@@ -73,7 +73,9 @@ class MarkFeedReadViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        MarkFeedReadOutcome.Marked(setOf(ITEM, OTHER_ITEM)), viewModel.uiState.value.outcome)
+        MarkFeedReadOutcome.Marked(setOf(ITEM, OTHER_ITEM)),
+        viewModel.uiState.value.outcome,
+    )
     assertTrue(viewModel.uiState.value.hasChangedReadItems)
   }
 

@@ -69,7 +69,8 @@ class OgpArticleImageRepositoryTest {
             "data:image/png;base64,AAAA",
             "intent://scan/#Intent;scheme=zxing;end",
             "file:///sdcard/a.png",
-            "ftp://example.com/a.png")
+            "ftp://example.com/a.png",
+        )
         .forEachIndexed { n, imageUrl ->
           val link = "$LINK/$n"
           ogImage(imageUrl, link)

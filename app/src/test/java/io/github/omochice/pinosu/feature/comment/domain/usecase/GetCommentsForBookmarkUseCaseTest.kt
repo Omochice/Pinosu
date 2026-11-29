@@ -43,7 +43,8 @@ class GetCommentsForBookmarkUseCaseTest {
             id = "relay-1",
             content = "Great bookmark!",
             authorPubkey = "other-pubkey",
-            createdAt = 1_700_000_100L)
+            createdAt = 1_700_000_100L,
+        )
 
     coEvery { commentRepository.getCommentsForBookmark("root-pubkey", "d-tag") } returns
         Result.success(listOf(relayComment))
@@ -54,7 +55,8 @@ class GetCommentsForBookmarkUseCaseTest {
             identifier = "d-tag",
             rootEventId = "event-id",
             authorContent = "My bookmark note",
-            authorCreatedAt = 1_700_000_000L)
+            authorCreatedAt = 1_700_000_000L,
+        )
 
     assertTrue(result.isSuccess)
     val comments = result.getOrNull()!!
@@ -70,7 +72,8 @@ class GetCommentsForBookmarkUseCaseTest {
             id = "relay-1",
             content = "A comment",
             authorPubkey = "other-pubkey",
-            createdAt = 1_700_000_100L)
+            createdAt = 1_700_000_100L,
+        )
 
     coEvery { commentRepository.getCommentsForBookmark("root-pubkey", "d-tag") } returns
         Result.success(listOf(relayComment))
@@ -81,7 +84,8 @@ class GetCommentsForBookmarkUseCaseTest {
             identifier = "d-tag",
             rootEventId = "event-id",
             authorContent = "",
-            authorCreatedAt = 1_700_000_000L)
+            authorCreatedAt = 1_700_000_000L,
+        )
 
     assertTrue(result.isSuccess)
     val comments = result.getOrNull()!!
@@ -105,7 +109,8 @@ class GetCommentsForBookmarkUseCaseTest {
             identifier = "d-tag",
             rootEventId = "event-id",
             authorContent = "",
-            authorCreatedAt = 1_700_000_000L)
+            authorCreatedAt = 1_700_000_000L,
+        )
 
     assertTrue(result.isSuccess)
     val comments = result.getOrNull()!!
@@ -130,7 +135,8 @@ class GetCommentsForBookmarkUseCaseTest {
                 kind = 1,
                 tags = emptyList(),
                 content = "This is the referenced text note",
-                sig = "dummy-sig")
+                sig = "dummy-sig",
+            )
 
         coEvery { commentRepository.getEventsByIds(listOf(eventId)) } returns
             Result.success(listOf(fetchedEvent))
@@ -143,7 +149,8 @@ class GetCommentsForBookmarkUseCaseTest {
                 identifier = "d-tag",
                 rootEventId = "event-id",
                 authorContent = authorContent,
-                authorCreatedAt = 1_700_000_000L)
+                authorCreatedAt = 1_700_000_000L,
+            )
 
         assertTrue(result.isSuccess)
         val comments = result.getOrNull()!!

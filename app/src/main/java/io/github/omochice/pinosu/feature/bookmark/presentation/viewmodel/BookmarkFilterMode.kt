@@ -6,5 +6,5 @@ enum class BookmarkFilterMode {
   Local,
 
   /** Shows all bookmarks from the relay */
-  Global
+  Global,
 }

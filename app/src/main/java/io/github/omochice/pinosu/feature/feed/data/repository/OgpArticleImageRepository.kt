@@ -47,7 +47,8 @@ constructor(
                 store.save(link, ArticleImageLookup(image, now.toEpochMilli()))
                 image
               },
-              onFailure = { stale?.imageUrl })
+              onFailure = { stale?.imageUrl },
+          )
 
   /**
    * The scheme is checked here rather than in [UrlMetadataFetcher], whose bookmark callers would

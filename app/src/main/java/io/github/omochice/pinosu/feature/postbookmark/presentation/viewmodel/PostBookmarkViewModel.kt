@@ -31,7 +31,7 @@ class PostBookmarkViewModel
 constructor(
     private val postBookmarkUseCase: PostBookmarkUseCase,
     private val nip55SignerClient: Nip55SignerClient,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
   private val _uiState = MutableStateFlow(PostBookmarkUiState())
@@ -116,7 +116,8 @@ constructor(
             title = title,
             categories = categories.joinToString(", "),
             comment = comment,
-            isEditMode = true)
+            isEditMode = true,
+        )
   }
 
   /**
@@ -133,7 +134,8 @@ constructor(
         PostBookmarkUiState(
             url = url?.let(::stripUrlScheme).orEmpty(),
             title = title.orEmpty(),
-            comment = comment.orEmpty())
+            comment = comment.orEmpty(),
+        )
   }
 
   /** Dismiss error message */
@@ -165,7 +167,8 @@ constructor(
               url = state.url,
               title = state.title,
               categories = categories,
-              comment = state.comment)
+              comment = state.comment,
+          )
           .onSuccess { unsignedEvent ->
             val eventJson = unsignedEvent.toJson()
             pendingUnsignedEventJson = eventJson

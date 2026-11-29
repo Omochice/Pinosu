@@ -39,7 +39,9 @@ constructor(
             content = content,
             rootPubkey = rootPubkey,
             identifier = identifier,
-            rootEventId = rootEventId))
+            rootEventId = rootEventId,
+        )
+    )
   }
 
   override suspend fun publishSignedEvent(signedEventJson: String): Result<PublishResult> =

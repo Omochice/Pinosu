@@ -61,12 +61,14 @@ internal fun CommentCard(
                   onLongPress = { offset ->
                     pressOffset = offset
                     showMenu = true
-                  })
+                  }
+              )
             },
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-          CommentCardBody(comment = comment, profileImageUrl = profileImageUrl)
-        }
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+      CommentCardBody(comment = comment, profileImageUrl = profileImageUrl)
+    }
 
     Box(modifier = Modifier.offset { IntOffset(pressOffset.x.toInt(), pressOffset.y.toInt()) }) {
       DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
@@ -75,14 +77,16 @@ internal fun CommentCard(
             onClick = {
               onCopyContent(comment.content)
               showMenu = false
-            })
+            },
+        )
         onCopyRawJson?.let { handler ->
           DropdownMenuItem(
               text = { Text(stringResource(R.string.menu_copy_raw_json)) },
               onClick = {
                 handler()
                 showMenu = false
-              })
+              },
+          )
         }
         onCopyNostrLink?.let { handler ->
           DropdownMenuItem(
@@ -90,7 +94,8 @@ internal fun CommentCard(
               onClick = {
                 handler()
                 showMenu = false
-              })
+              },
+          )
         }
       }
     }

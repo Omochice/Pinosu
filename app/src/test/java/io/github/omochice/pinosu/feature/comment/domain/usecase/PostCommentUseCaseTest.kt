@@ -45,7 +45,8 @@ class PostCommentUseCaseTest {
             content = "My comment",
             rootPubkey = "root-pubkey",
             identifier = "example.com/article",
-            rootEventId = "event-123")
+            rootEventId = "event-123",
+        )
 
     assertTrue(result.isFailure)
     assertTrue(result.exceptionOrNull() is IllegalStateException)
@@ -61,7 +62,8 @@ class PostCommentUseCaseTest {
             createdAt = 1_700_000_000L,
             kind = 1111,
             tags = emptyList(),
-            content = "My comment")
+            content = "My comment",
+        )
 
     coEvery { getLoginStateUseCase() } returns User(Pubkey.parse(validNpub)!!)
     coEvery {
@@ -70,7 +72,8 @@ class PostCommentUseCaseTest {
           content = "My comment",
           rootPubkey = "root-pubkey",
           identifier = "example.com/article",
-          rootEventId = "event-123")
+          rootEventId = "event-123",
+      )
     } returns expectedEvent
 
     val result =
@@ -78,7 +81,8 @@ class PostCommentUseCaseTest {
             content = "My comment",
             rootPubkey = "root-pubkey",
             identifier = "example.com/article",
-            rootEventId = "event-123")
+            rootEventId = "event-123",
+        )
 
     assertTrue(result.isSuccess)
     assertEquals(expectedEvent, result.getOrNull())
@@ -88,7 +92,8 @@ class PostCommentUseCaseTest {
           content = "My comment",
           rootPubkey = "root-pubkey",
           identifier = "example.com/article",
-          rootEventId = "event-123")
+          rootEventId = "event-123",
+      )
     }
   }
 
@@ -99,7 +104,8 @@ class PostCommentUseCaseTest {
         PublishResult(
             eventId = "abc",
             successfulRelays = listOf("wss://relay.test.com"),
-            failedRelays = emptyList())
+            failedRelays = emptyList(),
+        )
 
     coEvery { commentRepository.publishComment(signedJson) } returns Result.success(expectedResult)
 

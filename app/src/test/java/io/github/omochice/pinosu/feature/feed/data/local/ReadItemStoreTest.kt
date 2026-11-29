@@ -41,7 +41,9 @@ class ReadItemStoreTest {
     store.update { current -> ReadItems(current.lastSeenByFeed + (OTHER_FEED to mapOf("9" to 2L))) }
 
     assertEquals(
-        ReadItems(mapOf(FEED to mapOf("1" to 1L), OTHER_FEED to mapOf("9" to 2L))), store.load())
+        ReadItems(mapOf(FEED to mapOf("1" to 1L), OTHER_FEED to mapOf("9" to 2L))),
+        store.load(),
+    )
   }
 
   @Test

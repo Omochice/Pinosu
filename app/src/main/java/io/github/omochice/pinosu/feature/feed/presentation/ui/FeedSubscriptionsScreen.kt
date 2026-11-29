@@ -76,40 +76,34 @@ fun FeedSubscriptionsScreen(
   FeedSubscriptionsSnackbar(
       message = uiState.message,
       snackbarHostState = snackbarHostState,
-      onShown = callbacks.onMessageShown)
+      onShown = callbacks.onMessageShown,
+  )
   MarkFeedReadMessage(
       outcome = markReadState.outcome,
       snackbarHostState = snackbarHostState,
       onShown = callbacks.onMarkReadOutcomeShown,
-      onUndo = callbacks.onUndoMarkAllRead)
+      onUndo = callbacks.onUndoMarkAllRead,
+  )
 
   Scaffold(
       topBar = {
         FeedSubscriptionsTopBar(
             onNavigateUp = callbacks.onNavigateUp,
             onAdd = { isAddDialogOpen = true }.takeIf { !isReadOnly },
-            isAddEnabled = uiState.content is FeedSubscriptionsUiState.Content.Loaded && !isWorking)
+            isAddEnabled = uiState.content is FeedSubscriptionsUiState.Content.Loaded && !isWorking,
+        )
       },
-      snackbarHost = { SnackbarHost(snackbarHostState) }) { paddingValues ->
-        Column(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
-          if (isWorking) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-          }
-          FeedSubscriptionsContent(
-              content = uiState.content,
-              onRetry = callbacks.onRetry,
-              onMarkAllRead = callbacks.onMarkAllRead,
-              rowActions =
-                  if (isReadOnly) {
-                    null
-                  } else {
-                    FeedRowActions(
-                        onEditCategory = { categoryDialogFeedUrl = it },
-                        onRemove = callbacks.onRemove)
-                  },
-              isEnabled = !isWorking)
-        }
-      }
+      snackbarHost = { SnackbarHost(snackbarHostState) },
+  ) { paddingValues ->
+    FeedSubscriptionsBody(
+        uiState = uiState,
+        callbacks = callbacks,
+        isWorking = isWorking,
+        onEditCategory =
+            { feedUrl: String -> categoryDialogFeedUrl = feedUrl }.takeIf { !isReadOnly },
+        modifier = Modifier.padding(paddingValues).fillMaxSize(),
+    )
+  }
 
   if (isAddDialogOpen) {
     AddFeedDialog(
@@ -117,16 +111,43 @@ fun FeedSubscriptionsScreen(
           isAddDialogOpen = false
           callbacks.onAdd(input)
         },
-        onDismiss = { isAddDialogOpen = false })
+        onDismiss = { isAddDialogOpen = false },
+    )
   }
   categoryDialogFeedUrl?.let { feedUrl ->
     FeedCategoryDialogFor(
         feedUrl = feedUrl,
         content = uiState.content,
         onSetCategory = callbacks.onSetCategory,
-        onClose = { categoryDialogFeedUrl = null })
+        onClose = { categoryDialogFeedUrl = null },
+    )
   }
   FeedSubscriptionsDialogHost(dialog = uiState.dialog, callbacks = callbacks)
+}
+
+@Composable
+private fun FeedSubscriptionsBody(
+    uiState: FeedSubscriptionsUiState,
+    callbacks: FeedSubscriptionsCallbacks,
+    isWorking: Boolean,
+    onEditCategory: ((feedUrl: String) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier) {
+    if (isWorking) {
+      LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+    FeedSubscriptionsContent(
+        content = uiState.content,
+        onRetry = callbacks.onRetry,
+        onMarkAllRead = callbacks.onMarkAllRead,
+        rowActions =
+            onEditCategory?.let {
+              FeedRowActions(onEditCategory = it, onRemove = callbacks.onRemove)
+            },
+        isEnabled = !isWorking,
+    )
+  }
 }
 
 /** Actions offered on each subscribed feed only when the user may change the list */
@@ -148,7 +169,8 @@ private fun FeedSubscriptionsTopBar(
         IconButton(onClick = onNavigateUp) {
           Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = stringResource(R.string.cd_navigate_up))
+              contentDescription = stringResource(R.string.cd_navigate_up),
+          )
         }
       },
       actions = {
@@ -156,10 +178,12 @@ private fun FeedSubscriptionsTopBar(
           IconButton(onClick = add, enabled = isAddEnabled) {
             Icon(
                 imageVector = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.cd_add_feed))
+                contentDescription = stringResource(R.string.cd_add_feed),
+            )
           }
         }
-      })
+      },
+  )
 }
 
 @Composable
@@ -179,7 +203,8 @@ private fun FeedCategoryDialogFor(
         onClose()
         onSetCategory(feedUrl, category)
       },
-      onDismiss = onClose)
+      onDismiss = onClose,
+  )
 }
 
 @Composable
@@ -209,7 +234,8 @@ private fun FeedSubscriptionsContent(
                   feed = feed,
                   onMarkAllRead = onMarkAllRead,
                   actions = rowActions,
-                  isEnabled = isEnabled)
+                  isEnabled = isEnabled,
+              )
             }
           }
         }
@@ -246,22 +272,26 @@ private fun FeedSubscriptionRow(
           IconButton(onClick = { onMarkAllRead(feed.url) }, enabled = isEnabled) {
             Icon(
                 imageVector = Icons.Outlined.DoneAll,
-                contentDescription = stringResource(R.string.cd_mark_feed_all_read))
+                contentDescription = stringResource(R.string.cd_mark_feed_all_read),
+            )
           }
           actions?.let { rowActions ->
             IconButton(onClick = { rowActions.onEditCategory(feed.url) }, enabled = isEnabled) {
               Icon(
                   imageVector = Icons.AutoMirrored.Outlined.Label,
-                  contentDescription = stringResource(R.string.cd_set_feed_category))
+                  contentDescription = stringResource(R.string.cd_set_feed_category),
+              )
             }
             IconButton(onClick = { rowActions.onRemove(feed.url) }, enabled = isEnabled) {
               Icon(
                   imageVector = Icons.Outlined.Delete,
-                  contentDescription = stringResource(R.string.cd_remove_feed))
+                  contentDescription = stringResource(R.string.cd_remove_feed),
+              )
             }
           }
         }
-      })
+      },
+  )
 }
 
 @Preview(showBackground = true)
@@ -274,8 +304,12 @@ private fun SubscriptionsPreview() {
                   FeedSubscriptionsUiState.Content.Loaded(
                       listOf(
                           FeedSubscription("https://blog.example/feed", "Tech"),
-                          FeedSubscription("https://news.example/atom.xml")))),
-      callbacks = previewCallbacks)
+                          FeedSubscription("https://news.example/atom.xml"),
+                      )
+                  )
+          ),
+      callbacks = previewCallbacks,
+  )
 }
 
 @Preview(showBackground = true)
@@ -284,8 +318,10 @@ private fun SubscriptionsErrorPreview() {
   FeedSubscriptionsScreen(
       uiState =
           FeedSubscriptionsUiState(
-              content = FeedSubscriptionsUiState.Content.Error(FeedLoadError.Unreachable)),
-      callbacks = previewCallbacks)
+              content = FeedSubscriptionsUiState.Content.Error(FeedLoadError.Unreachable)
+          ),
+      callbacks = previewCallbacks,
+  )
 }
 
 private val previewCallbacks =
@@ -300,4 +336,5 @@ private val previewCallbacks =
         onMessageShown = {},
         onMarkAllRead = {},
         onMarkReadOutcomeShown = {},
-        onUndoMarkAllRead = {})
+        onUndoMarkAllRead = {},
+    )

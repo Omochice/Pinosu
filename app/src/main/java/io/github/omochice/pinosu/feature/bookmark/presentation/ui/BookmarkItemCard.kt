@@ -49,11 +49,12 @@ fun BookmarkItemCard(
       bookmark = bookmark,
       onClick = onClick,
       onLongPress = onLongPress,
-      onCopyNostrLink = onCopyNostrLink) {
-        ThumbnailRow(imageUrl = bookmark.imageUrl, contentDescription = bookmark.title) {
-          BookmarkCardTextContent(bookmark = bookmark, modifier = Modifier.weight(1f))
-        }
-      }
+      onCopyNostrLink = onCopyNostrLink,
+  ) {
+    ThumbnailRow(imageUrl = bookmark.imageUrl, contentDescription = bookmark.title) {
+      BookmarkCardTextContent(bookmark = bookmark, modifier = Modifier.weight(1f))
+    }
+  }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -68,15 +69,17 @@ fun BookmarkGridItemCard(
       bookmark = bookmark,
       onClick = onClick,
       onLongPress = onLongPress,
-      onCopyNostrLink = onCopyNostrLink) {
-        Column {
-          OgpThumbnail(
-              imageUrl = bookmark.imageUrl,
-              contentDescription = bookmark.title,
-              modifier = Modifier.fillMaxWidth().height(100.dp))
-          BookmarkCardTextContent(bookmark = bookmark, modifier = Modifier.padding(12.dp))
-        }
-      }
+      onCopyNostrLink = onCopyNostrLink,
+  ) {
+    Column {
+      OgpThumbnail(
+          imageUrl = bookmark.imageUrl,
+          contentDescription = bookmark.title,
+          modifier = Modifier.fillMaxWidth().height(100.dp),
+      )
+      BookmarkCardTextContent(bookmark = bookmark, modifier = Modifier.padding(12.dp))
+    }
+  }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -114,7 +117,8 @@ private fun BookmarkCardShell(
             interactionSource = interactionSource,
             indication = LocalIndication.current,
             onClick = { onClick(bookmark) },
-            onLongClick = onLongClickHandler)
+            onLongClick = onLongClickHandler,
+        )
       } else {
         Modifier
       }
@@ -130,16 +134,19 @@ private fun BookmarkCardShell(
                       MaterialTheme.colorScheme.surface
                     } else {
                       MaterialTheme.colorScheme.surfaceVariant
-                    })) {
-          content()
-        }
+                    }
+            ),
+    ) {
+      content()
+    }
 
     Box(modifier = Modifier.offset { IntOffset(pressOffset.x.toInt(), pressOffset.y.toInt()) }) {
       BookmarkLongPressMenu(
           expanded = showMenu,
           onDismiss = { showMenu = false },
           onCopyRawJson = onLongPress?.let { handler -> { handler(bookmark) } },
-          onCopyNostrLink = onCopyNostrLink?.let { handler -> { handler(bookmark) } })
+          onCopyNostrLink = onCopyNostrLink?.let { handler -> { handler(bookmark) } },
+      )
     }
   }
 }
@@ -158,7 +165,8 @@ private fun BookmarkLongPressMenu(
           onClick = {
             handler()
             onDismiss()
-          })
+          },
+      )
     }
     onCopyNostrLink?.let { handler ->
       DropdownMenuItem(
@@ -166,7 +174,8 @@ private fun BookmarkLongPressMenu(
           onClick = {
             handler()
             onDismiss()
-          })
+          },
+      )
     }
   }
 }
@@ -187,7 +196,8 @@ private fun BookmarkCardTextContent(bookmark: BookmarkItem, modifier: Modifier =
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(vertical = 2.dp),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis)
+            overflow = TextOverflow.Ellipsis,
+        )
       }
 
       Spacer(modifier = Modifier.height(8.dp))
@@ -197,7 +207,8 @@ private fun BookmarkCardTextContent(bookmark: BookmarkItem, modifier: Modifier =
       Text(
           text = formatTimestamp(event.createdAt),
           style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant)
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }

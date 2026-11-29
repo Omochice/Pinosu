@@ -72,7 +72,8 @@ class FetchRelayListUseCaseTest {
     assertEquals(
         "Network error",
         result.exceptionOrNull()?.message,
-        "Should propagate original error message")
+        "Should propagate original error message",
+    )
   }
 
   @Test

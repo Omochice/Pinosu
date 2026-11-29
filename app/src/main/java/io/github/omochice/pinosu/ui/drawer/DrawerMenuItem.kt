@@ -33,7 +33,7 @@ fun DrawerMenuItem(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
   Row(
       modifier =
@@ -41,12 +41,16 @@ fun DrawerMenuItem(
               .fillMaxWidth()
               .clickable(onClick = onClick)
               .padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon, contentDescription = text, tint = MaterialTheme.colorScheme.primary)
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
-      }
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+        imageVector = icon,
+        contentDescription = text,
+        tint = MaterialTheme.colorScheme.primary,
+    )
+    Spacer(modifier = Modifier.width(16.dp))
+    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+  }
 }
 
 @Preview(showBackground = true)

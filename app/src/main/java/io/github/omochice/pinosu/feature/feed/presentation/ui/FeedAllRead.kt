@@ -29,18 +29,20 @@ internal fun FeedAllRead(failedFeeds: List<FeedFetchFailure>, onShowAllItems: ()
         if (failedFeeds.isNotEmpty()) {
           item(key = "failedFeeds") { FailedFeedsNotice(failedFeeds = failedFeeds) }
         }
-      }) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          Text(
-              text = stringResource(R.string.message_feed_all_read),
-              style = MaterialTheme.typography.bodyLarge,
-              textAlign = TextAlign.Center)
-          Spacer(modifier = Modifier.height(16.dp))
-          Button(onClick = onShowAllItems) {
-            Text(stringResource(R.string.button_show_all_feed_items))
-          }
-        }
       }
+  ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(
+          text = stringResource(R.string.message_feed_all_read),
+          style = MaterialTheme.typography.bodyLarge,
+          textAlign = TextAlign.Center,
+      )
+      Spacer(modifier = Modifier.height(16.dp))
+      Button(onClick = onShowAllItems) {
+        Text(stringResource(R.string.button_show_all_feed_items))
+      }
+    }
+  }
 }
 
 @Preview(showBackground = true)

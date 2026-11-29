@@ -59,7 +59,8 @@ class AppDrawerTest {
       AppDrawer(
           onNavigate = { route -> navigatedTo = route },
           onLogout = {},
-          onCloseDrawer = { drawerClosed = true })
+          onCloseDrawer = { drawerClosed = true },
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.menu_bookmarks)).performClick()
@@ -76,7 +77,8 @@ class AppDrawerTest {
       AppDrawer(
           onNavigate = { route -> navigatedTo = route },
           onLogout = {},
-          onCloseDrawer = { drawerClosed = true })
+          onCloseDrawer = { drawerClosed = true },
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.menu_feeds)).performClick()
@@ -93,7 +95,8 @@ class AppDrawerTest {
       AppDrawer(
           onNavigate = { route -> navigatedTo = route },
           onLogout = {},
-          onCloseDrawer = { drawerClosed = true })
+          onCloseDrawer = { drawerClosed = true },
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.menu_licenses)).performClick()
@@ -110,7 +113,8 @@ class AppDrawerTest {
       AppDrawer(
           onNavigate = {},
           onLogout = { logoutClicked = true },
-          onCloseDrawer = { drawerClosed = true })
+          onCloseDrawer = { drawerClosed = true },
+      )
     }
 
     composeTestRule.onNodeWithText(getTestString(R.string.menu_logout)).performClick()

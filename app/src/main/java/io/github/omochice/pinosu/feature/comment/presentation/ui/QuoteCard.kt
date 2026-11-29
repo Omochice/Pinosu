@@ -36,21 +36,24 @@ internal fun QuoteCard(comment: Comment, profileImageUrl: String? = null) {
             drawContent()
             val barWidth = 4.dp.toPx()
             drawRect(
-                color = primaryColor, topLeft = Offset.Zero, size = size.copy(width = barWidth))
+                color = primaryColor,
+                topLeft = Offset.Zero,
+                size = size.copy(width = barWidth),
+            )
           },
       color = MaterialTheme.colorScheme.surfaceVariant,
-      shape = MaterialTheme.shapes.small) {
-        Column(
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)) {
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                ProfileAvatar(
-                    imageUrl = profileImageUrl,
-                    contentDescription = stringResource(R.string.cd_commenter_avatar),
-                    size = 24.dp,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column(modifier = Modifier.weight(1f)) { CommentBody(comment = comment) }
-              }
-            }
+      shape = MaterialTheme.shapes.small,
+  ) {
+    Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        ProfileAvatar(
+            imageUrl = profileImageUrl,
+            contentDescription = stringResource(R.string.cd_commenter_avatar),
+            size = 24.dp,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f)) { CommentBody(comment = comment) }
       }
+    }
+  }
 }

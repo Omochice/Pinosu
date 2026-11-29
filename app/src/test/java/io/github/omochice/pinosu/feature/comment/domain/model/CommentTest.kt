@@ -19,7 +19,8 @@ class CommentTest {
             id = "abc123",
             content = "This is a comment",
             authorPubkey = "pubkey123",
-            createdAt = 1_700_000_000L)
+            createdAt = 1_700_000_000L,
+        )
 
     assertEquals("abc123", comment.id)
     assertEquals("This is a comment", comment.content)
@@ -35,7 +36,8 @@ class CommentTest {
             content = "A text note",
             authorPubkey = "pubkey",
             createdAt = 1_700_000_000L,
-            kind = 1)
+            kind = 1,
+        )
 
     assertEquals(1, kind1Comment.kind)
 
@@ -45,7 +47,8 @@ class CommentTest {
             content = "A NIP-22 comment",
             authorPubkey = "pubkey",
             createdAt = 1_700_000_000L,
-            kind = 1111)
+            kind = 1111,
+        )
 
     assertEquals(1111, kind1111Comment.kind)
   }

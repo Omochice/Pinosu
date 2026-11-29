@@ -56,7 +56,8 @@ fun FeedCategoryDialog(
               singleLine = true,
               keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
               keyboardActions = KeyboardActions(onDone = { save() }),
-              modifier = Modifier.fillMaxWidth())
+              modifier = Modifier.fillMaxWidth(),
+          )
           FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             suggestions.forEach { name ->
               SuggestionChip(onClick = { input = name }, label = { Text(name) })
@@ -76,5 +77,6 @@ fun FeedCategoryDialog(
           }
           TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
         }
-      })
+      },
+  )
 }

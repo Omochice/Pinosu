@@ -36,12 +36,16 @@ constructor(
     val userRelays = relayListProvider.getUserRelays()
     if (userRelays.isEmpty()) {
       return FeedSubscriptionLoadResult.Unavailable(
-          FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS)
+          FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS
+      )
     }
     val relays = userRelays.filter { it.write }.ifEmpty { userRelays }
     val results =
         relayPool.queryEachRelay(
-            relays, listOf(subscriptionListFilter(hexPubkey)), RelayPool.PER_RELAY_TIMEOUT_MS)
+            relays,
+            listOf(subscriptionListFilter(hexPubkey)),
+            RelayPool.PER_RELAY_TIMEOUT_MS,
+        )
     return classify(results, hexPubkey)
   }
 
@@ -55,7 +59,8 @@ constructor(
           feeds = feeds,
           now = clock.instant().epochSecond,
           previousCreatedAt = previous?.createdAt,
-          includeClientTag = clientTagRepository.clientTagEnabledFlow.value)
+          includeClientTag = clientTagRepository.clientTagEnabledFlow.value,
+      )
 
   override suspend fun publishSubscriptionList(signedEventJson: String): Result<PublishResult> {
     val userRelays = relayListProvider.getUserRelays()

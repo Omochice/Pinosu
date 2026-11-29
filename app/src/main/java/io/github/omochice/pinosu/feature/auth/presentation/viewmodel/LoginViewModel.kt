@@ -146,13 +146,16 @@ constructor(
                   LoginUiState.Error.NonRetryable("Login was cancelled. Please try again.")
               is LoginError.Timeout ->
                   LoginUiState.Error.Retryable(
-                      "Login process timed out. Please check the NIP-55 signer app and retry.")
+                      "Login process timed out. Please check the NIP-55 signer app and retry."
+                  )
               is LoginError.NetworkError ->
                   LoginUiState.Error.Retryable(
-                      "A network error occurred. Please check your connection.")
+                      "A network error occurred. Please check your connection."
+                  )
               is LoginError.InvalidSignerResponse ->
                   LoginUiState.Error.Retryable(
-                      "Could not read the response from the signer app. Please try again.")
+                      "Could not read the response from the signer app. Please try again."
+                  )
               is LoginError.UnknownError -> LoginUiState.Error.NonRetryable(ERROR_GENERIC)
               else -> LoginUiState.Error.NonRetryable(ERROR_GENERIC)
             }

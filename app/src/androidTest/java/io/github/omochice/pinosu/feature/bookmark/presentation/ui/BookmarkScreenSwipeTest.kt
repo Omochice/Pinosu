@@ -41,7 +41,9 @@ class BookmarkScreenSwipeTest {
                   content = "local content",
                   author = "my-pubkey",
                   createdAt = 1000,
-                  tags = emptyList()))
+                  tags = emptyList(),
+              ),
+      )
 
   private val globalBookmark =
       BookmarkItem(
@@ -56,7 +58,9 @@ class BookmarkScreenSwipeTest {
                   content = "global content",
                   author = "other-pubkey",
                   createdAt = 2000,
-                  tags = emptyList()))
+                  tags = emptyList(),
+              ),
+      )
 
   @Test
   fun swipeLeftShouldSwitchToGlobalTab() {
@@ -68,10 +72,12 @@ class BookmarkScreenSwipeTest {
               BookmarkUiState(
                   local = BookmarkTabState(items = listOf(localBookmark)),
                   global = BookmarkTabState(items = listOf(globalBookmark)),
-                  selectedTab = BookmarkFilterMode.Local),
+                  selectedTab = BookmarkFilterMode.Local,
+              ),
           onRefresh = {},
           onLoad = {},
-          onTabSelected = { tab -> selectedTab = tab })
+          onTabSelected = { tab -> selectedTab = tab },
+      )
     }
 
     composeTestRule.onRoot().performTouchInput { swipeLeft() }
@@ -80,7 +86,8 @@ class BookmarkScreenSwipeTest {
     assertEquals(
         BookmarkFilterMode.Global,
         selectedTab,
-        "Swiping left from Local tab should select Global tab")
+        "Swiping left from Local tab should select Global tab",
+    )
   }
 
   @Test
@@ -93,10 +100,12 @@ class BookmarkScreenSwipeTest {
               BookmarkUiState(
                   local = BookmarkTabState(items = listOf(localBookmark)),
                   global = BookmarkTabState(items = listOf(globalBookmark)),
-                  selectedTab = BookmarkFilterMode.Global),
+                  selectedTab = BookmarkFilterMode.Global,
+              ),
           onRefresh = {},
           onLoad = {},
-          onTabSelected = { tab -> selectedTab = tab })
+          onTabSelected = { tab -> selectedTab = tab },
+      )
     }
 
     composeTestRule.onRoot().performTouchInput { swipeRight() }
@@ -105,7 +114,8 @@ class BookmarkScreenSwipeTest {
     assertEquals(
         BookmarkFilterMode.Local,
         selectedTab,
-        "Swiping right from Global tab should select Local tab")
+        "Swiping right from Global tab should select Local tab",
+    )
   }
 
   @Test
@@ -116,9 +126,11 @@ class BookmarkScreenSwipeTest {
               BookmarkUiState(
                   local = BookmarkTabState(items = listOf(localBookmark)),
                   global = BookmarkTabState(items = listOf(globalBookmark)),
-                  selectedTab = BookmarkFilterMode.Local),
+                  selectedTab = BookmarkFilterMode.Local,
+              ),
           onRefresh = {},
-          onLoad = {})
+          onLoad = {},
+      )
     }
 
     val restingLeft =
@@ -137,7 +149,8 @@ class BookmarkScreenSwipeTest {
     assertTrue(
         draggedLeft > restingLeft,
         "Tab indicator should move toward the Global tab while the swipe is in progress " +
-            "(resting left: $restingLeft, dragged left: $draggedLeft)")
+            "(resting left: $restingLeft, dragged left: $draggedLeft)",
+    )
   }
 
   @Test
@@ -149,10 +162,12 @@ class BookmarkScreenSwipeTest {
               BookmarkUiState(
                   local = BookmarkTabState(items = listOf(localBookmark)),
                   global = BookmarkTabState(items = listOf(globalBookmark)),
-                  selectedTab = selectedTab),
+                  selectedTab = selectedTab,
+              ),
           onRefresh = {},
           onLoad = {},
-          onTabSelected = { tab -> selectedTab = tab })
+          onTabSelected = { tab -> selectedTab = tab },
+      )
     }
 
     composeTestRule.onRoot().performTouchInput { swipeLeft() }
@@ -166,6 +181,7 @@ class BookmarkScreenSwipeTest {
     assertTrue(
         indicatorCenter > globalTabBounds.left && indicatorCenter < globalTabBounds.right,
         "Tab indicator should rest under the Global tab after a completed swipe " +
-            "(indicator center: $indicatorCenter, Global tab: $globalTabBounds)")
+            "(indicator center: $indicatorCenter, Global tab: $globalTabBounds)",
+    )
   }
 }

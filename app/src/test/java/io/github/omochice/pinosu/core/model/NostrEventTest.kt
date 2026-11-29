@@ -29,13 +29,15 @@ class NostrEventTest {
             kind = 1,
             tags = emptyList(),
             content = "hello",
-            sig = "sigvalue")
+            sig = "sigvalue",
+        )
 
     val serialized = json.encodeToString(NostrEvent.serializer(), event)
 
     assertEquals(
         true,
         serialized.contains(""""sig":"sigvalue""""),
-        "sig should be present in serialized JSON")
+        "sig should be present in serialized JSON",
+    )
   }
 }

@@ -47,7 +47,9 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
     testFile = File(context.filesDir, "test_encrypted_auth_data_${System.currentTimeMillis()}.pb")
     testDataStore =
         DataStoreFactory.create(
-            serializer = AuthDataSerializer(tinkKeyManager.getAead()), produceFile = { testFile })
+            serializer = AuthDataSerializer(tinkKeyManager.getAead()),
+            produceFile = { testFile },
+        )
 
     dataSource = LocalAuthDataSource(testDataStore)
   }
@@ -67,7 +69,9 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
     val fileContent = String(fileBytes, Charsets.UTF_8)
 
     assertFalse(
-        fileContent.contains(user.pubkey.npub), "Data should be encrypted, not stored in plaintext")
+        fileContent.contains(user.pubkey.npub),
+        "Data should be encrypted, not stored in plaintext",
+    )
   }
 
   @Test
@@ -103,7 +107,8 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
             User(requireNotNull(Pubkey.parse("npub1" + "0".repeat(59)))),
             User(requireNotNull(Pubkey.parse("npub1" + "1".repeat(59)))),
             User(requireNotNull(Pubkey.parse("npub1" + "a".repeat(59)))),
-            User(requireNotNull(Pubkey.parse("npub1" + "f".repeat(59)))))
+            User(requireNotNull(Pubkey.parse("npub1" + "f".repeat(59)))),
+        )
 
     for (user in users) {
       dataSource.saveUser(user, LoginMode.Nip55Signer)
@@ -122,7 +127,8 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
             serializer = TestAuthDataSerializer(),
             produceFile = {
               File(context.filesDir, "test_no_encrypt_auth_data_${System.currentTimeMillis()}.pb")
-            })
+            },
+        )
     val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt)
 
     val invalidPubkeys =
@@ -132,7 +138,8 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
             "abc",
             "ABCD1234".repeat(8),
             "abcd1234".repeat(7),
-            "abcd1234".repeat(8) + "0")
+            "abcd1234".repeat(8) + "0",
+        )
 
     for (invalidPubkey in invalidPubkeys) {
       testDataStoreNoEncrypt.updateData { AuthData(userPubkey = invalidPubkey) }
@@ -159,7 +166,8 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
             serializer = TestAuthDataSerializer(),
             produceFile = {
               File(context.filesDir, "test_empty_pubkey_${System.currentTimeMillis()}.pb")
-            })
+            },
+        )
     val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt)
 
     testDataStoreNoEncrypt.updateData { AuthData(userPubkey = "") }

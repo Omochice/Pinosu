@@ -45,9 +45,10 @@ internal fun ArticleTable(
         columnSpans = columnSpans,
         modifier =
             Modifier.horizontalScroll(rememberScrollState())
-                .background(MaterialTheme.colorScheme.outlineVariant)) {
-          table.rows.forEach { row -> row.forEach { cell -> ArticleTableCell(cell, style) } }
-        }
+                .background(MaterialTheme.colorScheme.outlineVariant),
+    ) {
+      table.rows.forEach { row -> row.forEach { cell -> ArticleTableCell(cell, style) } }
+    }
   }
 }
 
@@ -57,9 +58,11 @@ private fun ArticleTableCell(cell: TableCell<AnnotatedString>, style: TextStyle)
   Box(
       modifier =
           Modifier.background(if (cell.isHeader) colors.surfaceVariant else colors.background)
-              .padding(CellPadding)) {
-        Text(
-            text = cell.content,
-            style = if (cell.isHeader) style.copy(fontWeight = FontWeight.Bold) else style)
-      }
+              .padding(CellPadding)
+  ) {
+    Text(
+        text = cell.content,
+        style = if (cell.isHeader) style.copy(fontWeight = FontWeight.Bold) else style,
+    )
+  }
 }

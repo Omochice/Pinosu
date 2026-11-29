@@ -51,7 +51,8 @@ class HttpDocumentFetcherCacheTest {
             .addHeader("Content-Type", "application/rss+xml")
             .addHeader("Cache-Control", "max-age=3600")
             .chunkedBody(BODY, maxChunkSize = 8)
-            .build())
+            .build()
+    )
 
     fetcher.fetch(url).getOrThrow()
     val second = fetcher.fetch(url).getOrThrow()
@@ -66,7 +67,8 @@ class HttpDocumentFetcherCacheTest {
         feed()
             .addHeader("Date", httpDate(NOW))
             .addHeader("Last-Modified", httpDate(NOW.minus(Duration.ofDays(10))))
-            .build())
+            .build()
+    )
 
     fetcher.fetch(url).getOrThrow()
     fetcher.fetch(url).getOrThrow()
@@ -82,7 +84,8 @@ class HttpDocumentFetcherCacheTest {
           feed()
               .addHeader("Date", httpDate(NOW))
               .addHeader("Last-Modified", httpDate(NOW.minus(Duration.ofDays(10))))
-              .build())
+              .build()
+      )
     }
 
     fetcher.fetch(queried).getOrThrow()
@@ -94,7 +97,8 @@ class HttpDocumentFetcherCacheTest {
   @Test
   fun `a request with max-age 0 revalidates a fresh copy and keeps its body on 304`() = runTest {
     server.enqueue(
-        feed().addHeader("Cache-Control", "max-age=3600").addHeader("ETag", "\"v1\"").build())
+        feed().addHeader("Cache-Control", "max-age=3600").addHeader("ETag", "\"v1\"").build()
+    )
     server.enqueue(MockResponse.Builder().code(304).build())
     fetcher.fetch(url).getOrThrow()
 

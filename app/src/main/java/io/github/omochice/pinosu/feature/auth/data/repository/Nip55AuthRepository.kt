@@ -26,7 +26,7 @@ class Nip55AuthRepository
 @Inject
 constructor(
     private val nip55SignerClient: Nip55SignerClient,
-    private val localAuthDataSource: LocalAuthDataSource
+    private val localAuthDataSource: LocalAuthDataSource,
 ) : AuthRepository {
 
   /**
@@ -87,7 +87,8 @@ constructor(
       val pubkey =
           Pubkey.parse(nip55Response.pubkey)
               ?: return Result.failure(
-                  LoginError.InvalidSignerResponse("Invalid pubkey format from signer"))
+                  LoginError.InvalidSignerResponse("Invalid pubkey format from signer")
+              )
       val user = User(pubkey)
 
       try {

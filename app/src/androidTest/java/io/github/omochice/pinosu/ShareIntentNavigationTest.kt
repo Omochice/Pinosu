@@ -57,7 +57,8 @@ class ShareIntentNavigationTest {
   private val testUser =
       User(
           pubkey =
-              requireNotNull(Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a")))
+              requireNotNull(Pubkey.parse("npub1" + "1234567890abcdef".repeat(3) + "1234567890a"))
+      )
 
   @BindValue
   @JvmField
@@ -73,7 +74,7 @@ class ShareIntentNavigationTest {
       object : AuthRepository by mockk(relaxed = true) {
         override suspend fun saveLoginState(
             user: User,
-            loginMode: io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
+            loginMode: io.github.omochice.pinosu.feature.auth.domain.model.LoginMode,
         ): Result<Unit> = Result.success(Unit)
 
         override suspend fun logout(): Result<Unit> = Result.success(Unit)

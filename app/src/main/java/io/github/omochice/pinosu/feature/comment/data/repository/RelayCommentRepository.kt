@@ -66,20 +66,21 @@ constructor(
       val filters =
           listOf(
               Json.encodeToString(RootScopeCommentFilter(kinds, listOf(addressTagValue))),
-              Json.encodeToString(ParentScopeCommentFilter(kinds, listOf(addressTagValue))))
+              Json.encodeToString(ParentScopeCommentFilter(kinds, listOf(addressTagValue))),
+          )
 
       val events = relayPool.subscribeWithTimeout(relays, filters, RelayPool.PER_RELAY_TIMEOUT_MS)
 
-      val comments =
-          events.map { event ->
-            Comment(
-                id = event.id,
-                content = event.content,
-                authorPubkey = event.pubkey,
-                createdAt = event.createdAt,
-                kind = event.kind,
-                event = event)
-          }
+      val comments = events.map { event ->
+        Comment(
+            id = event.id,
+            content = event.content,
+            authorPubkey = event.pubkey,
+            createdAt = event.createdAt,
+            kind = event.kind,
+            event = event,
+        )
+      }
 
       Result.success(comments)
     } catch (e: IOException) {
@@ -96,7 +97,7 @@ constructor(
       content: String,
       rootPubkey: String,
       identifier: String,
-      rootEventId: String
+      rootEventId: String,
   ): UnsignedNostrEvent {
     val addressTagValue = NipB0.createAddress(rootPubkey, identifier)
 
@@ -119,7 +120,8 @@ constructor(
         createdAt = System.currentTimeMillis() / 1000,
         kind = Nip22.KIND_COMMENT,
         tags = tags,
-        content = content)
+        content = content,
+    )
   }
 
   override suspend fun getEventsByIds(ids: List<String>): Result<List<NostrEvent>> {

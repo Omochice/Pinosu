@@ -177,7 +177,8 @@ class PostBookmarkViewModelTest {
             createdAt = 1_234_567_890,
             kind = 39701,
             tags = listOf(listOf("d", "example.com")),
-            content = "Test comment")
+            content = "Test comment",
+        )
     val mockIntent = mockk<Intent>()
 
     coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
@@ -225,7 +226,8 @@ class PostBookmarkViewModelTest {
             createdAt = 1_234_567_890,
             kind = 39701,
             tags = listOf(listOf("d", "example.com")),
-            content = "comment")
+            content = "comment",
+        )
     val signedEventJson = """{"id":"event123","pubkey":"abc","sig":"xyz"}"""
     val mockPublishResult =
         PublishResult("event123", listOf("wss://relay.example.com"), emptyList())
@@ -261,7 +263,8 @@ class PostBookmarkViewModelTest {
             createdAt = 1_234_567_890,
             kind = 39701,
             tags = listOf(listOf("d", "example.com")),
-            content = "comment")
+            content = "comment",
+        )
     val signatureOnlyResponse = "a".repeat(128)
     val mockIntent = mockk<Intent>()
 
@@ -316,7 +319,8 @@ class PostBookmarkViewModelTest {
             createdAt = 1_234_567_890,
             kind = 39701,
             tags = listOf(listOf("d", "example.com")),
-            content = "comment")
+            content = "comment",
+        )
     val signedEventJson = """{"id":"event123","pubkey":"abc","sig":"xyz"}"""
     val mockIntent = mockk<Intent>()
 
@@ -349,7 +353,8 @@ class PostBookmarkViewModelTest {
         url = "example.com/article",
         title = "Existing Title",
         categories = listOf("tech", "kotlin"),
-        comment = "Existing comment")
+        comment = "Existing comment",
+    )
     advanceUntilIdle()
 
     val state = viewModel.uiState.first()
@@ -370,7 +375,8 @@ class PostBookmarkViewModelTest {
         url = "example.com/article",
         title = "Existing Title",
         categories = listOf("tech"),
-        comment = "Existing comment")
+        comment = "Existing comment",
+    )
     advanceUntilIdle()
 
     val state = viewModel.uiState.first()
@@ -384,7 +390,8 @@ class PostBookmarkViewModelTest {
         url = "example.com/article",
         title = "Title",
         categories = listOf("tech"),
-        comment = "Comment")
+        comment = "Comment",
+    )
     advanceUntilIdle()
 
     viewModel.initializeForNew()
@@ -401,7 +408,10 @@ class PostBookmarkViewModelTest {
   @Test
   fun `initializeForNew should prefill url without scheme, title and comment`() = runTest {
     viewModel.initializeForNew(
-        url = "https://example.com/article", title = "Article Title", comment = "Nice read")
+        url = "https://example.com/article",
+        title = "Article Title",
+        comment = "Nice read",
+    )
     advanceUntilIdle()
 
     val state = viewModel.uiState.first()
@@ -430,7 +440,8 @@ class PostBookmarkViewModelTest {
         url = "old.example.com",
         title = "Old Title",
         categories = listOf("tech"),
-        comment = "Old comment")
+        comment = "Old comment",
+    )
     advanceUntilIdle()
 
     viewModel.initializeForNew(url = "https://new.example.com", title = null, comment = null)
@@ -484,14 +495,16 @@ class PostBookmarkViewModelTest {
         url = "example.com/article",
         title = "Existing Title",
         categories = listOf("tech"),
-        comment = "Existing comment")
+        comment = "Existing comment",
+    )
     viewModel.updateTitle("Typed title")
 
     viewModel.initializeForEdit(
         url = "example.com/article",
         title = "Existing Title",
         categories = listOf("tech"),
-        comment = "Existing comment")
+        comment = "Existing comment",
+    )
 
     val state = viewModel.uiState.first()
     assertEquals("Typed title", state.title, "typed title should be kept")
@@ -504,14 +517,16 @@ class PostBookmarkViewModelTest {
         url = "first.example.com",
         title = "First Title",
         categories = listOf("tech"),
-        comment = "First comment")
+        comment = "First comment",
+    )
     viewModel.updateTitle("Typed title")
 
     viewModel.initializeForEdit(
         url = "second.example.com",
         title = "Second Title",
         categories = listOf("tech"),
-        comment = "Second comment")
+        comment = "Second comment",
+    )
 
     val state = viewModel.uiState.first()
     assertEquals("second.example.com", state.url, "url should be replaced")
@@ -526,7 +541,8 @@ class PostBookmarkViewModelTest {
             createdAt = 1_234_567_890,
             kind = 39701,
             tags = listOf(listOf("d", "example.com/article")),
-            content = "Updated comment")
+            content = "Updated comment",
+        )
     val mockIntent = mockk<Intent>()
 
     coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
@@ -537,7 +553,8 @@ class PostBookmarkViewModelTest {
         url = "example.com/article",
         title = "Original Title",
         categories = listOf("tech"),
-        comment = "Original comment")
+        comment = "Original comment",
+    )
     viewModel.updateTitle("Updated Title")
     viewModel.updateComment("Updated comment")
     advanceUntilIdle()
@@ -547,7 +564,11 @@ class PostBookmarkViewModelTest {
 
     coVerify {
       postBookmarkUseCase.createUnsignedEvent(
-          "example.com/article", "Updated Title", any(), "Updated comment")
+          "example.com/article",
+          "Updated Title",
+          any(),
+          "Updated comment",
+      )
     }
   }
 
@@ -559,7 +580,8 @@ class PostBookmarkViewModelTest {
             createdAt = 1_234_567_890,
             kind = 39701,
             tags = emptyList(),
-            content = "")
+            content = "",
+        )
     val mockIntent = mockk<Intent>()
 
     coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
@@ -575,7 +597,11 @@ class PostBookmarkViewModelTest {
 
     coVerify {
       postBookmarkUseCase.createUnsignedEvent(
-          any(), any(), match { it == listOf("tech", "kotlin", "android") }, any())
+          any(),
+          any(),
+          match { it == listOf("tech", "kotlin", "android") },
+          any(),
+      )
     }
   }
 }

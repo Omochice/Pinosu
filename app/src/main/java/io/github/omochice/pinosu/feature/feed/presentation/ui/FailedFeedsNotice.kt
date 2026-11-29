@@ -27,18 +27,22 @@ fun FailedFeedsNotice(failedFeeds: List<FeedFetchFailure>) {
       colors =
           CardDefaults.cardColors(
               containerColor = MaterialTheme.colorScheme.errorContainer,
-              contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
-        Column(modifier = Modifier.padding(16.dp)) {
-          Text(
-              text = stringResource(R.string.message_feeds_partially_failed),
-              style = MaterialTheme.typography.titleSmall)
-          failedFeeds.forEach { failure ->
-            Text(
-                text = failure.feedUrl,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis)
-          }
-        }
+              contentColor = MaterialTheme.colorScheme.onErrorContainer,
+          ),
+  ) {
+    Column(modifier = Modifier.padding(16.dp)) {
+      Text(
+          text = stringResource(R.string.message_feeds_partially_failed),
+          style = MaterialTheme.typography.titleSmall,
+      )
+      failedFeeds.forEach { failure ->
+        Text(
+            text = failure.feedUrl,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
       }
+    }
+  }
 }

@@ -10,5 +10,5 @@ package io.github.omochice.pinosu.core.relay
 data class PublishResult(
     val eventId: String,
     val successfulRelays: List<String>,
-    val failedRelays: List<Pair<String, String>>
+    val failedRelays: List<Pair<String, String>>,
 )

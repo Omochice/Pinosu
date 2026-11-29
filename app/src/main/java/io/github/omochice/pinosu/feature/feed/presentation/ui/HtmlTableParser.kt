@@ -21,7 +21,8 @@ internal fun parseHtmlTable(table: Element): Table<String> {
   val columnCount = rows.maxOfOrNull { it.columnCount() } ?: 0
   return Table(
       caption = captionOf(table)?.takeIf { it.hasText() }?.let(::inlineHtmlOf),
-      rows = rows.map { it.paddedTo(columnCount) })
+      rows = rows.map { it.paddedTo(columnCount) },
+  )
 }
 
 /** The only cell of a table that has a single row with a single cell and no caption */
@@ -68,7 +69,8 @@ private class ExpandedRow(private val spansFromAbove: Map<Int, RowSpan>) {
         TableCell(
             content = inlineHtmlOf(element),
             isHeader = element.normalName() == "th",
-            columnSpan = element.span("colspan"))
+            columnSpan = element.span("colspan"),
+        )
     val rowSpan = element.span("rowspan")
     if (rowSpan > 1) {
       newSpans[column] = RowSpan(cell.copy(content = ""), rowsLeft = rowSpan - 1)

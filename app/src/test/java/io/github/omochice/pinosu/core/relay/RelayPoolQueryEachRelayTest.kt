@@ -42,7 +42,8 @@ class RelayPoolQueryEachRelayTest {
         "relay1",
         ScriptedRelayWebSocket(executor) { subId ->
           listOf(eventMessage(subId, event1), eventMessage(subId, event2), """["EOSE","$subId"]""")
-        })
+        },
+    )
 
     val results =
         relayPool.queryEachRelay(listOf(RelayConfig("wss://relay1.example.com")), filters, 5000L)
@@ -57,7 +58,9 @@ class RelayPoolQueryEachRelayTest {
   @Test
   fun `EOSE without events should yield Eose with no events`() = runBlocking {
     okHttpClient.stubRelay(
-        "relay1", ScriptedRelayWebSocket(executor) { subId -> listOf("""["EOSE","$subId"]""") })
+        "relay1",
+        ScriptedRelayWebSocket(executor) { subId -> listOf("""["EOSE","$subId"]""") },
+    )
 
     val result =
         relayPool
@@ -74,7 +77,8 @@ class RelayPoolQueryEachRelayTest {
         "relay1",
         ScriptedRelayWebSocket(executor) { subId ->
           listOf("""["CLOSED","$subId","auth-required: we only serve authenticated users"]""")
-        })
+        },
+    )
 
     val result =
         relayPool
@@ -92,7 +96,8 @@ class RelayPoolQueryEachRelayTest {
         "relay1",
         ScriptedRelayWebSocket(executor) { subId ->
           listOf("""["CLOSED","$subId","restricted: you are not a member"]""")
-        })
+        },
+    )
 
     val result =
         relayPool
@@ -109,7 +114,8 @@ class RelayPoolQueryEachRelayTest {
         "relay1",
         ScriptedRelayWebSocket(executor) { subId ->
           listOf("""["CLOSED","$subId","rate-limited: slow down"]""")
-        })
+        },
+    )
 
     val result =
         relayPool
@@ -141,7 +147,8 @@ class RelayPoolQueryEachRelayTest {
         "relay1",
         ScriptedRelayWebSocket(executor, closeAfterScript = true) { subId ->
           listOf(eventMessage(subId, event))
-        })
+        },
+    )
 
     val result =
         relayPool
@@ -156,7 +163,9 @@ class RelayPoolQueryEachRelayTest {
   fun `unparsable relay message should yield Failed`() =
       runBlocking<Unit> {
         okHttpClient.stubRelay(
-            "relay1", ScriptedRelayWebSocket(executor) { listOf("""["EVENT"]""") })
+            "relay1",
+            ScriptedRelayWebSocket(executor) { listOf("""["EVENT"]""") },
+        )
 
         val result =
             relayPool
@@ -179,7 +188,9 @@ class RelayPoolQueryEachRelayTest {
   fun `timeout should yield TimedOut and keep events received before it`() = runBlocking {
     val event = relayTestEvent("event1")
     okHttpClient.stubRelay(
-        "relay1", ScriptedRelayWebSocket(executor) { subId -> listOf(eventMessage(subId, event)) })
+        "relay1",
+        ScriptedRelayWebSocket(executor) { subId -> listOf(eventMessage(subId, event)) },
+    )
 
     val result =
         relayPool
@@ -198,7 +209,8 @@ class RelayPoolQueryEachRelayTest {
           listOf(
               """["AUTH","challenge-string"]""",
               eventMessage(subId, event),
-              """["EOSE","$subId"]""")
+              """["EOSE","$subId"]""",
+          )
         }
     okHttpClient.stubRelay("relay1", state)
 
@@ -219,7 +231,8 @@ class RelayPoolQueryEachRelayTest {
         "relay1",
         ScriptedRelayWebSocket(executor) { subId ->
           listOf(eventMessage(subId, event), eventMessage(subId, event), """["EOSE","$subId"]""")
-        })
+        },
+    )
 
     val result =
         relayPool
@@ -237,31 +250,40 @@ class RelayPoolQueryEachRelayTest {
             "relay1",
             ScriptedRelayWebSocket(executor) { subId ->
               listOf(eventMessage(subId, sharedEvent), """["EOSE","$subId"]""")
-            })
+            },
+        )
         okHttpClient.stubRelay(
             "relay2",
             ScriptedRelayWebSocket(executor) { subId ->
               listOf(eventMessage(subId, sharedEvent), """["EOSE","$subId"]""")
-            })
+            },
+        )
         okHttpClient.stubRelay(
             "relay3",
             ScriptedRelayWebSocket(executor) { subId ->
               listOf("""["CLOSED","$subId","restricted: no"]""")
-            })
+            },
+        )
 
         val results =
             relayPool.queryEachRelay(
                 listOf(
                     RelayConfig("wss://relay1.example.com"),
                     RelayConfig("wss://relay2.example.com"),
-                    RelayConfig("wss://relay3.example.com")),
+                    RelayConfig("wss://relay3.example.com"),
+                ),
                 filters,
-                5000L)
+                5000L,
+            )
 
         assertEquals(
             listOf(
-                "wss://relay1.example.com", "wss://relay2.example.com", "wss://relay3.example.com"),
-            results.map { it.relayUrl })
+                "wss://relay1.example.com",
+                "wss://relay2.example.com",
+                "wss://relay3.example.com",
+            ),
+            results.map { it.relayUrl },
+        )
         assertEquals(listOf(sharedEvent), results[0].events)
         assertEquals(listOf(sharedEvent), results[1].events)
         assertTrue(results[2].events.isEmpty())
@@ -280,7 +302,10 @@ class RelayPoolQueryEachRelayTest {
     assertFailsWith<IllegalArgumentException> {
       runBlocking {
         relayPool.queryEachRelay(
-            listOf(RelayConfig("wss://relay1.example.com")), emptyList(), 5000L)
+            listOf(RelayConfig("wss://relay1.example.com")),
+            emptyList(),
+            5000L,
+        )
       }
     }
   }

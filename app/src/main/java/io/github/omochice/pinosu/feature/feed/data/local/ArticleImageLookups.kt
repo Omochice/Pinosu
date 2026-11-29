@@ -16,7 +16,8 @@ val ArticleImageLookupsSerializer: Serializer<ArticleImageLookups> =
     JsonDataStoreSerializer(
         serializer = ArticleImageLookups.serializer(),
         description = "article images",
-        defaultValue = ArticleImageLookups())
+        defaultValue = ArticleImageLookups(),
+    )
 
 /**
  * What an article page declared as its image when it was read

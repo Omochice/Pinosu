@@ -29,10 +29,9 @@ constructor(
       authorCreatedAt: Long,
   ): Result<List<Comment>> {
     val relayResult = commentRepository.getCommentsForBookmark(rootPubkey, identifier)
-    val relayComments =
-        relayResult.getOrElse {
-          return Result.failure(it)
-        }
+    val relayComments = relayResult.getOrElse {
+      return Result.failure(it)
+    }
     val sorted = relayComments.sortedBy { it.createdAt }
 
     return if (authorContent.isNotBlank()) {
@@ -58,7 +57,9 @@ constructor(
               id = "author-content-$rootEventId",
               content = authorContent,
               authorPubkey = rootPubkey,
-              createdAt = authorCreatedAt))
+              createdAt = authorCreatedAt,
+          )
+      )
     }
 
     val fetchResult = commentRepository.getEventsByIds(eventIds)
@@ -71,7 +72,8 @@ constructor(
                 authorPubkey = event.pubkey,
                 createdAt = event.createdAt,
                 kind = event.kind,
-                event = event)
+                event = event,
+            )
           }
         }
         .getOrElse {
@@ -80,7 +82,9 @@ constructor(
                   id = "author-content-$rootEventId",
                   content = authorContent,
                   authorPubkey = rootPubkey,
-                  createdAt = authorCreatedAt))
+                  createdAt = authorCreatedAt,
+              )
+          )
         }
   }
 }

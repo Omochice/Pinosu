@@ -51,7 +51,8 @@ internal fun MarkFeedReadMessage(
           snackbarHostState.showSnackbar(
               message = text,
               actionLabel = undoLabel.takeIf { undoable != null },
-              duration = SnackbarDuration.Short)
+              duration = SnackbarDuration.Short,
+          )
       if (result == SnackbarResult.ActionPerformed && undoable != null) {
         currentOnUndo(undoable)
       } else {
@@ -73,7 +74,10 @@ private fun markFeedReadText(outcome: MarkFeedReadOutcome): String =
             stringResource(R.string.message_feed_nothing_to_mark_read)
           } else {
             pluralStringResource(
-                R.plurals.message_feed_marked_read, outcome.items.size, outcome.items.size)
+                R.plurals.message_feed_marked_read,
+                outcome.items.size,
+                outcome.items.size,
+            )
           }
       MarkFeedReadOutcome.FetchFailed -> stringResource(R.string.error_feed_mark_read_failed)
       MarkFeedReadOutcome.SaveFailed -> stringResource(R.string.error_feed_mark_read_not_saved)

@@ -37,7 +37,8 @@ class UserTest {
             "NPUB1" + "A".repeat(59),
             "nsec1" + "g".repeat(59),
             "",
-            "nprofile1" + "a".repeat(54))
+            "nprofile1" + "a".repeat(54),
+        )
 
     invalidFormats.forEach { invalid ->
       val result = Pubkey.parse(invalid)

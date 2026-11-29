@@ -77,7 +77,8 @@ class Nip55LoginIntegrationTest {
             Nip55GetLoginStateUseCase(authRepository),
             authRepository,
             fetchRelayListUseCase,
-            mockk<ReadOnlyLoginUseCase>(relaxed = true))
+            mockk<ReadOnlyLoginUseCase>(relaxed = true),
+        )
   }
 
   @AfterTest
@@ -119,9 +120,11 @@ class Nip55LoginIntegrationTest {
 
     assertEquals(
         LoginUiState.Error.Retryable(
-            "Could not read the response from the signer app. Please try again."),
+            "Could not read the response from the signer app. Please try again."
+        ),
         viewModel.uiState.value,
-        "the signer response error should stay retryable and point at the signer, not the network")
+        "the signer response error should stay retryable and point at the signer, not the network",
+    )
   }
 
   companion object {

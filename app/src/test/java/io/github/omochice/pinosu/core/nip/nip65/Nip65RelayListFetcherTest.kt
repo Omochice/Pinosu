@@ -71,7 +71,8 @@ class Nip65RelayListFetcherTest {
             it.single().contains("\"kinds\":[10002]") &&
                 it.single().contains("\"authors\":[\"$hexPubkey\"]")
           },
-          any())
+          any(),
+      )
     }
   }
 
@@ -90,7 +91,8 @@ class Nip65RelayListFetcherTest {
             }
           },
           any(),
-          any())
+          any(),
+      )
     }
   }
 
@@ -138,7 +140,7 @@ class Nip65RelayListFetcherTest {
   private fun createNip65Event(
       pubkey: String,
       tags: List<List<String>>,
-      createdAt: Long = 1_234_567_890L
+      createdAt: Long = 1_234_567_890L,
   ): NostrEvent {
     return NostrEvent(
         id = "test-event-id-${createdAt}",
@@ -147,6 +149,7 @@ class Nip65RelayListFetcherTest {
         kind = 10002,
         tags = tags,
         content = "",
-        sig = "dummy-sig")
+        sig = "dummy-sig",
+    )
   }
 }

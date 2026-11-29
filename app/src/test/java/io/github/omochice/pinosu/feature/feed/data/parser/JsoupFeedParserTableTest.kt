@@ -22,12 +22,14 @@ class JsoupFeedParserTableTest {
     val body =
         bodyOf(
             """<table><tr><th colspan="2">Both</th></tr>""" +
-                """<tr><td rowspan="2">Tall</td><td>A</td></tr><tr><td>B</td></tr></table>""")
+                """<tr><td rowspan="2">Tall</td><td>A</td></tr><tr><td>B</td></tr></table>"""
+        )
 
     assertEquals(
         """<table><tbody><tr><th colspan="2">Both</th></tr>""" +
             """<tr><td rowspan="2">Tall</td><td>A</td></tr><tr><td>B</td></tr></tbody></table>""",
-        body)
+        body,
+    )
   }
 
   @Test
@@ -36,12 +38,14 @@ class JsoupFeedParserTableTest {
         bodyOf(
             """<table><tr><td colspan="0">a</td><td rowspan="-1">b</td><td colspan="x">c</td>""" +
                 """<td rowspan="2.5">d</td><td colspan="999">e</td><td rowspan="">f</td>""" +
-                """<td colspan=" 3 ">g</td></tr></table>""")
+                """<td colspan=" 3 ">g</td></tr></table>"""
+        )
 
     assertEquals(
         "<table><tbody><tr><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td>" +
             """<td colspan="3">g</td></tr></tbody></table>""",
-        body)
+        body,
+    )
   }
 
   @Test
@@ -50,7 +54,8 @@ class JsoupFeedParserTableTest {
         bodyOf(
             """<table border="1" style="width:100%" colspan="2"><tr class="row">""" +
                 """<th scope="col" width="50" onclick="steal()">H</th>""" +
-                """<td style="color:red" align="center" bgcolor="red">D</td></tr></table>""")
+                """<td style="color:red" align="center" bgcolor="red">D</td></tr></table>"""
+        )
 
     assertEquals("<table><tbody><tr><th>H</th><td>D</td></tr></tbody></table>", body)
   }
@@ -62,7 +67,8 @@ class JsoupFeedParserTableTest {
 
     assertEquals(
         """<table><tbody><tr><td>Logo<img src="https://example.com/a.png"></td></tr></tbody></table>""",
-        body)
+        body,
+    )
   }
 
   @Test
@@ -70,12 +76,14 @@ class JsoupFeedParserTableTest {
     val body =
         bodyOf(
             """<table><tr><td><a href="/about">About</a></td>""" +
-                """<td><a href="javascript:alert(1)">Bad</a></td></tr></table>""")
+                """<td><a href="javascript:alert(1)">Bad</a></td></tr></table>"""
+        )
 
     assertEquals(
         """<table><tbody><tr><td><a href="https://example.com/about">About</a></td>""" +
             "<td><a>Bad</a></td></tr></tbody></table>",
-        body)
+        body,
+    )
   }
 
   private fun bodyOf(html: String): String? =
@@ -86,7 +94,8 @@ class JsoupFeedParserTableTest {
                       "<content:encoded><![CDATA[$html]]></content:encoded>" +
                       "</item></channel></rss>")
                   .byteInputStream(),
-              FEED_URL)
+              FEED_URL,
+          )
           .getOrThrow()
           .items
           .single()

@@ -62,7 +62,8 @@ fun HtmlText(
       remember(html, linkColor, omittedImageUrl) {
         val linkStyles =
             TextLinkStyles(
-                style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
+                style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+            )
         val linkListener = LinkInteractionListener { link ->
           (link as? LinkAnnotation.Url)?.let { currentOnOpenLink(it.url) }
         }
@@ -102,7 +103,8 @@ private fun ArticleImage(image: ImageBlock) {
               .clip(RoundedCornerShape(8.dp)),
       alignment = Alignment.CenterStart,
       contentScale = if (ratio == null) ContentScale.Inside else ContentScale.Fit,
-      onSuccess = { aspectRatio = articleImageAspectRatio(it.painter.intrinsicSize) })
+      onSuccess = { aspectRatio = articleImageAspectRatio(it.painter.intrinsicSize) },
+  )
 }
 
 /**
@@ -131,7 +133,10 @@ private fun annotateHtml(
 ): AnnotatedString {
   val text =
       AnnotatedString.fromHtml(
-          htmlString = html, linkStyles = linkStyles, linkInteractionListener = linkListener)
+          htmlString = html,
+          linkStyles = linkStyles,
+          linkInteractionListener = linkListener,
+      )
   // fromHtml ends a block element with a line break, which would add a blank line on top of the
   // gap between blocks.
   return text.subSequence(0, text.text.trimEnd().length)

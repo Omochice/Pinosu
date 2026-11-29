@@ -68,7 +68,8 @@ class ErrorTypesTest {
             LoginError.NetworkError("test"),
             LoginError.InvalidPubkey,
             LoginError.InvalidSignerResponse("test"),
-            LoginError.UnknownError(RuntimeException()))
+            LoginError.UnknownError(RuntimeException()),
+        )
 
     errors.forEach { error ->
       val result =
@@ -207,7 +208,8 @@ class ErrorTypesTest {
             Nip55Error.UserRejected,
             Nip55Error.Timeout,
             Nip55Error.InvalidResponse("test"),
-            Nip55Error.IntentResolutionError("test"))
+            Nip55Error.IntentResolutionError("test"),
+        )
 
     errors.forEach { error ->
       val result =

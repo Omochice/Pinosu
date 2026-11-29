@@ -79,7 +79,8 @@ class PresentationDomainIntegrationTest {
             getLoginStateUseCase,
             authRepository,
             fetchRelayListUseCase,
-            readOnlyLoginUseCase)
+            readOnlyLoginUseCase,
+        )
   }
 
   @AfterTest
@@ -208,7 +209,9 @@ class PresentationDomainIntegrationTest {
 
     val stateAfterError = viewModel.uiState.first()
     assertTrue(
-        stateAfterError is LoginUiState.Error.NonRetryable, "state should be NonRetryable error")
+        stateAfterError is LoginUiState.Error.NonRetryable,
+        "state should be NonRetryable error",
+    )
 
     viewModel.onRetryLogin()
     advanceUntilIdle()
@@ -277,7 +280,8 @@ class PresentationDomainIntegrationTest {
     val stateBeforeDismiss = viewModel.uiState.first()
     assertTrue(
         stateBeforeDismiss is LoginUiState.RequiresNip55Install,
-        "state should be RequiresNip55Install")
+        "state should be RequiresNip55Install",
+    )
 
     viewModel.dismissError()
     advanceUntilIdle()

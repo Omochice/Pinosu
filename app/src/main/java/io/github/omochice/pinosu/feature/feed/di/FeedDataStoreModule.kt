@@ -39,7 +39,8 @@ object FeedDataStoreModule {
       DataStoreFactory.create(
           serializer = ArticleImageLookupsSerializer,
           corruptionHandler = ReplaceFileCorruptionHandler { ArticleImageLookups() },
-          produceFile = { File(context.noBackupFilesDir, ARTICLE_IMAGES_FILE) })
+          produceFile = { File(context.noBackupFilesDir, ARTICLE_IMAGES_FILE) },
+      )
 
   /**
    * The file is in the no-backup directory rather than the files directory, because the read items
@@ -55,5 +56,6 @@ object FeedDataStoreModule {
       DataStoreFactory.create(
           serializer = ReadItemsSerializer,
           corruptionHandler = ReplaceFileCorruptionHandler { ReadItems() },
-          produceFile = { File(context.noBackupFilesDir, READ_ITEMS_FILE) })
+          produceFile = { File(context.noBackupFilesDir, READ_ITEMS_FILE) },
+      )
 }

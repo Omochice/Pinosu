@@ -14,4 +14,7 @@ import kotlinx.serialization.Serializable
 /** DataStore serializer storing [ReadItems] as JSON */
 val ReadItemsSerializer: Serializer<ReadItems> =
     JsonDataStoreSerializer(
-        serializer = ReadItems.serializer(), description = "read items", defaultValue = ReadItems())
+        serializer = ReadItems.serializer(),
+        description = "read items",
+        defaultValue = ReadItems(),
+    )

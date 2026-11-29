@@ -18,14 +18,14 @@ class PostBookmarkUseCaseImpl
 @Inject
 constructor(
     private val bookmarkRepository: BookmarkRepository,
-    private val getLoginStateUseCase: GetLoginStateUseCase
+    private val getLoginStateUseCase: GetLoginStateUseCase,
 ) : PostBookmarkUseCase {
 
   override suspend fun createUnsignedEvent(
       url: String,
       title: String,
       categories: List<String>,
-      comment: String
+      comment: String,
   ): Result<UnsignedNostrEvent> {
     val user =
         getLoginStateUseCase() ?: return Result.failure(IllegalStateException("User not logged in"))
@@ -39,7 +39,9 @@ constructor(
             url = url,
             title = title,
             categories = categories,
-            comment = comment))
+            comment = comment,
+        )
+    )
   }
 
   override suspend fun publishSignedEvent(signedEventJson: String): Result<PublishResult> =
