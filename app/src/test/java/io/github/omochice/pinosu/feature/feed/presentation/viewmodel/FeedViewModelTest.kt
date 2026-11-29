@@ -617,6 +617,48 @@ class FeedViewModelTest {
     assertEquals(emptySet(), viewModel.uiState.value.readItems)
   }
 
+  @Test
+  fun `a loaded timeline tells which items its feeds hold and which feeds failed`() = runTest {
+    val failure = FeedFetchFailure("https://broken.example/feed", IOException("timeout"))
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure)))
+
+    createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        listOf(Presence(setOf(ITEM.key, OTHER_ITEM.key), setOf("https://broken.example/feed"))),
+        readItems.presences)
+  }
+
+  @Test
+  fun `read items forgotten because they left their feeds are not read once the load ends`() =
+      runTest {
+        readItems.markRead(ITEM.key)
+        readItems.markRead(DEPARTED)
+        readItems.forgetsAbsentItems = true
+        coEvery { loadFeedTimeline(any()) } returns
+            Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+      }
+
+  @Test
+  fun `a timeline that could not be loaded tells nothing about which items feeds hold`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns Result.failure(IOException("offline"))
+
+    createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(emptyList(), readItems.presences)
+  }
+
+  /** What a loaded timeline told about its feeds */
+  private data class Presence(val present: Set<FeedItemKey>, val failedFeedUrls: Set<String>)
+
   /** Read items kept in memory, standing for the ones the device keeps */
   private class FakeReadItemRepository : ReadItemRepository {
 
@@ -624,6 +666,12 @@ class FeedViewModelTest {
 
     /** Completed by the test to let the next [readItems] answer with what was read before it */
     var beforeAnswering: CompletableDeferred<Unit>? = null
+
+    /** Every [forgetDeparted] call so far */
+    val presences = mutableListOf<Presence>()
+
+    /** Whether [forgetDeparted] forgets at once every read item that is not present */
+    var forgetsAbsentItems = false
 
     override suspend fun readItems(): Set<FeedItemKey> {
       val answer = read
@@ -635,6 +683,11 @@ class FeedViewModelTest {
       read = read + item
     }
 
+    override suspend fun forgetDeparted(present: Set<FeedItemKey>, failedFeedUrls: Set<String>) {
+      presences += Presence(present, failedFeedUrls)
+      if (forgetsAbsentItems) read = read intersect present
+    }
+
     fun forgetEverything() {
       read = emptySet()
     }
@@ -643,6 +696,7 @@ class FeedViewModelTest {
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")
+    val DEPARTED = FeedItemKey(ITEM.feedUrl, "departed")
     val TECH_ITEM =
         ITEM.copy(
             id = "t", feedUrl = "https://tech.example/feed", title = "Tech", feedCategory = "Tech")

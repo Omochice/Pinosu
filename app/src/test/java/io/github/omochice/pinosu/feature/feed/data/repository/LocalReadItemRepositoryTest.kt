@@ -4,7 +4,9 @@ import io.github.omochice.pinosu.feature.feed.data.local.ReadItemDataStoreFile
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -14,8 +16,21 @@ import kotlinx.coroutines.test.runTest
 
 class LocalReadItemRepositoryTest {
 
+  /** Clock the test moves forward to make read items older */
+  private class MovableClock(var now: Instant) : Clock() {
+    override fun instant(): Instant = now
+
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+
+    override fun withZone(zone: ZoneId): Clock = this
+
+    fun advance(duration: Duration) {
+      now += duration
+    }
+  }
+
   private val storeFile = ReadItemDataStoreFile()
-  private val clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)
+  private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
 
@@ -65,7 +80,95 @@ class LocalReadItemRepositoryTest {
     assertEquals(setOf(ITEM, OTHER_ITEM), repository.readItems())
   }
 
+  @Test
+  fun `a read item still in its feed is kept however long ago it was read`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    clock.advance(RETENTION + Duration.ofDays(1))
+
+    repository.forgetDeparted(present = setOf(ITEM), failedFeedUrls = emptySet())
+
+    assertEquals(setOf(ITEM), repository.readItems())
+  }
+
+  @Test
+  fun `a read item that left its feed is kept until the retention has passed`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    clock.advance(RETENTION)
+
+    repository.forgetDeparted(present = emptySet(), failedFeedUrls = emptySet())
+
+    assertEquals(setOf(ITEM), repository.readItems())
+  }
+
+  @Test
+  fun `a read item that left its feed longer ago than the retention is forgotten`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    repository.markRead(OTHER_ITEM)
+    clock.advance(RETENTION + Duration.ofMillis(1))
+
+    repository.forgetDeparted(present = setOf(OTHER_ITEM), failedFeedUrls = emptySet())
+
+    assertEquals(setOf(OTHER_ITEM), repository.readItems())
+    assertEquals(setOf(OTHER_ITEM), repository().readItems(), "also in a later run of the app")
+  }
+
+  @Test
+  fun `the retention counts from when the item was last in its feed, not from when it was read`() =
+      runTest {
+        val repository = repository()
+        repository.markRead(ITEM)
+        clock.advance(RETENTION)
+        repository.forgetDeparted(present = setOf(ITEM), failedFeedUrls = emptySet())
+        clock.advance(RETENTION)
+
+        repository.forgetDeparted(present = emptySet(), failedFeedUrls = emptySet())
+
+        assertEquals(setOf(ITEM), repository.readItems())
+      }
+
+  @Test
+  fun `the read items of a feed that could not be fetched are kept however old`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    repository.markRead(SAME_ID_OTHER_FEED)
+    clock.advance(RETENTION + Duration.ofDays(1))
+
+    repository.forgetDeparted(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl))
+
+    assertEquals(setOf(ITEM), repository.readItems())
+  }
+
+  @Test
+  fun `a feed that could not be fetched does not count as having its read items`() = runTest {
+    val repository = repository()
+    repository.markRead(ITEM)
+    clock.advance(RETENTION)
+    repository.forgetDeparted(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl))
+    clock.advance(Duration.ofDays(1))
+
+    repository.forgetDeparted(present = emptySet(), failedFeedUrls = emptySet())
+
+    assertEquals(emptySet(), repository.readItems())
+  }
+
+  @Test
+  fun `the read items of a feed no longer subscribed are forgotten after the retention`() =
+      runTest {
+        val repository = repository()
+        repository.markRead(ITEM)
+        repository.markRead(SAME_ID_OTHER_FEED)
+        clock.advance(RETENTION + Duration.ofDays(1))
+
+        repository.forgetDeparted(present = setOf(ITEM), failedFeedUrls = emptySet())
+
+        assertEquals(setOf(ITEM), repository.readItems())
+      }
+
   private companion object {
+    val RETENTION: Duration = LocalReadItemRepository.RETENTION
     val ITEM = FeedItemKey("https://a.example/feed", "1")
     val OTHER_ITEM = FeedItemKey("https://a.example/feed", "2")
     val SAME_ID_OTHER_FEED = FeedItemKey("https://b.example/feed", "1")

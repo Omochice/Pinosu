@@ -113,6 +113,7 @@ constructor(
           val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
           loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
           readItemsLock.withLock {
+            timeline.onSuccess { forgetDeparted(it) }
             val read = readItems.readItems()
             _uiState.update { current ->
               val selected = current.selectedCategory?.takeIf { it in categories }
@@ -125,6 +126,12 @@ constructor(
             }
           }
         }
+  }
+
+  private suspend fun forgetDeparted(timeline: FeedTimeline) {
+    readItems.forgetDeparted(
+        present = timeline.items.map { it.key }.toSet(),
+        failedFeedUrls = timeline.failedFeeds.map { it.feedUrl }.toSet())
   }
 
   private fun toContent(timeline: FeedTimeline): FeedUiState.Content =
