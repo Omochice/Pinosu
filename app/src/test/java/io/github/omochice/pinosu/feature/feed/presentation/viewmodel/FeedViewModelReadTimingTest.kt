@@ -15,6 +15,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -226,6 +227,38 @@ class FeedViewModelReadTimingTest {
     viewModel.toggleReadItems()
 
     assertTrue(viewModel.uiState.value.showsReadItems)
+  }
+
+  @Test
+  fun `opening the item whose marking is on offer ends the offer`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    val viewModel = loadedViewModel()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertNull(viewModel.uiState.value.undoableRead)
+
+    viewModel.undoMarkRead(ITEM.key)
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "an article just read")
+    assertEquals(setOf(ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `opening another item keeps the offer to undo`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    val viewModel = loadedViewModel()
+    viewModel.markRead(ITEM)
+    advanceUntilIdle()
+
+    viewModel.markOpened(OTHER_ITEM)
+    advanceUntilIdle()
+
+    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
   }
 
   private companion object {

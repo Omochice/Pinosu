@@ -5,6 +5,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,9 +20,14 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  * The snackbar belongs to the item it was shown for: a newer marking replaces it without reporting
  * the older one, so the older snackbar can neither undo nor dismiss the newer marking.
  *
+ * An offer ends with its snackbar. When the host leaves the screen while an offer is showing, the
+ * offer is reported as gone, so that it does not show again on return for an item the user may have
+ * read in between.
+ *
  * @param undoableRead Item whose marking can be undone, or null to show nothing
  * @param onUndo Callback with the item when the user asks to undo its marking
- * @param onDismissed Callback with the item when its snackbar goes away without being used
+ * @param onDismissed Callback with the item when its snackbar goes away without being used, by
+ *   itself or because the host left the screen
  */
 @Composable
 internal fun MarkedReadSnackbarHost(
@@ -34,6 +40,9 @@ internal fun MarkedReadSnackbarHost(
   val undoLabel = stringResource(R.string.button_undo)
   val currentOnUndo by rememberUpdatedState(onUndo)
   val currentOnDismissed by rememberUpdatedState(onDismissed)
+  val currentUndoableRead by rememberUpdatedState(undoableRead)
+
+  DisposableEffect(Unit) { onDispose { currentUndoableRead?.let { currentOnDismissed(it) } } }
 
   LaunchedEffect(undoableRead) {
     if (undoableRead != null) {

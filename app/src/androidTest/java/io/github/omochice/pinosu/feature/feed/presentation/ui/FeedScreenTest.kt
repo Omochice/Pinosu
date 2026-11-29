@@ -790,6 +790,49 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `an offer to undo ends when its snackbar leaves the screen`() {
+    val undone = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<FeedItemKey>()
+    var isShown by mutableStateOf(true)
+    composeTestRule.setContent {
+      if (isShown) {
+        FeedScreen(
+            uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+            onRefresh = {},
+            readCallbacks =
+                FeedReadCallbacks(
+                    onUndoMarkRead = { undone.add(it) }, onUndoDismissed = { dismissed.add(it) }))
+      }
+    }
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
+
+    isShown = false
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(item.key), dismissed)
+    assertTrue(undone.isEmpty(), "leaving the screen undoes nothing")
+  }
+
+  @Test
+  fun `leaving the screen with nothing to undo reports nothing`() {
+    val dismissed = mutableListOf<FeedItemKey>()
+    var isShown by mutableStateOf(true)
+    composeTestRule.setContent {
+      if (isShown) {
+        FeedScreen(
+            uiState = loaded(item),
+            onRefresh = {},
+            readCallbacks = FeedReadCallbacks(onUndoDismissed = { dismissed.add(it) }))
+      }
+    }
+
+    isShown = false
+    composeTestRule.waitForIdle()
+
+    assertTrue(dismissed.isEmpty(), "nothing was on offer: $dismissed")
+  }
+
+  @Test
   fun `nothing is announced when no marking can be undone`() {
     composeTestRule.setContent { FeedScreen(uiState = loaded(item), onRefresh = {}) }
 

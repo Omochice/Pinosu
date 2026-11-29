@@ -92,10 +92,17 @@ constructor(
   /**
    * Mark an item read because the user opened it
    *
+   * An offer to undo the marking of that same item ends, because undoing it afterwards would turn
+   * an item the user has just read unread.
+   *
    * @param item Item the user opened
    */
   fun markOpened(item: FeedItem) {
-    _uiState.update { it.copy(readItems = it.readItems + item.key) }
+    _uiState.update {
+      it.copy(
+          readItems = it.readItems + item.key,
+          undoableRead = it.undoableRead.takeUnless { offered -> offered == item.key })
+    }
     readItemWrites.markRead(item.key)
   }
 
