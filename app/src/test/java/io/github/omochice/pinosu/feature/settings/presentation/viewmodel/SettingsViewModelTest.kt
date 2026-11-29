@@ -2,16 +2,19 @@ package io.github.omochice.pinosu.feature.settings.presentation.viewmodel
 
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.settings.domain.model.LanguageMode
+import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
 import io.github.omochice.pinosu.feature.settings.domain.model.ThemeMode
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveBootstrapRelaysUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveClientTagEnabledUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveLanguageModeUseCase
+import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveStartupScreenUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SetBootstrapRelaysUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SetClientTagEnabledUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SetDisplayModeUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SetLanguageModeUseCase
+import io.github.omochice.pinosu.feature.settings.domain.usecase.SetStartupScreenUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SetThemeModeUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SettingsUseCases
 import io.mockk.every
@@ -43,11 +46,14 @@ class SettingsViewModelTest {
   private lateinit var setBootstrapRelaysUseCase: SetBootstrapRelaysUseCase
   private lateinit var observeClientTagEnabledUseCase: ObserveClientTagEnabledUseCase
   private lateinit var setClientTagEnabledUseCase: SetClientTagEnabledUseCase
+  private lateinit var observeStartupScreenUseCase: ObserveStartupScreenUseCase
+  private lateinit var setStartupScreenUseCase: SetStartupScreenUseCase
   private lateinit var displayModeFlow: MutableStateFlow<BookmarkDisplayMode>
   private lateinit var themeModeFlow: MutableStateFlow<ThemeMode>
   private lateinit var languageModeFlow: MutableStateFlow<LanguageMode>
   private lateinit var bootstrapRelaysFlow: MutableStateFlow<Set<String>>
   private lateinit var clientTagEnabledFlow: MutableStateFlow<Boolean>
+  private lateinit var startupScreenFlow: MutableStateFlow<StartupScreen>
   private val testDispatcher = StandardTestDispatcher()
 
   @BeforeTest
@@ -58,6 +64,7 @@ class SettingsViewModelTest {
     languageModeFlow = MutableStateFlow(LanguageMode.System)
     bootstrapRelaysFlow = MutableStateFlow(emptySet())
     clientTagEnabledFlow = MutableStateFlow(true)
+    startupScreenFlow = MutableStateFlow(StartupScreen.Bookmarks)
     observeDisplayModeUseCase = mockk()
     every { observeDisplayModeUseCase() } returns displayModeFlow
     setDisplayModeUseCase = mockk(relaxed = true)
@@ -73,6 +80,9 @@ class SettingsViewModelTest {
     observeClientTagEnabledUseCase = mockk()
     every { observeClientTagEnabledUseCase() } returns clientTagEnabledFlow
     setClientTagEnabledUseCase = mockk(relaxed = true)
+    observeStartupScreenUseCase = mockk()
+    every { observeStartupScreenUseCase() } returns startupScreenFlow
+    setStartupScreenUseCase = mockk(relaxed = true)
   }
 
   @AfterTest
@@ -93,6 +103,8 @@ class SettingsViewModelTest {
               setBootstrapRelays = setBootstrapRelaysUseCase,
               observeClientTagEnabled = observeClientTagEnabledUseCase,
               setClientTagEnabled = setClientTagEnabledUseCase,
+              observeStartupScreen = observeStartupScreenUseCase,
+              setStartupScreen = setStartupScreenUseCase,
           ))
 
   @Test
@@ -311,5 +323,38 @@ class SettingsViewModelTest {
           io.github.omochice.pinosu.core.nip.nip65.Nip65RelayListFetcherImpl
               .DEFAULT_BOOTSTRAP_RELAY_URLS)
     }
+  }
+
+  @Test
+  fun `initial state loads startup screen from observed flow`() = runTest {
+    startupScreenFlow.value = StartupScreen.Feeds
+
+    val viewModel = createViewModel()
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    assertEquals(StartupScreen.Feeds, viewModel.uiState.first().startupScreen)
+  }
+
+  @Test
+  fun `setStartupScreen calls use case`() = runTest {
+    val viewModel = createViewModel()
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    viewModel.setStartupScreen(StartupScreen.Feeds)
+
+    verify { setStartupScreenUseCase(StartupScreen.Feeds) }
+  }
+
+  @Test
+  fun `startup screen state updates when observed flow emits new value`() = runTest {
+    val viewModel = createViewModel()
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    assertEquals(StartupScreen.Bookmarks, viewModel.uiState.first().startupScreen)
+
+    startupScreenFlow.value = StartupScreen.Feeds
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    assertEquals(StartupScreen.Feeds, viewModel.uiState.first().startupScreen)
   }
 }

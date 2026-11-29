@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.settings.domain.model.LanguageMode
+import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
 import io.github.omochice.pinosu.feature.settings.domain.model.ThemeMode
 import io.github.omochice.pinosu.feature.settings.presentation.viewmodel.SettingsUiState
 
@@ -60,6 +61,7 @@ import io.github.omochice.pinosu.feature.settings.presentation.viewmodel.Setting
  * @param onRemoveBootstrapRelay Callback when a bootstrap relay URL is removed
  * @param onResetBootstrapRelays Callback when bootstrap relays are reset to defaults
  * @param onClientTagEnabledChange Callback when client tag enabled setting is changed
+ * @param onStartupScreenChange Callback when startup screen is changed
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,6 +75,7 @@ fun SettingsScreen(
     onRemoveBootstrapRelay: (String) -> Unit = {},
     onResetBootstrapRelays: () -> Unit = {},
     onClientTagEnabledChange: (Boolean) -> Unit = {},
+    onStartupScreenChange: (StartupScreen) -> Unit = {},
 ) {
   Scaffold(
       topBar = {
@@ -94,6 +97,12 @@ fun SettingsScreen(
                     .verticalScroll(rememberScrollState())) {
               DisplayModeSection(
                   displayMode = uiState.displayMode, onDisplayModeChange = onDisplayModeChange)
+
+              Spacer(modifier = Modifier.height(24.dp))
+
+              StartupScreenSection(
+                  startupScreen = uiState.startupScreen,
+                  onStartupScreenChange = onStartupScreenChange)
 
               Spacer(modifier = Modifier.height(24.dp))
 
@@ -142,6 +151,31 @@ private fun DisplayModeSection(
         selected = displayMode == BookmarkDisplayMode.Grid,
         onClick = { onDisplayModeChange(BookmarkDisplayMode.Grid) },
         label = { Text(stringResource(R.string.display_mode_grid)) })
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StartupScreenSection(
+    startupScreen: StartupScreen,
+    onStartupScreenChange: (StartupScreen) -> Unit,
+) {
+  Text(
+      text = stringResource(R.string.settings_startup_screen),
+      style = MaterialTheme.typography.titleMedium)
+
+  Spacer(modifier = Modifier.height(8.dp))
+
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FilterChip(
+        selected = startupScreen == StartupScreen.Bookmarks,
+        onClick = { onStartupScreenChange(StartupScreen.Bookmarks) },
+        label = { Text(stringResource(R.string.menu_bookmarks)) })
+
+    FilterChip(
+        selected = startupScreen == StartupScreen.Feeds,
+        onClick = { onStartupScreenChange(StartupScreen.Feeds) },
+        label = { Text(stringResource(R.string.menu_feeds)) })
   }
 }
 

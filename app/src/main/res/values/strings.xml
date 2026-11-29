@@ -54,6 +54,7 @@
     <string name="settings_display_mode">Display</string>
     <string name="display_mode_list">List</string>
     <string name="display_mode_grid">Grid</string>
+    <string name="settings_startup_screen">Startup screen</string>
     <string name="settings_theme_mode">Theme</string>
     <string name="theme_mode_system">Follow system</string>
     <string name="theme_mode_light">Light</string>

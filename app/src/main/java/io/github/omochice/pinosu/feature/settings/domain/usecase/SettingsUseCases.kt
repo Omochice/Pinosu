@@ -20,4 +20,6 @@ constructor(
     val setBootstrapRelays: SetBootstrapRelaysUseCase,
     val observeClientTagEnabled: ObserveClientTagEnabledUseCase,
     val setClientTagEnabled: SetClientTagEnabledUseCase,
+    val observeStartupScreen: ObserveStartupScreenUseCase,
+    val setStartupScreen: SetStartupScreenUseCase,
 )
