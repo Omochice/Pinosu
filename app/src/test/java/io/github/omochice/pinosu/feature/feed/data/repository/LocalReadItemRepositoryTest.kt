@@ -2,7 +2,11 @@ package io.github.omochice.pinosu.feature.feed.data.repository
 
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemDataStoreFile
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
+import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -86,7 +90,7 @@ class LocalReadItemRepositoryTest {
     repository.markRead(ITEM)
     clock.advance(RETENTION + Duration.ofDays(1))
 
-    repository.forgetDeparted(present = setOf(ITEM), failedFeedUrls = emptySet())
+    repository.forgetDeparted(timeline(present = setOf(ITEM)))
 
     assertEquals(setOf(ITEM), repository.readItems())
   }
@@ -97,7 +101,7 @@ class LocalReadItemRepositoryTest {
     repository.markRead(ITEM)
     clock.advance(RETENTION)
 
-    repository.forgetDeparted(present = emptySet(), failedFeedUrls = emptySet())
+    repository.forgetDeparted(timeline(present = emptySet()))
 
     assertEquals(setOf(ITEM), repository.readItems())
   }
@@ -109,7 +113,7 @@ class LocalReadItemRepositoryTest {
     repository.markRead(OTHER_ITEM)
     clock.advance(RETENTION + Duration.ofMillis(1))
 
-    repository.forgetDeparted(present = setOf(OTHER_ITEM), failedFeedUrls = emptySet())
+    repository.forgetDeparted(timeline(present = setOf(OTHER_ITEM)))
 
     assertEquals(setOf(OTHER_ITEM), repository.readItems())
     assertEquals(setOf(OTHER_ITEM), repository().readItems(), "also in a later run of the app")
@@ -121,10 +125,10 @@ class LocalReadItemRepositoryTest {
         val repository = repository()
         repository.markRead(ITEM)
         clock.advance(RETENTION)
-        repository.forgetDeparted(present = setOf(ITEM), failedFeedUrls = emptySet())
+        repository.forgetDeparted(timeline(present = setOf(ITEM)))
         clock.advance(RETENTION)
 
-        repository.forgetDeparted(present = emptySet(), failedFeedUrls = emptySet())
+        repository.forgetDeparted(timeline(present = emptySet()))
 
         assertEquals(setOf(ITEM), repository.readItems())
       }
@@ -136,7 +140,7 @@ class LocalReadItemRepositoryTest {
     repository.markRead(SAME_ID_OTHER_FEED)
     clock.advance(RETENTION + Duration.ofDays(1))
 
-    repository.forgetDeparted(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl))
+    repository.forgetDeparted(timeline(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl)))
 
     assertEquals(setOf(ITEM), repository.readItems())
   }
@@ -146,10 +150,10 @@ class LocalReadItemRepositoryTest {
     val repository = repository()
     repository.markRead(ITEM)
     clock.advance(RETENTION)
-    repository.forgetDeparted(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl))
+    repository.forgetDeparted(timeline(present = emptySet(), failedFeedUrls = setOf(ITEM.feedUrl)))
     clock.advance(Duration.ofDays(1))
 
-    repository.forgetDeparted(present = emptySet(), failedFeedUrls = emptySet())
+    repository.forgetDeparted(timeline(present = emptySet()))
 
     assertEquals(emptySet(), repository.readItems())
   }
@@ -162,7 +166,7 @@ class LocalReadItemRepositoryTest {
         repository.markRead(SAME_ID_OTHER_FEED)
         clock.advance(RETENTION + Duration.ofDays(1))
 
-        repository.forgetDeparted(present = setOf(ITEM), failedFeedUrls = emptySet())
+        repository.forgetDeparted(timeline(present = setOf(ITEM)))
 
         assertEquals(setOf(ITEM), repository.readItems())
       }
@@ -199,6 +203,17 @@ class LocalReadItemRepositoryTest {
 
     assertEquals(setOf(OTHER_ITEM), repository.readItems())
   }
+
+  /**
+   * A timeline whose feeds hold [present] and whose feeds at [failedFeedUrls] could not be fetched
+   */
+  private fun timeline(
+      present: Set<FeedItemKey>,
+      failedFeedUrls: Set<String> = emptySet(),
+  ) =
+      FeedTimeline(
+          items = present.map { feedItem(id = it.itemId, feedUrl = it.feedUrl) },
+          failedFeeds = failedFeedUrls.map { FeedFetchFailure(it, IOException("timeout")) })
 
   private companion object {
     val RETENTION: Duration = LocalReadItemRepository.RETENTION

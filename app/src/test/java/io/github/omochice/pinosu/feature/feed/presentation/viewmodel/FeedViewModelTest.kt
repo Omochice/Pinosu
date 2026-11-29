@@ -629,10 +629,7 @@ class FeedViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        listOf(
-            FakeReadItemRepository.Presence(
-                setOf(ITEM.key, OTHER_ITEM.key), setOf("https://broken.example/feed"))),
-        readItems.presences)
+        listOf(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure))), readItems.timelines)
   }
 
   @Test
@@ -657,7 +654,7 @@ class FeedViewModelTest {
     createViewModel()
     advanceUntilIdle()
 
-    assertEquals(emptyList(), readItems.presences)
+    assertEquals(emptyList(), readItems.timelines)
   }
 
   private companion object {

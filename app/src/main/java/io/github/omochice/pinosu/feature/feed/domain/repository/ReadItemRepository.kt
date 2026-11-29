@@ -1,6 +1,7 @@
 package io.github.omochice.pinosu.feature.feed.domain.repository
 
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 
 /** Keeps which feed items the user has read, on this device only */
 interface ReadItemRepository {
@@ -28,9 +29,8 @@ interface ReadItemRepository {
    * An item that leaves its feed is kept for a while, because feeds drop items and add them back,
    * which would otherwise turn a read item unread.
    *
-   * @param present Items the feeds hold now
-   * @param failedFeedUrls URLs of the feeds that could not be fetched, whose items are not known to
-   *   have left
+   * @param timeline Timeline just loaded, which tells the items the feeds hold now and the feeds
+   *   that could not be fetched, whose items are not known to have left
    */
-  suspend fun forgetDeparted(present: Set<FeedItemKey>, failedFeedUrls: Set<String>)
+  suspend fun forgetDeparted(timeline: FeedTimeline)
 }

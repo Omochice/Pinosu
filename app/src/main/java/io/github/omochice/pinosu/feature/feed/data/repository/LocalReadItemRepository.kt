@@ -3,6 +3,7 @@ package io.github.omochice.pinosu.feature.feed.data.repository
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItems
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import java.time.Clock
 import java.time.Duration
@@ -46,7 +47,9 @@ constructor(private val store: ReadItemStore, private val clock: Clock) : ReadIt
     }
   }
 
-  override suspend fun forgetDeparted(present: Set<FeedItemKey>, failedFeedUrls: Set<String>) {
+  override suspend fun forgetDeparted(timeline: FeedTimeline) {
+    val present = timeline.items.map { it.key }.toSet()
+    val failedFeedUrls = timeline.failedFeeds.map { it.feedUrl }.toSet()
     val now = clock.millis()
     val oldestKept = now - RETENTION.toMillis()
     store.update { stored ->
