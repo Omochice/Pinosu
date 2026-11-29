@@ -24,8 +24,8 @@ class FeedLogoutCleanupTest {
   private val server = MockWebServer().apply { start() }
   private val cacheDir: File = Files.createTempDirectory("feed-cache").toFile()
   private val cache = Cache(cacheDir, 1024L * 1024)
-  private val storeFile = ArticleImageDataStoreFile()
-  private val readItemFile = ReadItemDataStoreFile()
+  private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
+  private val readItemFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
 
   @AfterTest
   fun tearDown() = runBlocking {

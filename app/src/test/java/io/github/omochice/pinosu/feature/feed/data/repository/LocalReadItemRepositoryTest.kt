@@ -1,7 +1,8 @@
 package io.github.omochice.pinosu.feature.feed.data.repository
 
-import io.github.omochice.pinosu.feature.feed.data.local.ReadItemDataStoreFile
+import io.github.omochice.pinosu.feature.feed.data.local.DataStoreFile
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemStore
+import io.github.omochice.pinosu.feature.feed.data.local.ReadItemsSerializer
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
@@ -33,7 +34,7 @@ class LocalReadItemRepositoryTest {
     }
   }
 
-  private val storeFile = ReadItemDataStoreFile()
+  private val storeFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
   private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }

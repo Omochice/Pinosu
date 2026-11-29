@@ -17,7 +17,7 @@ import kotlinx.coroutines.test.runTest
 
 class ReadItemStoreTest {
 
-  private val storeFile = ReadItemDataStoreFile()
+  private val storeFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
 
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
 
