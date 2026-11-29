@@ -10,34 +10,52 @@ The issue should include the build version where the problem occurred, the steps
 
 See [steering files](./doc/steering).
 
-## Setup
+## Development environment
 
-This project uses [devbox](https://www.jetify.com/devbox).
-
-The following steps assume that devbox is installed.
-
-### Build
+Every tool, including the JDK, comes from the [Nix](https://nixos.org/) flake.
+Nix must be installed with the `nix-command` and `flakes` features enabled.
 
 ```console
-devbox run ./gradlew :app:assembleDebug
+nix develop
 ```
 
-### Test
+[direnv](https://direnv.net/) can load the same shell through `.envrc` instead, after `direnv allow`.
+Entering the shell also installs the git hooks, which run gitleaks and treefmt before a push.
+
+The Android SDK is not provided by the flake.
+Point `sdk.dir` in `local.properties` or `ANDROID_HOME` at an installed SDK.
+
+The commands below assume the dev shell.
+
+## Build
 
 ```console
-devbox run ./gradlew :app:test
+./gradlew :app:assembleDebug
 ```
 
-### Lint
+## Checks
 
 ```console
-devbox run check
+# Unit tests
+./gradlew :app:test
+
+# Lint and static analysis
+./gradlew :app:lint :app:detekt
+
+# Formatting, GitHub Actions lint, Renovate config and Git hooks
+nix flake check
 ```
 
-### Format
+## Formatting
 
 ```console
-devbox run fmt
+nix fmt
+```
+
+## Bump versionCode
+
+```console
+nix run .#version-up
 ```
 
 ## Design

@@ -4,22 +4,27 @@
 
 ### Java/Gradle Execution
 
-This project uses **devbox** for managing development dependencies including Java.
+This project uses a **Nix flake** (`flake.nix`) for managing development dependencies including Java.
 
-**IMPORTANT:** Always use `devbox run ./gradlew` to execute Gradle commands, because Java may not be available in the system PATH:
+**IMPORTANT:** Run Gradle inside the dev shell, because Java may not be available in the system PATH, and the shell sets `JAVA_HOME` to its JDK 21.
+The shell is entered with `nix develop`, or loaded by direnv through `.envrc`.
+From a shell that has not entered it, prefix each command with `nix develop --command`.
 
 ```bash
+# Enter the dev shell (or use direnv)
+nix develop
+
 # Build
-devbox run ./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug
 
 # Test
-devbox run ./gradlew :app:test
+./gradlew :app:test
 
 # Android Instrumentation Test
-devbox run ./gradlew :app:connectedDebugAndroidTest
+./gradlew :app:connectedDebugAndroidTest
 
 # Lint
-devbox run ./gradlew :app:lintDebug
+./gradlew :app:lintDebug
 ```
 
 ## Technology Stack
@@ -130,10 +135,12 @@ devbox run ./gradlew :app:lintDebug
 
 ### Development Tooling
 
-- **Code Formatting**: ktfmt (Kotlin), biome (JSON), rumdl (Markdown), tombi/toml-sort (TOML), yamlfmt (YAML), formatjson5 (JSON5), treefmt (orchestration)
+- **Code Formatting**: ktfmt (Kotlin), biome (JSON), rumdl (Markdown), tombi/toml-sort (TOML), yamlfmt (YAML), formatjson5 (JSON5), nixfmt (Nix), keep-sorted (sorted blocks in any file), treefmt (orchestration)
 - **Linting**: detekt (Kotlin static analysis), actionlint/ghalint/zizmor (GitHub Actions correctness and security), mado (Markdown linting)
 - **Spell Check**: typos for typo detection
 - **Dependency Updates**: renovate
-- **Scripts**: Managed via devbox shell scripts (`fmt`, `check`, `test`, `test:connectedAndroidTest`, `version-up`)
+- **Formatter**: `nix fmt` runs treefmt with the formatter set defined in `flake.nix`; ktfmt is pinned to 0.51 there
+- **Flake Checks**: `nix flake check` verifies formatting, GitHub Actions files, the Renovate configuration, and the git hooks
+- **Scripts**: `nix run .#version-up` increments `versionCode` in `version.json`
 
 ---
