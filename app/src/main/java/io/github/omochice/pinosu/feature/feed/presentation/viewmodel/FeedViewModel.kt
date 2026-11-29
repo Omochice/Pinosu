@@ -153,9 +153,17 @@ constructor(
    */
   fun showReadItems(shows: Boolean) {
     readItemVisibility.setShowsReadItems(shows)
-    viewModelScope.launch {
-      _uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
-    }
+    _uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
+  }
+
+  /**
+   * Switch between showing and hiding the items the user has read
+   *
+   * What is reversed is the choice in effect when this is called, not the one the screen last drew,
+   * so that two taps in a row cancel out.
+   */
+  fun toggleReadItems() {
+    showReadItems(!_uiState.value.showsReadItems)
   }
 
   private fun load(mode: FeedFetchMode) {

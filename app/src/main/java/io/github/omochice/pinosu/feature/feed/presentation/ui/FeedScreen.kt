@@ -90,7 +90,7 @@ fun FeedScreen(
               onOpenDrawer = onOpenDrawer,
               onManageSubscriptions = manageSubscriptions,
               showsReadItems = uiState.showsReadItems,
-              onShowReadItems = readCallbacks.onShowReadItems)
+              onToggleReadItems = readCallbacks.onToggleReadItems)
           pagerState?.let {
             FeedCategoryTabRow(
                 categories = uiState.categories,
@@ -195,7 +195,7 @@ private fun FeedTopBar(
     onOpenDrawer: () -> Unit,
     onManageSubscriptions: (() -> Unit)?,
     showsReadItems: Boolean,
-    onShowReadItems: (Boolean) -> Unit,
+    onToggleReadItems: () -> Unit,
 ) {
   TopAppBar(
       title = { Text(stringResource(R.string.title_feeds)) },
@@ -207,7 +207,7 @@ private fun FeedTopBar(
         }
       },
       actions = {
-        IconButton(onClick = { onShowReadItems(!showsReadItems) }) {
+        IconButton(onClick = onToggleReadItems) {
           if (showsReadItems) {
             Icon(
                 imageVector = Icons.Outlined.Visibility,

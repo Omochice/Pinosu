@@ -182,6 +182,52 @@ class FeedViewModelReadTimingTest {
     assertTrue(offered !in readItems.readItems(), "the undo of $offered was not stored")
   }
 
+  @Test
+  fun `choosing to show read items takes effect at the tap`() = runTest {
+    readItems.markRead(ITEM.key)
+    val viewModel = loadedViewModel()
+
+    viewModel.showReadItems(true)
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `two taps on the switch leave read items hidden as they were`() = runTest {
+    val viewModel = loadedViewModel()
+
+    viewModel.toggleReadItems()
+    viewModel.toggleReadItems()
+
+    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertFalse(readItemVisibility.showsReadItems())
+  }
+
+  @Test
+  fun `a tap on the switch shows read items and is remembered`() = runTest {
+    readItems.markRead(ITEM.key)
+    val viewModel = loadedViewModel()
+
+    viewModel.toggleReadItems()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertTrue(readItemVisibility.showsReadItems(), "the choice outlives the screen")
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `a tap on the switch takes effect while a marking is being stored`() = runTest {
+    val viewModel = loadedViewModel()
+    readItems.beforeStoring = CompletableDeferred()
+    viewModel.markOpened(ITEM)
+    runCurrent()
+
+    viewModel.toggleReadItems()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+  }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-03T00:00:00Z"))
     val OTHER_ITEM =

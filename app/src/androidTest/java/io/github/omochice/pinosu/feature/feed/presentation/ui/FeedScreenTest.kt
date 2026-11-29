@@ -437,42 +437,65 @@ class FeedScreenTest {
 
   @Test
   fun `the top bar offers to show read items while they are hidden`() {
+    var taps = 0
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }))
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
+        .assertDoesNotExist()
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .performClick()
+
+    assertEquals(1, taps)
+  }
+
+  @Test
+  fun `the top bar offers to hide read items while they are shown`() {
+    var taps = 0
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).copy(showsReadItems = true),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }))
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .assertDoesNotExist()
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
+        .performClick()
+
+    assertEquals(1, taps)
+  }
+
+  @Test
+  fun `two taps on the switch before the screen shows the new choice are two taps`() {
+    var taps = 0
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
       FeedScreen(
           uiState = loaded(item),
           onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
+          readCallbacks =
+              FeedReadCallbacks(
+                  onShowReadItems = { chosen.add(it) }, onToggleReadItems = { taps++ }))
     }
 
-    composeTestRule
-        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
-        .assertDoesNotExist()
-    composeTestRule
-        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
-        .performClick()
-
-    assertEquals(listOf(true), chosen)
-  }
-
-  @Test
-  fun `the top bar offers to hide read items while they are shown`() {
-    val chosen = mutableListOf<Boolean>()
-    composeTestRule.setContent {
-      FeedScreen(
-          uiState = loaded(item).copy(showsReadItems = true),
-          onRefresh = {},
-          readCallbacks = FeedReadCallbacks(onShowReadItems = { chosen.add(it) }))
+    repeat(2) {
+      composeTestRule
+          .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+          .performClick()
     }
 
-    composeTestRule
-        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
-        .assertDoesNotExist()
-    composeTestRule
-        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
-        .performClick()
-
-    assertEquals(listOf(false), chosen)
+    assertEquals(2, taps)
+    assertTrue(chosen.isEmpty(), "the switch does not ask for one choice twice: $chosen")
   }
 
   @Test
