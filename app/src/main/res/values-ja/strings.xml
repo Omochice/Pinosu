@@ -125,6 +125,12 @@
     <string name="button_add_first_feed">フィードを追加</string>
     <string name="cd_add_feed">フィードを追加</string>
     <string name="cd_remove_feed">フィードを削除</string>
+    <string name="cd_mark_feed_all_read">このフィードの記事をすべて既読にする</string>
+    <plurals name="message_feed_marked_read">
+        <item quantity="other">%d件の記事を既読にしました</item>
+    </plurals>
+    <string name="message_feed_nothing_to_mark_read">このフィードの記事はすべて既読です</string>
+    <string name="error_feed_mark_read_failed">フィードを読み込めなかったため、既読にしませんでした</string>
     <string name="dialog_title_add_feed">フィードを追加</string>
     <string name="label_feed_url">フィードまたはサイトのURL</string>
     <string name="button_add_feed">追加</string>

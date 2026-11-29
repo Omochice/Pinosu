@@ -12,6 +12,9 @@ package io.github.omochice.pinosu.feature.feed.presentation.ui
  * @property onConfirmPublicNotice Callback when the user agrees that the list is public
  * @property onDismissDialog Callback when the user closes a dialog without answering it
  * @property onMessageShown Callback once the current message has been shown
+ * @property onMarkAllRead Callback with the URL of the feed whose items the user marks read
+ * @property onMarkReadOutcomeShown Callback once the user has been told how marking a feed read
+ *   ended
  */
 data class FeedSubscriptionsCallbacks(
     val onNavigateUp: () -> Unit,
@@ -22,4 +25,6 @@ data class FeedSubscriptionsCallbacks(
     val onConfirmPublicNotice: () -> Unit,
     val onDismissDialog: () -> Unit,
     val onMessageShown: () -> Unit,
+    val onMarkAllRead: (feedUrl: String) -> Unit,
+    val onMarkReadOutcomeShown: () -> Unit,
 )

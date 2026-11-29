@@ -261,6 +261,31 @@ class FeedViewModelReadTimingTest {
     assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
   }
 
+  @Test
+  fun `items marked read from another screen are hidden once the timeline is told to reload`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
+
+        viewModel.reloadAfterOutsideChange()
+        advanceUntilIdle()
+
+        assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
+        assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+      }
+
+  @Test
+  fun `a marking undone from another screen shows its items again after the reload`() = runTest {
+    readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
+    val viewModel = loadedViewModel()
+    readItems.markUnread(setOf(OTHER_ITEM.key))
+
+    viewModel.reloadAfterOutsideChange()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+  }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-03T00:00:00Z"))
     val OTHER_ITEM =
