@@ -601,6 +601,37 @@ class FeedViewModelReadItemsTest {
         assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
       }
 
+  @Test
+  fun `choosing to show read items takes effect while the device is slow to answer`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    readItems.beforeAnswering = CompletableDeferred()
+
+    viewModel.showReadItems(true)
+    runCurrent()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `hiding read items right after opening one hides the opened item`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    viewModel.showReadItems(false)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")

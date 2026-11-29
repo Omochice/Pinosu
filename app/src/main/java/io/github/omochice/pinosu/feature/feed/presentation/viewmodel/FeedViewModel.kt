@@ -178,8 +178,7 @@ constructor(
     readItemVisibility.setShowsReadItems(shows)
     viewModelScope.launch {
       readItemsLock.withLock {
-        val read = readItems.readItems()
-        _uiState.update { it.copy(showsReadItems = shows, readItems = read, hiddenItems = read) }
+        _uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
       }
     }
   }
