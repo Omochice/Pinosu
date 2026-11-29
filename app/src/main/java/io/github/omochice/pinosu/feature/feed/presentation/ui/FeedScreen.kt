@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -238,20 +237,6 @@ private fun FeedEmpty(onAddFeed: (() -> Unit)?) {
     onAddFeed?.let { add ->
       Spacer(modifier = Modifier.height(16.dp))
       Button(onClick = add) { Text(stringResource(R.string.button_add_first_feed)) }
-    }
-  }
-}
-
-/** Centers [content] inside a scrollable list so that PullToRefreshBox still receives the pull */
-@Composable
-private fun ScrollableCenteredBox(content: @Composable () -> Unit) {
-  LazyColumn(modifier = Modifier.fillMaxSize()) {
-    item {
-      Box(
-          modifier = Modifier.fillParentMaxSize().padding(16.dp),
-          contentAlignment = Alignment.Center) {
-            content()
-          }
     }
   }
 }
