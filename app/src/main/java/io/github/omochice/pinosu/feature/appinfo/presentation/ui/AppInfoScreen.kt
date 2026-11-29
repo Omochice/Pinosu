@@ -71,17 +71,7 @@ fun AppInfoScreen(uiState: AppInfoUiState, onNavigateUp: () -> Unit) {
   Scaffold(
       snackbarHost = { SnackbarHost(snackbarHostState) },
       topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.title_app_info)) },
-            navigationIcon = {
-              IconButton(onClick = onNavigateUp) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Navigate up",
-                )
-              }
-            },
-        )
+        AppInfoTopBar(onNavigateUp = onNavigateUp)
       },
   ) { paddingValues ->
     Column(modifier = Modifier.padding(paddingValues).fillMaxSize().padding(16.dp)) {
@@ -126,6 +116,22 @@ fun AppInfoScreen(uiState: AppInfoUiState, onNavigateUp: () -> Unit) {
       )
     }
   }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppInfoTopBar(onNavigateUp: () -> Unit) {
+  TopAppBar(
+      title = { Text(stringResource(R.string.title_app_info)) },
+      navigationIcon = {
+        IconButton(onClick = onNavigateUp) {
+          Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = "Navigate up",
+          )
+        }
+      },
+  )
 }
 
 /** Displays the version label, version text, and a copy-to-clipboard button. */
