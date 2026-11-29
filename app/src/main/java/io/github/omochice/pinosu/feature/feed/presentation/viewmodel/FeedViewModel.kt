@@ -209,8 +209,7 @@ private fun toContent(timeline: FeedTimeline): FeedUiState.Content =
     if (timeline.items.isEmpty() && timeline.failedFeeds.isEmpty()) {
       FeedUiState.Content.Empty
     } else {
-      FeedUiState.Content.Loaded(
-          timeline.items.distinctBy { it.feedUrl to it.id }, timeline.failedFeeds)
+      FeedUiState.Content.Loaded(timeline.items.distinctBy(FeedItem::key), timeline.failedFeeds)
     }
 
 private fun toError(error: Throwable): FeedUiState.Content =

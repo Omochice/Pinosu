@@ -1,6 +1,7 @@
 package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -13,7 +14,7 @@ import javax.inject.Singleton
 @Singleton
 class LoadedFeedItems @Inject constructor() {
 
-  @Volatile private var itemsByKey: Map<Pair<String, String>, FeedItem> = emptyMap()
+  @Volatile private var itemsByKey: Map<FeedItemKey, FeedItem> = emptyMap()
 
   /**
    * Replace the items with those of a newly loaded timeline
@@ -21,7 +22,7 @@ class LoadedFeedItems @Inject constructor() {
    * @param items Items the timeline shows, unique by feed URL and id
    */
   fun replace(items: List<FeedItem>) {
-    itemsByKey = items.associateBy { it.feedUrl to it.id }
+    itemsByKey = items.associateBy(FeedItem::key)
   }
 
   /**
@@ -31,5 +32,5 @@ class LoadedFeedItems @Inject constructor() {
    * @param itemId Identifier of the item within its feed
    * @return The item, or null when the timeline loaded last does not hold it
    */
-  fun find(feedUrl: String, itemId: String): FeedItem? = itemsByKey[feedUrl to itemId]
+  fun find(feedUrl: String, itemId: String): FeedItem? = itemsByKey[FeedItemKey(feedUrl, itemId)]
 }
