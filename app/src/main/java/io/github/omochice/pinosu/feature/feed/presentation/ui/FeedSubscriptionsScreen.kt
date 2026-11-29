@@ -95,26 +95,14 @@ fun FeedSubscriptionsScreen(
       },
       snackbarHost = { SnackbarHost(snackbarHostState) },
   ) { paddingValues ->
-    Column(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
-      if (isWorking) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-      }
-      FeedSubscriptionsContent(
-          content = uiState.content,
-          onRetry = callbacks.onRetry,
-          onMarkAllRead = callbacks.onMarkAllRead,
-          rowActions =
-              if (isReadOnly) {
-                null
-              } else {
-                FeedRowActions(
-                    onEditCategory = { categoryDialogFeedUrl = it },
-                    onRemove = callbacks.onRemove,
-                )
-              },
-          isEnabled = !isWorking,
-      )
-    }
+    FeedSubscriptionsBody(
+        uiState = uiState,
+        callbacks = callbacks,
+        isWorking = isWorking,
+        onEditCategory =
+            { feedUrl: String -> categoryDialogFeedUrl = feedUrl }.takeIf { !isReadOnly },
+        modifier = Modifier.padding(paddingValues).fillMaxSize(),
+    )
   }
 
   if (isAddDialogOpen) {
@@ -135,6 +123,31 @@ fun FeedSubscriptionsScreen(
     )
   }
   FeedSubscriptionsDialogHost(dialog = uiState.dialog, callbacks = callbacks)
+}
+
+@Composable
+private fun FeedSubscriptionsBody(
+    uiState: FeedSubscriptionsUiState,
+    callbacks: FeedSubscriptionsCallbacks,
+    isWorking: Boolean,
+    onEditCategory: ((feedUrl: String) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier) {
+    if (isWorking) {
+      LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+    FeedSubscriptionsContent(
+        content = uiState.content,
+        onRetry = callbacks.onRetry,
+        onMarkAllRead = callbacks.onMarkAllRead,
+        rowActions =
+            onEditCategory?.let {
+              FeedRowActions(onEditCategory = it, onRemove = callbacks.onRemove)
+            },
+        isEnabled = !isWorking,
+    )
+  }
 }
 
 /** Actions offered on each subscribed feed only when the user may change the list */
