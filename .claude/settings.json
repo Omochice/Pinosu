@@ -10,8 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "devbox run fmt",
-            "timeout": 5
+            "command": "nix fmt"
           }
         ]
       }
