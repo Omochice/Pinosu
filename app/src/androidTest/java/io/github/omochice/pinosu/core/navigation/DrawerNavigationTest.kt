@@ -8,7 +8,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -20,11 +19,10 @@ class DrawerNavigationTest {
 
   private lateinit var navController: NavHostController
 
-  @BeforeTest
-  fun setUp() {
+  private fun launch(startDestination: Route = Bookmark) {
     composeTestRule.setContent {
       navController = rememberNavController()
-      NavHost(navController = navController, startDestination = Bookmark) {
+      NavHost(navController = navController, startDestination = startDestination) {
         composable<Bookmark> { Text("bookmarks") }
         composable<Feed> { Text("feeds") }
         composable<License> { Text("licenses") }
@@ -37,11 +35,17 @@ class DrawerNavigationTest {
     composeTestRule.waitForIdle()
   }
 
+  private fun popBackStack() {
+    composeTestRule.runOnIdle { navController.popBackStack() }
+    composeTestRule.waitForIdle()
+  }
+
   private inline fun <reified T : Any> NavBackStackEntry?.isAt(): Boolean =
       this?.destination?.hasRoute<T>() == true
 
   @Test
   fun `Feeds opens on top of Bookmarks so back returns to Bookmarks`() {
+    launch()
     navigateFromDrawer(Feed)
 
     assertTrue(navController.currentBackStackEntry.isAt<Feed>())
@@ -50,6 +54,7 @@ class DrawerNavigationTest {
 
   @Test
   fun `choosing Feeds again does not stack a second Feeds screen`() {
+    launch()
     navigateFromDrawer(Feed)
     navigateFromDrawer(Feed)
 
@@ -59,6 +64,7 @@ class DrawerNavigationTest {
 
   @Test
   fun `Bookmarks from Feeds returns to the existing Bookmarks screen`() {
+    launch()
     navigateFromDrawer(Feed)
     navigateFromDrawer(Bookmark)
 
@@ -68,6 +74,7 @@ class DrawerNavigationTest {
 
   @Test
   fun `Feeds from a screen opened over Feeds clears that screen`() {
+    launch()
     navigateFromDrawer(Feed)
     navigateFromDrawer(License)
     navigateFromDrawer(Feed)
@@ -78,10 +85,35 @@ class DrawerNavigationTest {
 
   @Test
   fun `other drawer entries open on top of the current screen`() {
+    launch()
     navigateFromDrawer(Feed)
     navigateFromDrawer(License)
 
     assertTrue(navController.currentBackStackEntry.isAt<License>())
     assertTrue(navController.previousBackStackEntry.isAt<Feed>())
+  }
+
+  @Test
+  fun `switching between Bookmarks and Feeds from a Feeds start returns to the existing Feeds screen`() {
+    launch(startDestination = Feed)
+
+    navigateFromDrawer(Bookmark)
+    navigateFromDrawer(Feed)
+    navigateFromDrawer(Bookmark)
+    navigateFromDrawer(Feed)
+
+    assertTrue(navController.currentBackStackEntry.isAt<Feed>())
+    assertNull(navController.previousBackStackEntry, "Feeds is the only screen left")
+  }
+
+  @Test
+  fun `back from Bookmarks returns to Feeds when Feeds is the start`() {
+    launch(startDestination = Feed)
+    navigateFromDrawer(Bookmark)
+
+    popBackStack()
+
+    assertTrue(navController.currentBackStackEntry.isAt<Feed>())
+    assertNull(navController.previousBackStackEntry, "Feeds is the only screen left")
   }
 }
