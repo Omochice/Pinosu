@@ -116,6 +116,7 @@
     <string name="error_feed_unreachable">Could not reach any of your relays to load your feed list.</string>
     <string name="error_feed_load_failed">Failed to load feeds</string>
     <string name="cd_bookmark_feed_item">Bookmark this article</string>
+    <string name="state_feed_item_read">Read</string>
     <string name="title_feed_subscriptions">Subscribed feeds</string>
     <string name="cd_manage_feed_subscriptions">Manage subscribed feeds</string>
     <string name="button_add_first_feed">Add a feed</string>

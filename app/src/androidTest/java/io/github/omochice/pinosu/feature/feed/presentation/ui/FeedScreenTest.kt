@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -110,6 +111,10 @@ class FeedScreenTest {
     val half = (screen.right - screen.left) / 2
     assertTrue(abs((tab.right - tab.left - half).value) < 1f, "$name tab was $tab")
   }
+
+  private fun onReadCard(title: String) =
+      composeTestRule.onNode(
+          hasText(title) and hasStateDescription(getTestString(R.string.state_feed_item_read)))
 
   private fun onItemImage() =
       composeTestRule.onNodeWithContentDescription("Hello feeds", useUnmergedTree = true)
@@ -282,6 +287,57 @@ class FeedScreenTest {
     composeTestRule.onNodeWithText("Hello feeds").performClick()
 
     assertEquals(item.id, opened?.id)
+  }
+
+  @Test
+  fun `card of a read item is described as read`() {
+    val unread = item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, unread).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onReadCard("Second post").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `grid card of a read item is described as read`() {
+    val unread = item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item, unread).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onReadCard("Second post").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item with the id of a read item of another feed is not described as read`() {
+    val sameIdOtherFeed = item.copy(feedUrl = "https://other.example/feed", title = "Second post")
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, sameIdOtherFeed).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    onReadCard("Second post").assertDoesNotExist()
+  }
+
+  @Test
+  fun `a read item can still be opened`() {
+    var opened: FeedItem? = null
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).copy(readItems = setOf(item.key)),
+          onRefresh = {},
+          onOpenItem = { opened = it })
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").performClick()
+
+    assertEquals(item.key, opened?.key)
   }
 
   @Test

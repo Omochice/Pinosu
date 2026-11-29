@@ -82,6 +82,7 @@ fun FeedScreen(
               loaded = loaded,
               displayMode = uiState.displayMode,
               articleImages = articleImages,
+              readItems = uiState.readItems,
               callbacks = pageCallbacks)
         }
       }

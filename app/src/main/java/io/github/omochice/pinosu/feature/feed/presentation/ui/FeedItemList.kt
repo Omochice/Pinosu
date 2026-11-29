@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
 
 /**
@@ -23,6 +24,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
  * @param loaded Timeline to show
  * @param displayMode Whether to lay the items out as a list or a grid
  * @param articleImages Image of each article link looked up so far, null for an article without one
+ * @param readItems Items the user has read, whose cards are dimmed
  * @param callbacks Callbacks for the items' interactions and their article image lookup
  */
 @Composable
@@ -30,6 +32,7 @@ internal fun FeedItems(
     loaded: FeedUiState.Content.Loaded,
     displayMode: BookmarkDisplayMode,
     articleImages: Map<String, String?>,
+    readItems: Set<FeedItemKey>,
     callbacks: FeedItemCallbacks,
 ) {
   when (displayMode) {
@@ -38,12 +41,14 @@ internal fun FeedItems(
             items = loaded.items,
             failedFeeds = loaded.failedFeeds,
             articleImages = articleImages,
+            readItems = readItems,
             callbacks = callbacks)
     BookmarkDisplayMode.Grid ->
         FeedGrid(
             items = loaded.items,
             failedFeeds = loaded.failedFeeds,
             articleImages = articleImages,
+            readItems = readItems,
             callbacks = callbacks)
   }
 }
@@ -54,6 +59,7 @@ internal fun FeedItems(
  * @param items Items to show, newest first
  * @param failedFeeds Feeds that could not be fetched, listed in a notice above the items
  * @param articleImages Image of each article link looked up so far, null for an article without one
+ * @param readItems Items the user has read, whose cards are dimmed
  * @param callbacks Callbacks for the items' interactions and their article image lookup
  */
 @Composable
@@ -61,6 +67,7 @@ private fun FeedList(
     items: List<FeedItem>,
     failedFeeds: List<FeedFetchFailure>,
     articleImages: Map<String, String?>,
+    readItems: Set<FeedItemKey>,
     callbacks: FeedItemCallbacks,
 ) {
   LazyColumn(
@@ -77,6 +84,7 @@ private fun FeedList(
             FeedItemCard(
                 item = item,
                 imageUrl = imageUrl,
+                isRead = item.key in readItems,
                 onOpen = callbacks.onOpen,
                 onBookmark = onBookmark)
           }
@@ -93,6 +101,7 @@ private fun feedItemKey(item: FeedItem): String = "${item.feedUrl}\n${item.id}"
  * @param items Items to show, newest first
  * @param failedFeeds Feeds that could not be fetched, listed in a notice across the top of the grid
  * @param articleImages Image of each article link looked up so far, null for an article without one
+ * @param readItems Items the user has read, whose cards are dimmed
  * @param callbacks Callbacks for the items' interactions and their article image lookup
  */
 @Composable
@@ -100,6 +109,7 @@ private fun FeedGrid(
     items: List<FeedItem>,
     failedFeeds: List<FeedFetchFailure>,
     articleImages: Map<String, String?>,
+    readItems: Set<FeedItemKey>,
     callbacks: FeedItemCallbacks,
 ) {
   LazyVerticalStaggeredGrid(
@@ -120,6 +130,7 @@ private fun FeedGrid(
             FeedItemGridCard(
                 item = item,
                 imageUrl = imageUrl,
+                isRead = item.key in readItems,
                 onOpen = callbacks.onOpen,
                 onBookmark = onBookmark)
           }

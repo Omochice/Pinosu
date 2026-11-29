@@ -130,6 +130,7 @@ private fun FeedTimelineDestination(
       },
       isReadOnly = isReadOnly,
       onOpenItem = { item ->
+        feedViewModel.markOpened(item)
         navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
           launchSingleTop = true
         }

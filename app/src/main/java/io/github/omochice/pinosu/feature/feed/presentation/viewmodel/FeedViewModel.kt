@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import javax.inject.Inject
@@ -16,12 +18,15 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * ViewModel for the feed timeline screen
  *
  * @param loadFeedTimeline UseCase that builds the timeline from the user's subscriptions
  * @param loadedItems Holder the shown items are handed to, so the reader can open them
+ * @param readItems Repository keeping which items the user has read
  * @param observeDisplayMode UseCase observing whether to lay the timeline out as a list or a grid
  */
 @HiltViewModel
@@ -30,6 +35,7 @@ class FeedViewModel
 constructor(
     private val loadFeedTimeline: LoadFeedTimelineUseCase,
     private val loadedItems: LoadedFeedItems,
+    private val readItems: ReadItemRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
@@ -37,6 +43,13 @@ constructor(
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
   private var loadJob: Job? = null
+
+  /**
+   * Held while the read items are read or changed together with the state showing them. Without it,
+   * a load that read them before an item was opened would publish its older answer after the item
+   * was marked, and show the item as unread.
+   */
+  private val readItemsLock = Mutex()
 
   init {
     observeDisplayMode()
@@ -78,6 +91,20 @@ constructor(
     _uiState.update { it.copy(selectedCategory = category) }
   }
 
+  /**
+   * Mark an item read because the user opened it
+   *
+   * @param item Item the user opened
+   */
+  fun markOpened(item: FeedItem) {
+    viewModelScope.launch {
+      readItemsLock.withLock {
+        readItems.markRead(item.key)
+        _uiState.update { it.copy(readItems = it.readItems + item.key) }
+      }
+    }
+  }
+
   private fun load(mode: FeedFetchMode) {
     loadJob =
         viewModelScope.launch {
@@ -85,13 +112,17 @@ constructor(
           val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
           val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
           loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
-          _uiState.update { current ->
-            val selected = current.selectedCategory?.takeIf { it in categories }
-            current.copy(
-                content = content,
-                isRefreshing = false,
-                categories = categories,
-                selectedCategory = selected)
+          readItemsLock.withLock {
+            val read = readItems.readItems()
+            _uiState.update { current ->
+              val selected = current.selectedCategory?.takeIf { it in categories }
+              current.copy(
+                  content = content,
+                  isRefreshing = false,
+                  categories = categories,
+                  selectedCategory = selected,
+                  readItems = read)
+            }
           }
         }
   }

@@ -3,6 +3,7 @@ package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 
 /**
  * UI state of the feed timeline screen
@@ -15,6 +16,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
  * @property selectedCategory Category whose tab is selected, or null for the tab showing every feed
  * @property displayMode Whether the timeline is laid out as a list or a grid, following the setting
  *   shared with the bookmark list
+ * @property readItems Items the user has read, whether or not the timeline holds them
  */
 data class FeedUiState(
     val content: Content = Content.Loading,
@@ -22,6 +24,7 @@ data class FeedUiState(
     val categories: List<String> = emptyList(),
     val selectedCategory: String? = null,
     val displayMode: BookmarkDisplayMode = BookmarkDisplayMode.List,
+    val readItems: Set<FeedItemKey> = emptySet(),
 ) {
 
   /**

@@ -112,6 +112,7 @@
     <string name="error_feed_unreachable">どのリレーにも接続できず、フィードの一覧を読み込めませんでした。</string>
     <string name="error_feed_load_failed">フィードの読み込みに失敗しました</string>
     <string name="cd_bookmark_feed_item">この記事をブックマーク</string>
+    <string name="state_feed_item_read">既読</string>
     <string name="title_feed_subscriptions">購読中のフィード</string>
     <string name="cd_manage_feed_subscriptions">購読中のフィードを管理</string>
     <string name="button_add_first_feed">フィードを追加</string>

@@ -11,6 +11,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageLookups
 import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageLookupsSerializer
+import io.github.omochice.pinosu.feature.feed.data.local.ReadItems
+import io.github.omochice.pinosu.feature.feed.data.local.ReadItemsSerializer
 import java.io.File
 import javax.inject.Singleton
 
@@ -20,6 +22,7 @@ import javax.inject.Singleton
 object FeedDataStoreModule {
 
   private const val ARTICLE_IMAGES_FILE = "feed_article_images.json"
+  private const val READ_ITEMS_FILE = "feed_read_items.json"
 
   /**
    * The file is in the no-backup directory rather than the files directory, because the lookups can
@@ -37,4 +40,20 @@ object FeedDataStoreModule {
           serializer = ArticleImageLookupsSerializer,
           corruptionHandler = ReplaceFileCorruptionHandler { ArticleImageLookups() },
           produceFile = { File(context.noBackupFilesDir, ARTICLE_IMAGES_FILE) })
+
+  /**
+   * The file is in the no-backup directory rather than the files directory, because the read items
+   * are deleted only on logout, so a backup restored onto a device where someone else logs in would
+   * hand them the read items of the user who was backed up.
+   *
+   * A corrupt file is replaced rather than reported, because showing read items as unread again
+   * costs the user less than a timeline that cannot open.
+   */
+  @Provides
+  @Singleton
+  fun provideReadItemDataStore(@ApplicationContext context: Context): DataStore<ReadItems> =
+      DataStoreFactory.create(
+          serializer = ReadItemsSerializer,
+          corruptionHandler = ReplaceFileCorruptionHandler { ReadItems() },
+          produceFile = { File(context.noBackupFilesDir, READ_ITEMS_FILE) })
 }

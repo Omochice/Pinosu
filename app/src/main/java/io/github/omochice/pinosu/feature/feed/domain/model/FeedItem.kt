@@ -34,4 +34,9 @@ data class FeedItem(
     val feedCategory: String? = null,
     val imageUrl: String? = null,
     val language: String? = null,
-)
+) {
+
+  /** Identity of this item among the items of every feed */
+  val key: FeedItemKey
+    get() = FeedItemKey(feedUrl, id)
+}
