@@ -28,7 +28,7 @@ This project was inspired by the following apps:
 
 ## Development
 
-The toolchain (JDK and development tools) comes from the [Nix](https://nixos.org/) flake; the Android SDK is not part of it.
+The toolchain (JDK, Android SDK and development tools) comes from the [Nix](https://nixos.org/) flake.
 
 ```console
 # Enter the dev shell (or use direnv)

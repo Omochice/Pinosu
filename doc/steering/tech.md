@@ -6,7 +6,7 @@
 
 This project uses a **Nix flake** (`flake.nix`) for managing development dependencies including Java.
 
-**IMPORTANT:** Run Gradle inside the dev shell, because Java may not be available in the system PATH, and the shell sets `JAVA_HOME` to its JDK 21.
+**IMPORTANT:** Run Gradle inside the dev shell, because Java may not be available in the system PATH, and the shell sets `JAVA_HOME` to its JDK 21 and `ANDROID_HOME` to its Android SDK.
 The shell is entered with `nix develop`, or loaded by direnv through `.envrc`.
 From a shell that has not entered it, prefix each command with `nix develop --command`.
 
