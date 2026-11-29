@@ -61,7 +61,10 @@ android {
   }
 
   buildTypes {
-    debug { enableAndroidTestCoverage = true }
+    debug {
+      applicationIdSuffix = ".debug"
+      enableAndroidTestCoverage = true
+    }
     release {
       isMinifyEnabled = true
       isShrinkResources = true
