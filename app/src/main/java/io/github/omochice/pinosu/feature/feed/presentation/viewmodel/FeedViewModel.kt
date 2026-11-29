@@ -20,8 +20,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * ViewModel for the feed timeline screen
@@ -38,7 +36,7 @@ class FeedViewModel
 constructor(
     private val loadFeedTimeline: LoadFeedTimelineUseCase,
     private val loadedItems: LoadedFeedItems,
-    private val readItems: ReadItemRepository,
+    readItems: ReadItemRepository,
     private val readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
@@ -49,16 +47,7 @@ constructor(
 
   private var loadJob: Job? = null
 
-  /**
-   * Held while the read items are read or changed together with the state showing them. Without it,
-   * a load that read them before an item was opened would publish its older answer after the item
-   * was marked, and show the item as unread.
-   *
-   * A change is shown before it is stored, so that the timeline answers the user without waiting
-   * for the disk, and the lock is kept until it is stored, so that a load cannot read the store in
-   * between.
-   */
-  private val readItemsLock = Mutex()
+  private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
 
   init {
     observeDisplayMode()
@@ -106,12 +95,8 @@ constructor(
    * @param item Item the user opened
    */
   fun markOpened(item: FeedItem) {
-    viewModelScope.launch {
-      readItemsLock.withLock {
-        _uiState.update { it.copy(readItems = it.readItems + item.key) }
-        readItems.markRead(item.key)
-      }
-    }
+    _uiState.update { it.copy(readItems = it.readItems + item.key) }
+    readItemWrites.markRead(item.key)
   }
 
   /**
@@ -123,17 +108,13 @@ constructor(
    * @param item Item the user marked
    */
   fun markRead(item: FeedItem) {
-    viewModelScope.launch {
-      readItemsLock.withLock {
-        _uiState.update {
-          it.copy(
-              readItems = it.readItems + item.key,
-              hiddenItems = it.hiddenItems + item.key,
-              undoableRead = item.key)
-        }
-        readItems.markRead(item.key)
-      }
+    _uiState.update {
+      it.copy(
+          readItems = it.readItems + item.key,
+          hiddenItems = it.hiddenItems + item.key,
+          undoableRead = item.key)
     }
+    readItemWrites.markRead(item.key)
   }
 
   /**
@@ -142,18 +123,14 @@ constructor(
    * @param item Item whose marking to undo
    */
   fun undoMarkRead(item: FeedItemKey) {
-    viewModelScope.launch {
-      readItemsLock.withLock {
-        if (_uiState.value.undoableRead == item) {
-          _uiState.update {
-            it.copy(
-                readItems = it.readItems - item,
-                hiddenItems = it.hiddenItems - item,
-                undoableRead = null)
-          }
-          readItems.markUnread(item)
-        }
+    if (_uiState.value.undoableRead == item) {
+      _uiState.update {
+        it.copy(
+            readItems = it.readItems - item,
+            hiddenItems = it.hiddenItems - item,
+            undoableRead = null)
       }
+      readItemWrites.markUnread(item)
     }
   }
 
@@ -177,9 +154,7 @@ constructor(
   fun showReadItems(shows: Boolean) {
     readItemVisibility.setShowsReadItems(shows)
     viewModelScope.launch {
-      readItemsLock.withLock {
-        _uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
-      }
+      _uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
     }
   }
 
@@ -190,9 +165,8 @@ constructor(
           val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
           val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
           loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
-          readItemsLock.withLock {
-            timeline.onSuccess { readItems.forgetDeparted(it) }
-            val read = readItems.readItems()
+          timeline.onSuccess { readItemWrites.forgetDeparted(it) }
+          readItemWrites.whenStored { read ->
             _uiState.update { current ->
               val selected = current.selectedCategory?.takeIf { it in categories }
               current.copy(
