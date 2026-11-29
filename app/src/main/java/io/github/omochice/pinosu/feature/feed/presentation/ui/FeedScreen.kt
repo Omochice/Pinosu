@@ -80,22 +80,6 @@ fun FeedScreen(
           onMarkRead = readCallbacks.onMarkRead,
           onLoadArticleImage = onLoadArticleImage)
 
-  val showContent: @Composable (FeedUiState.Content, FeedItemCallbacks) -> Unit =
-      { content, pageCallbacks ->
-        FeedContent(
-            content = content,
-            onRetry = onRefresh,
-            onAddFeed = manageSubscriptions,
-            onShowAllItems = { readCallbacks.onShowReadItems(true) }) { loaded ->
-              FeedItems(
-                  loaded = loaded,
-                  displayMode = uiState.displayMode,
-                  articleImages = articleImages,
-                  readItems = uiState.readItems,
-                  callbacks = pageCallbacks)
-            }
-      }
-
   val pagerState =
       rememberFeedCategoryPagerState(
           categories = uiState.categories, selectedCategory = uiState.selectedCategory)
@@ -125,7 +109,18 @@ fun FeedScreen(
                   uiState = uiState,
                   pagerState = pagerState,
                   onSelectCategory = onSelectCategory) { content, isShown ->
-                    showContent(content, callbacks.forPage(isShown))
+                    FeedContent(
+                        content = content,
+                        onRetry = onRefresh,
+                        onAddFeed = manageSubscriptions,
+                        onShowAllItems = { readCallbacks.onShowReadItems(true) }) { loaded ->
+                          FeedItems(
+                              loaded = loaded,
+                              displayMode = uiState.displayMode,
+                              articleImages = articleImages,
+                              readItems = uiState.readItems,
+                              callbacks = callbacks.forPage(isShown))
+                        }
                   }
             }
       }
