@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.core.nip.nip65.Nip65RelayListFetcherImpl
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.settings.domain.model.LanguageMode
+import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
 import io.github.omochice.pinosu.feature.settings.domain.model.ThemeMode
 import io.github.omochice.pinosu.feature.settings.domain.usecase.SettingsUseCases
 import javax.inject.Inject
@@ -20,7 +21,7 @@ import kotlinx.coroutines.flow.update
  * ViewModel for Settings screen.
  *
  * Manages settings state and handles settings updates. Observes display mode, theme mode, language
- * mode, and bootstrap relay changes for reactive UI updates.
+ * mode, bootstrap relay, client tag, and startup screen changes for reactive UI updates.
  */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val useCases: SettingsUseCases) : ViewModel() {
@@ -54,6 +55,11 @@ class SettingsViewModel @Inject constructor(private val useCases: SettingsUseCas
     useCases
         .observeClientTagEnabled()
         .onEach { enabled -> _uiState.update { it.copy(clientTagEnabled = enabled) } }
+        .launchIn(viewModelScope)
+
+    useCases
+        .observeStartupScreen()
+        .onEach { screen -> _uiState.update { it.copy(startupScreen = screen) } }
         .launchIn(viewModelScope)
   }
 
@@ -111,6 +117,15 @@ class SettingsViewModel @Inject constructor(private val useCases: SettingsUseCas
    */
   fun setClientTagEnabled(enabled: Boolean) {
     useCases.setClientTagEnabled(enabled)
+  }
+
+  /**
+   * Update startup screen preference.
+   *
+   * @param screen Screen to open the app on
+   */
+  fun setStartupScreen(screen: StartupScreen) {
+    useCases.setStartupScreen(screen)
   }
 
   /** Reset bootstrap relays to the default set. */

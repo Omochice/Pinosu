@@ -51,6 +51,7 @@
     <string name="settings_display_mode">表示</string>
     <string name="display_mode_list">リスト</string>
     <string name="display_mode_grid">グリッド</string>
+    <string name="settings_startup_screen">起動時の画面</string>
     <string name="settings_theme_mode">テーマ</string>
     <string name="theme_mode_system">システム設定に従う</string>
     <string name="theme_mode_light">ライト</string>

@@ -549,6 +549,9 @@ fun PinosuApp(
                     onResetBootstrapRelays = { settingsViewModel.resetBootstrapRelays() },
                     onClientTagEnabledChange = { enabled ->
                       settingsViewModel.setClientTagEnabled(enabled)
+                    },
+                    onStartupScreenChange = { screen ->
+                      settingsViewModel.setStartupScreen(screen)
                     })
               }
         }

@@ -2,6 +2,7 @@ package io.github.omochice.pinosu.feature.settings.presentation.viewmodel
 
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.settings.domain.model.LanguageMode
+import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
 import io.github.omochice.pinosu.feature.settings.domain.model.ThemeMode
 
 /**
@@ -12,6 +13,7 @@ import io.github.omochice.pinosu.feature.settings.domain.model.ThemeMode
  * @property languageMode Current language mode preference
  * @property bootstrapRelays User-configured bootstrap relay URLs
  * @property clientTagEnabled Whether to include NIP-89 client tag in published events
+ * @property startupScreen Screen the app opens on
  */
 data class SettingsUiState(
     val displayMode: BookmarkDisplayMode = BookmarkDisplayMode.List,
@@ -19,4 +21,5 @@ data class SettingsUiState(
     val languageMode: LanguageMode = LanguageMode.System,
     val bootstrapRelays: Set<String> = emptySet(),
     val clientTagEnabled: Boolean = true,
+    val startupScreen: StartupScreen = StartupScreen.Bookmarks,
 )
