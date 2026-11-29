@@ -8,7 +8,6 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionLoadR
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
-import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import io.mockk.coEvery
@@ -627,7 +626,9 @@ class FeedViewModelTest {
     advanceUntilIdle()
 
     assertEquals(
-        listOf(Presence(setOf(ITEM.key, OTHER_ITEM.key), setOf("https://broken.example/feed"))),
+        listOf(
+            FakeReadItemRepository.Presence(
+                setOf(ITEM.key, OTHER_ITEM.key), setOf("https://broken.example/feed"))),
         readItems.presences)
   }
 
@@ -654,43 +655,6 @@ class FeedViewModelTest {
     advanceUntilIdle()
 
     assertEquals(emptyList(), readItems.presences)
-  }
-
-  /** What a loaded timeline told about its feeds */
-  private data class Presence(val present: Set<FeedItemKey>, val failedFeedUrls: Set<String>)
-
-  /** Read items kept in memory, standing for the ones the device keeps */
-  private class FakeReadItemRepository : ReadItemRepository {
-
-    private var read = emptySet<FeedItemKey>()
-
-    /** Completed by the test to let the next [readItems] answer with what was read before it */
-    var beforeAnswering: CompletableDeferred<Unit>? = null
-
-    /** Every [forgetDeparted] call so far */
-    val presences = mutableListOf<Presence>()
-
-    /** Whether [forgetDeparted] forgets at once every read item that is not present */
-    var forgetsAbsentItems = false
-
-    override suspend fun readItems(): Set<FeedItemKey> {
-      val answer = read
-      beforeAnswering?.await()
-      return answer
-    }
-
-    override suspend fun markRead(item: FeedItemKey) {
-      read = read + item
-    }
-
-    override suspend fun forgetDeparted(present: Set<FeedItemKey>, failedFeedUrls: Set<String>) {
-      presences += Presence(present, failedFeedUrls)
-      if (forgetsAbsentItems) read = read intersect present
-    }
-
-    fun forgetEverything() {
-      read = emptySet()
-    }
   }
 
   private companion object {
