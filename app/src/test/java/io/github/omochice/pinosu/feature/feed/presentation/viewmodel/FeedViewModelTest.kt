@@ -40,6 +40,7 @@ class FeedViewModelTest {
   private lateinit var loadFeedTimeline: LoadFeedTimelineUseCase
   private lateinit var loadedItems: LoadedFeedItems
   private lateinit var readItems: FakeReadItemRepository
+  private lateinit var readItemVisibility: FakeReadItemVisibilityRepository
   private val displayMode = MutableStateFlow(BookmarkDisplayMode.List)
   private val observeDisplayMode = mockk<ObserveDisplayModeUseCase>()
 
@@ -51,6 +52,7 @@ class FeedViewModelTest {
     loadFeedTimeline = mockk()
     loadedItems = LoadedFeedItems()
     readItems = FakeReadItemRepository()
+    readItemVisibility = FakeReadItemVisibilityRepository()
     every { observeDisplayMode() } returns displayMode
   }
 
@@ -60,7 +62,8 @@ class FeedViewModelTest {
   }
 
   private fun createViewModel() =
-      FeedViewModel(loadFeedTimeline, loadedItems, readItems, observeDisplayMode)
+      FeedViewModel(
+          loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
 
   @Test
   fun `shows loading until the first load completes`() = runTest {

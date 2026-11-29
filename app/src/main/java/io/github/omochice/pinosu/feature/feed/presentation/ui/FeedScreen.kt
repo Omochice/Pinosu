@@ -11,6 +11,8 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.RssFeed
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +54,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
  *   one; shown for items whose feed gives them no image
  * @param onLoadArticleImage Called with the link of a shown item whose feed gives it no image;
  *   cancelled when the item leaves the screen
+ * @param onShowReadItems Callback with whether the user asks for read items to be shown
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +69,7 @@ fun FeedScreen(
     onSelectCategory: (String?) -> Unit = {},
     articleImages: Map<String, String?> = emptyMap(),
     onLoadArticleImage: suspend (link: String) -> Unit = {},
+    onShowReadItems: (Boolean) -> Unit = {},
 ) {
   val manageSubscriptions = if (isReadOnly) null else onManageSubscriptions
 
@@ -77,15 +81,18 @@ fun FeedScreen(
 
   val showContent: @Composable (FeedUiState.Content, FeedItemCallbacks) -> Unit =
       { content, pageCallbacks ->
-        FeedContent(content = content, onRetry = onRefresh, onAddFeed = manageSubscriptions) {
-            loaded ->
-          FeedItems(
-              loaded = loaded,
-              displayMode = uiState.displayMode,
-              articleImages = articleImages,
-              readItems = uiState.readItems,
-              callbacks = pageCallbacks)
-        }
+        FeedContent(
+            content = content,
+            onRetry = onRefresh,
+            onAddFeed = manageSubscriptions,
+            onShowAllItems = { onShowReadItems(true) }) { loaded ->
+              FeedItems(
+                  loaded = loaded,
+                  displayMode = uiState.displayMode,
+                  articleImages = articleImages,
+                  readItems = uiState.readItems,
+                  callbacks = pageCallbacks)
+            }
       }
 
   val pagerState =
@@ -95,7 +102,11 @@ fun FeedScreen(
   Scaffold(
       topBar = {
         Column {
-          FeedTopBar(onOpenDrawer = onOpenDrawer, onManageSubscriptions = manageSubscriptions)
+          FeedTopBar(
+              onOpenDrawer = onOpenDrawer,
+              onManageSubscriptions = manageSubscriptions,
+              showsReadItems = uiState.showsReadItems,
+              onShowReadItems = onShowReadItems)
           pagerState?.let {
             FeedCategoryTabRow(
                 categories = uiState.categories,
@@ -136,23 +147,31 @@ private fun FeedPages(
     page: @Composable (content: FeedUiState.Content, isShown: Boolean) -> Unit,
 ) {
   if (pagerState == null) {
-    page(uiState.content, true)
+    page(rememberContent(uiState, category = null), true)
   } else {
     FeedCategoryPager(
         pagerState = pagerState,
         categories = uiState.categories,
         selectedCategory = uiState.selectedCategory,
         onSelect = onSelectCategory) { category, isShown ->
-          page(remember(uiState.content, category) { uiState.contentIn(category) }, isShown)
+          page(rememberContent(uiState, category), isShown)
         }
   }
 }
+
+/** What the tab of [category] shows, worked out again only when something it depends on changes */
+@Composable
+private fun rememberContent(uiState: FeedUiState, category: String?): FeedUiState.Content =
+    remember(uiState.content, uiState.hiddenItems, uiState.showsReadItems, category) {
+      uiState.contentIn(category)
+    }
 
 @Composable
 private fun FeedContent(
     content: FeedUiState.Content,
     onRetry: () -> Unit,
     onAddFeed: (() -> Unit)?,
+    onShowAllItems: () -> Unit,
     loaded: @Composable (FeedUiState.Content.Loaded) -> Unit,
 ) {
   when (content) {
@@ -163,13 +182,23 @@ private fun FeedContent(
     FeedUiState.Content.Empty -> ScrollableCenteredBox { FeedEmpty(onAddFeed = onAddFeed) }
     is FeedUiState.Content.Error ->
         ScrollableCenteredBox { FeedError(reason = content.reason, onRetry = onRetry) }
-    is FeedUiState.Content.Loaded -> loaded(content)
+    is FeedUiState.Content.Loaded ->
+        if (content.isAllRead) {
+          FeedAllRead(failedFeeds = content.failedFeeds, onShowAllItems = onShowAllItems)
+        } else {
+          loaded(content)
+        }
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedTopBar(onOpenDrawer: () -> Unit, onManageSubscriptions: (() -> Unit)?) {
+private fun FeedTopBar(
+    onOpenDrawer: () -> Unit,
+    onManageSubscriptions: (() -> Unit)?,
+    showsReadItems: Boolean,
+    onShowReadItems: (Boolean) -> Unit,
+) {
   TopAppBar(
       title = { Text(stringResource(R.string.title_feeds)) },
       navigationIcon = {
@@ -180,6 +209,17 @@ private fun FeedTopBar(onOpenDrawer: () -> Unit, onManageSubscriptions: (() -> U
         }
       },
       actions = {
+        IconButton(onClick = { onShowReadItems(!showsReadItems) }) {
+          if (showsReadItems) {
+            Icon(
+                imageVector = Icons.Outlined.Visibility,
+                contentDescription = stringResource(R.string.cd_hide_read_feed_items))
+          } else {
+            Icon(
+                imageVector = Icons.Outlined.VisibilityOff,
+                contentDescription = stringResource(R.string.cd_show_read_feed_items))
+          }
+        }
         onManageSubscriptions?.let { manage ->
           IconButton(onClick = manage) {
             Icon(

@@ -7,6 +7,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
+import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import javax.inject.Inject
@@ -27,6 +28,7 @@ import kotlinx.coroutines.sync.withLock
  * @param loadFeedTimeline UseCase that builds the timeline from the user's subscriptions
  * @param loadedItems Holder the shown items are handed to, so the reader can open them
  * @param readItems Repository keeping which items the user has read
+ * @param readItemVisibility Repository remembering whether the timeline shows read items
  * @param observeDisplayMode UseCase observing whether to lay the timeline out as a list or a grid
  */
 @HiltViewModel
@@ -36,10 +38,12 @@ constructor(
     private val loadFeedTimeline: LoadFeedTimelineUseCase,
     private val loadedItems: LoadedFeedItems,
     private val readItems: ReadItemRepository,
+    private val readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
-  private val _uiState = MutableStateFlow(FeedUiState())
+  private val _uiState =
+      MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems()))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
   private var loadJob: Job? = null
@@ -105,6 +109,24 @@ constructor(
     }
   }
 
+  /**
+   * Choose whether the timeline shows the items the user has read, and remember the choice
+   *
+   * Items read since the timeline loaded stop being kept in place: they are hidden whenever read
+   * items are hidden.
+   *
+   * @param shows Whether the timeline shows read items
+   */
+  fun showReadItems(shows: Boolean) {
+    readItemVisibility.setShowsReadItems(shows)
+    viewModelScope.launch {
+      readItemsLock.withLock {
+        val read = readItems.readItems()
+        _uiState.update { it.copy(showsReadItems = shows, readItems = read, hiddenItems = read) }
+      }
+    }
+  }
+
   private fun load(mode: FeedFetchMode) {
     loadJob =
         viewModelScope.launch {
@@ -122,7 +144,8 @@ constructor(
                   isRefreshing = false,
                   categories = categories,
                   selectedCategory = selected,
-                  readItems = read)
+                  readItems = read,
+                  hiddenItems = read)
             }
           }
         }

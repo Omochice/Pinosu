@@ -8,8 +8,8 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 /**
  * UI state of the feed timeline screen
  *
- * @property content What the timeline shows under the tab showing every feed; [contentIn] narrows
- *   it to the tab of a category
+ * @property content The timeline as loaded, with every item whether read or not; [contentIn] gives
+ *   what a tab shows of it
  * @property isRefreshing Whether a pull-to-refresh reload is running over [content]
  * @property categories Names of the category tabs that follow the tab showing every feed, in the
  *   order to show them
@@ -17,6 +17,10 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  * @property displayMode Whether the timeline is laid out as a list or a grid, following the setting
  *   shared with the bookmark list
  * @property readItems Items the user has read, whether or not the timeline holds them
+ * @property showsReadItems Whether the tabs show the items the user has read
+ * @property hiddenItems Items the tabs leave out unless [showsReadItems]: the items that were read
+ *   when the timeline last loaded or [showsReadItems] last changed, so that an item read since
+ *   stays where the user left it
  */
 data class FeedUiState(
     val content: Content = Content.Loading,
@@ -25,6 +29,8 @@ data class FeedUiState(
     val selectedCategory: String? = null,
     val displayMode: BookmarkDisplayMode = BookmarkDisplayMode.List,
     val readItems: Set<FeedItemKey> = emptySet(),
+    val showsReadItems: Boolean = false,
+    val hiddenItems: Set<FeedItemKey> = emptySet(),
 ) {
 
   /**
@@ -33,12 +39,16 @@ data class FeedUiState(
    * @param category Category of the tab, or null for the tab showing every feed
    */
   fun contentIn(category: String?): Content =
-      if (category == null || content !is Content.Loaded) {
+      if (content !is Content.Loaded) {
         content
       } else {
+        val items = content.items.filter { category == null || it.feedCategory == category }
+        val shown = if (showsReadItems) items else items.filterNot { it.key in hiddenItems }
         Content.Loaded(
-            items = content.items.filter { it.feedCategory == category },
-            failedFeeds = content.failedFeeds.filter { it.feedCategory == category })
+            items = shown,
+            failedFeeds =
+                content.failedFeeds.filter { category == null || it.feedCategory == category },
+            isAllRead = items.isNotEmpty() && shown.isEmpty())
       }
 
   /** What the timeline shows */
@@ -55,8 +65,14 @@ data class FeedUiState(
      *
      * @property items Items newest first
      * @property failedFeeds Subscribed feeds that could not be fetched
+     * @property isAllRead Whether there are items but none is shown because the user has read them
+     *   all
      */
-    data class Loaded(val items: List<FeedItem>, val failedFeeds: List<FeedFetchFailure>) : Content
+    data class Loaded(
+        val items: List<FeedItem>,
+        val failedFeeds: List<FeedFetchFailure>,
+        val isAllRead: Boolean = false,
+    ) : Content
 
     /**
      * The timeline could not be built at all

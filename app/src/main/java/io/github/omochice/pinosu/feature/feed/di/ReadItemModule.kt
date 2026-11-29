@@ -5,7 +5,9 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.omochice.pinosu.feature.feed.data.repository.LocalReadItemRepository
+import io.github.omochice.pinosu.feature.feed.data.repository.LocalReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
+import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
 
 /** Hilt module for which feed items the user has read */
 @Module
@@ -13,4 +15,7 @@ import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemReposito
 interface ReadItemModule {
 
   @Binds fun bindReadItemRepository(impl: LocalReadItemRepository): ReadItemRepository
+
+  @Binds
+  fun bindReadItemVisibility(impl: LocalReadItemVisibilityRepository): ReadItemVisibilityRepository
 }

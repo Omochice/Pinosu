@@ -83,6 +83,9 @@ class FeedScreenTest {
           link = "https://art.example/gallery",
           feedCategory = "Art")
 
+  private val secondItem =
+      item.copy(id = "2", title = "Second post", link = "https://blog.example/2")
+
   private val categorized
     get() =
         loaded(newsItem, techItem, artItem, item).copy(categories = listOf("News", "Tech", "Art"))
@@ -110,6 +113,12 @@ class FeedScreenTest {
     val tab = onTab(name).getUnclippedBoundsInRoot()
     val half = (screen.right - screen.left) / 2
     assertTrue(abs((tab.right - tab.left - half).value) < 1f, "$name tab was $tab")
+  }
+
+  /** This state after a load that found [read] already read */
+  private fun FeedUiState.hiding(vararg read: FeedItem): FeedUiState {
+    val keys = read.map { it.key }.toSet()
+    return copy(readItems = keys, hiddenItems = keys)
   }
 
   private fun onReadCard(title: String) =
@@ -338,6 +347,220 @@ class FeedScreenTest {
     composeTestRule.onNodeWithText("Hello feeds").performClick()
 
     assertEquals(item.key, opened?.key)
+  }
+
+  @Test
+  fun `a hidden item is not shown`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, secondItem).hiding(item), onRefresh = {})
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `a hidden item is not shown in grid mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = grid(item, secondItem).hiding(item), onRefresh = {})
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `a read item is shown as read when read items are shown`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item).copy(showsReadItems = true),
+          onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Second post").assertIsDisplayed()
+  }
+
+  @Test
+  fun `an item read since the timeline loaded stays shown as read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).copy(readItems = setOf(item.key)), onRefresh = {})
+    }
+
+    onReadCard("Hello feeds").assertIsDisplayed()
+  }
+
+  @Test
+  fun `the top bar offers to show read items while they are hidden`() {
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, onShowReadItems = { chosen.add(it) })
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
+        .assertDoesNotExist()
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .performClick()
+
+    assertEquals(listOf(true), chosen)
+  }
+
+  @Test
+  fun `the top bar offers to hide read items while they are shown`() {
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).copy(showsReadItems = true),
+          onRefresh = {},
+          onShowReadItems = { chosen.add(it) })
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .assertDoesNotExist()
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_hide_read_feed_items))
+        .performClick()
+
+    assertEquals(listOf(false), chosen)
+  }
+
+  @Test
+  fun `read items can be shown in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_show_read_feed_items))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `a timeline whose every item is read says so and offers to show all articles`() {
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item).hiding(item), onRefresh = {}, onShowReadItems = { chosen.add(it) })
+    }
+
+    composeTestRule.onNodeWithText("Hello feeds").assertDoesNotExist()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.message_no_feeds)).assertDoesNotExist()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.button_add_first_feed))
+        .assertDoesNotExist()
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.button_show_all_feed_items))
+        .performClick()
+
+    assertEquals(listOf(true), chosen)
+  }
+
+  @Test
+  fun `a grid whose every item is read says so and offers to show all articles`() {
+    val chosen = mutableListOf<Boolean>()
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = grid(item).hiding(item), onRefresh = {}, onShowReadItems = { chosen.add(it) })
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsDisplayed()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.button_show_all_feed_items))
+        .performClick()
+
+    assertEquals(listOf(true), chosen)
+  }
+
+  @Test
+  fun `feeds that failed are still listed above the all read notice`() {
+    val failure = FeedFetchFailure("https://broken.example/feed", IOException("timeout"))
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, failedFeeds = listOf(failure)).hiding(item), onRefresh = {})
+    }
+
+    val notice = composeTestRule.onNodeWithText("https://broken.example/feed").getBoundsInRoot()
+    val allRead =
+        composeTestRule
+            .onNodeWithText(getTestString(R.string.message_feed_all_read))
+            .assertIsDisplayed()
+            .getBoundsInRoot()
+    assertTrue(notice.bottom <= allRead.top, "notice  should be above ")
+  }
+
+  @Test
+  fun `a timeline with an unread item left does not say that all is read`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item, secondItem).hiding(item), onRefresh = {})
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertDoesNotExist()
+  }
+
+  @Test
+  fun `only the page of the category whose every item is read says so`() {
+    var uiState by mutableStateOf(categorized.hiding(techItem))
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = uiState,
+          onRefresh = {},
+          onSelectCategory = { uiState = uiState.copy(selectedCategory = it) })
+    }
+
+    composeTestRule.onNodeWithText("Election results").assertIsDisplayed()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsNotDisplayed()
+
+    onTab("Tech").performClick()
+    composeTestRule.waitForIdle()
+
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun `a category page without any item does not say that all is read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState =
+              loaded(item)
+                  .hiding(item)
+                  .copy(categories = listOf("Quiet"), selectedCategory = "Quiet"),
+          onRefresh = {})
+    }
+
+    composeTestRule.onNodeWithText("Quiet").assertIsSelected()
+    composeTestRule
+        .onNodeWithText(getTestString(R.string.message_feed_all_read))
+        .assertIsNotDisplayed()
+  }
+
+  @Test
+  fun `pulling down on the all read notice refreshes the timeline`() {
+    var refreshed = false
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item).hiding(item), onRefresh = { refreshed = true })
+    }
+
+    composeTestRule.onRoot().performTouchInput {
+      swipeDown(startY = height * PULL_START_FRACTION, endY = bottom)
+    }
+    composeTestRule.waitForIdle()
+
+    assertTrue(refreshed, "pulling down should refresh")
   }
 
   @Test

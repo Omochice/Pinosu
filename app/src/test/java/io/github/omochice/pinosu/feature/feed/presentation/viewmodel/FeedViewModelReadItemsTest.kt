@@ -1,0 +1,332 @@
+package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
+
+import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
+import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import java.io.IOException
+import java.time.Instant
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+
+/** What the timeline shows of the items the user has read */
+@OptIn(ExperimentalCoroutinesApi::class)
+class FeedViewModelReadItemsTest {
+
+  private val loadFeedTimeline = mockk<LoadFeedTimelineUseCase>()
+  private val loadedItems = LoadedFeedItems()
+  private val readItems = FakeReadItemRepository()
+  private val readItemVisibility = FakeReadItemVisibilityRepository()
+  private val observeDisplayMode = mockk<ObserveDisplayModeUseCase>()
+
+  @BeforeTest
+  fun setup() {
+    Dispatchers.setMain(StandardTestDispatcher())
+    every { observeDisplayMode() } returns MutableStateFlow(BookmarkDisplayMode.List)
+  }
+
+  @AfterTest
+  fun tearDown() {
+    Dispatchers.resetMain()
+  }
+
+  private fun createViewModel() =
+      FeedViewModel(
+          loadFeedTimeline, loadedItems, readItems, readItemVisibility, observeDisplayMode)
+
+  private fun shownIn(viewModel: FeedViewModel, category: String? = null): List<FeedItem> =
+      (viewModel.uiState.value.contentIn(category) as FeedUiState.Content.Loaded).items
+
+  @Test
+  fun `items read before the timeline loads are hidden`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `the reader can open an item the timeline hides`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+
+    createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(ITEM, loadedItems.find(ITEM.feedUrl, ITEM.id))
+  }
+
+  @Test
+  fun `an item opened after the load stays shown until the timeline loads again`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "shown, but as read")
+
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `an opened item is hidden once the timeline reloads after a subscription change`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    viewModel.reloadAfterSubscriptionChange()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `read items are hidden when the user never chose to see them`() = runTest {
+    val pending = CompletableDeferred<Result<FeedTimeline>>()
+    coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
+
+    val viewModel = createViewModel()
+    runCurrent()
+
+    assertFalse(viewModel.uiState.value.showsReadItems)
+  }
+
+  @Test
+  fun `the remembered choice to show read items applies before the first load ends`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    val pending = CompletableDeferred<Result<FeedTimeline>>()
+    coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
+
+    val viewModel = createViewModel()
+    runCurrent()
+
+    assertTrue(viewModel.uiState.value.showsReadItems, "known while still loading")
+  }
+
+  @Test
+  fun `a timeline showing read items keeps the items read before it loaded`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `choosing to show read items brings them back and is remembered`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.showReadItems(true)
+    advanceUntilIdle()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertTrue(readItemVisibility.showsReadItems(), "the choice outlives the screen")
+    coVerify(exactly = 1) { loadFeedTimeline(any()) }
+  }
+
+  @Test
+  fun `choosing to hide read items again is remembered`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.showReadItems(false)
+    advanceUntilIdle()
+
+    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertFalse(readItemVisibility.showsReadItems())
+  }
+
+  @Test
+  fun `hiding read items again hides the items opened while they were shown`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    viewModel.showReadItems(false)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `showing and hiding read items hides the items opened since the load`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    viewModel.showReadItems(true)
+    viewModel.showReadItems(false)
+    advanceUntilIdle()
+
+    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `the choice to show read items survives a refresh`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.showReadItems(true)
+    advanceUntilIdle()
+
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `a timeline whose every item is read is all read rather than empty`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedUiState.Content.Loaded(emptyList(), emptyList(), isAllRead = true),
+        viewModel.uiState.value.contentIn(null))
+  }
+
+  @Test
+  fun `a timeline with an unread item left is not all read`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
+        viewModel.uiState.value.contentIn(null))
+  }
+
+  @Test
+  fun `a timeline showing its read items is not all read`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList()))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
+        viewModel.uiState.value.contentIn(null))
+  }
+
+  @Test
+  fun `only the tab whose every item is read is all read`() = runTest {
+    readItems.markRead(TECH_ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(
+        FeedUiState.Content.Loaded(emptyList(), listOf(TECH_FAILURE), isAllRead = true),
+        state.contentIn("Tech"),
+        "the failure of the tab stays next to the all read notice")
+    assertEquals(
+        FeedUiState.Content.Loaded(listOf(NEWS_ITEM), emptyList()), state.contentIn("News"))
+    assertEquals(
+        FeedUiState.Content.Loaded(listOf(NEWS_ITEM, ITEM), listOf(TECH_FAILURE)),
+        state.contentIn(null))
+  }
+
+  @Test
+  fun `a category without items is not all read`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM), emptyList(), categories = listOf("Quiet")))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedUiState.Content.Loaded(emptyList(), emptyList()),
+        viewModel.uiState.value.contentIn("Quiet"))
+  }
+
+  private companion object {
+    val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
+    val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")
+    val TECH_ITEM =
+        ITEM.copy(
+            id = "t", feedUrl = "https://tech.example/feed", title = "Tech", feedCategory = "Tech")
+    val NEWS_ITEM =
+        ITEM.copy(
+            id = "n", feedUrl = "https://news.example/feed", title = "News", feedCategory = "News")
+    val TECH_FAILURE =
+        FeedFetchFailure("https://broken-tech.example/feed", IOException("timeout"), "Tech")
+    val CATEGORIZED =
+        FeedTimeline(
+            items = listOf(TECH_ITEM, NEWS_ITEM, ITEM),
+            failedFeeds = listOf(TECH_FAILURE),
+            categories = listOf("Tech", "News"))
+  }
+}

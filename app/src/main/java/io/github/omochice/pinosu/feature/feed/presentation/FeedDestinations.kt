@@ -137,7 +137,8 @@ private fun FeedTimelineDestination(
       },
       onSelectCategory = feedViewModel::selectCategory,
       articleImages = articleImages,
-      onLoadArticleImage = articleImageViewModel::load)
+      onLoadArticleImage = articleImageViewModel::load,
+      onShowReadItems = feedViewModel::showReadItems)
 }
 
 @Composable
