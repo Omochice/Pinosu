@@ -184,12 +184,9 @@ private fun FeedContent(
     FeedUiState.Content.Empty -> ScrollableCenteredBox { FeedEmpty(onAddFeed = onAddFeed) }
     is FeedUiState.Content.Error ->
         ScrollableCenteredBox { FeedError(reason = content.reason, onRetry = onRetry) }
-    is FeedUiState.Content.Loaded ->
-        if (content.isAllRead) {
-          FeedAllRead(failedFeeds = content.failedFeeds, onShowAllItems = onShowAllItems)
-        } else {
-          loaded(content)
-        }
+    is FeedUiState.Content.Loaded -> loaded(content)
+    is FeedUiState.Content.AllRead ->
+        FeedAllRead(failedFeeds = content.failedFeeds, onShowAllItems = onShowAllItems)
   }
 }
 

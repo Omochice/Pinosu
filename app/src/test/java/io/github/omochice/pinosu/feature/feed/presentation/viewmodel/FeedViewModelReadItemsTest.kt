@@ -245,9 +245,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    assertEquals(
-        FeedUiState.Content.Loaded(emptyList(), emptyList(), isAllRead = true),
-        viewModel.uiState.value.contentIn(null))
+    assertEquals(FeedUiState.Content.AllRead(emptyList()), viewModel.uiState.value.contentIn(null))
   }
 
   @Test
@@ -289,7 +287,7 @@ class FeedViewModelReadItemsTest {
 
     val state = viewModel.uiState.value
     assertEquals(
-        FeedUiState.Content.Loaded(emptyList(), listOf(TECH_FAILURE), isAllRead = true),
+        FeedUiState.Content.AllRead(listOf(TECH_FAILURE)),
         state.contentIn("Tech"),
         "the failure of the tab stays next to the all read notice")
     assertEquals(
@@ -354,9 +352,7 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
 
     val state = viewModel.uiState.value
-    assertEquals(
-        FeedUiState.Content.Loaded(emptyList(), listOf(TECH_FAILURE), isAllRead = true),
-        state.contentIn("Tech"))
+    assertEquals(FeedUiState.Content.AllRead(listOf(TECH_FAILURE)), state.contentIn("Tech"))
     assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(viewModel))
   }
 

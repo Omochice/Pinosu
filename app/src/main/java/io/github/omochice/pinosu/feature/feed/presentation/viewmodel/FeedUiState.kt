@@ -47,11 +47,13 @@ data class FeedUiState(
       } else {
         val items = content.items.filter { category == null || it.feedCategory == category }
         val shown = if (showsReadItems) items else items.filterNot { it.key in hiddenItems }
-        Content.Loaded(
-            items = shown,
-            failedFeeds =
-                content.failedFeeds.filter { category == null || it.feedCategory == category },
-            isAllRead = items.isNotEmpty() && shown.isEmpty())
+        val failedFeeds =
+            content.failedFeeds.filter { category == null || it.feedCategory == category }
+        if (items.isNotEmpty() && shown.isEmpty()) {
+          Content.AllRead(failedFeeds)
+        } else {
+          Content.Loaded(shown, failedFeeds)
+        }
       }
 
   /** What the timeline shows */
@@ -68,14 +70,15 @@ data class FeedUiState(
      *
      * @property items Items newest first
      * @property failedFeeds Subscribed feeds that could not be fetched
-     * @property isAllRead Whether there are items but none is shown because the user has read them
-     *   all
      */
-    data class Loaded(
-        val items: List<FeedItem>,
-        val failedFeeds: List<FeedFetchFailure>,
-        val isAllRead: Boolean = false,
-    ) : Content
+    data class Loaded(val items: List<FeedItem>, val failedFeeds: List<FeedFetchFailure>) : Content
+
+    /**
+     * The timeline loaded, but shows none of its items because the user has read them all
+     *
+     * @property failedFeeds Subscribed feeds that could not be fetched
+     */
+    data class AllRead(val failedFeeds: List<FeedFetchFailure>) : Content
 
     /**
      * The timeline could not be built at all
