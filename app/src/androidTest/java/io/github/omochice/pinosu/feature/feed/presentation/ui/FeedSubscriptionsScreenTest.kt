@@ -73,9 +73,10 @@ class FeedSubscriptionsScreenTest {
           content = "",
       )
 
-  private fun loaded(vararg feedUrls: String) =
+  private fun loaded(vararg feedUrls: String, titles: Map<String, String> = emptyMap()) =
       FeedSubscriptionsUiState(
-          content = FeedSubscriptionsUiState.Content.Loaded(feedUrls.map(::FeedSubscription))
+          content =
+              FeedSubscriptionsUiState.Content.Loaded(feedUrls.map(::FeedSubscription), titles)
       )
 
   private fun show(
@@ -107,7 +108,7 @@ class FeedSubscriptionsScreenTest {
 
   @Test
   fun `a feed with a known title shows the title instead of its url`() {
-    show(loaded(FEED).copy(titles = mapOf(FEED to TITLE)))
+    show(loaded(FEED, titles = mapOf(FEED to TITLE)))
 
     composeTestRule.onNodeWithText(TITLE).assertIsDisplayed()
     composeTestRule.onNodeWithText(FEED).assertDoesNotExist()
@@ -115,7 +116,7 @@ class FeedSubscriptionsScreenTest {
 
   @Test
   fun `a feed without a known title shows its url`() {
-    show(loaded(FEED, OTHER_FEED).copy(titles = mapOf(OTHER_FEED to TITLE)))
+    show(loaded(FEED, OTHER_FEED, titles = mapOf(OTHER_FEED to TITLE)))
 
     composeTestRule.onNodeWithText(FEED).assertIsDisplayed()
     composeTestRule.onNodeWithText(TITLE).assertIsDisplayed()
@@ -123,7 +124,7 @@ class FeedSubscriptionsScreenTest {
 
   @Test
   fun `removing a feed shown by its title passes its url`() {
-    show(loaded(FEED).copy(titles = mapOf(FEED to TITLE)))
+    show(loaded(FEED, titles = mapOf(FEED to TITLE)))
 
     composeTestRule
         .onNodeWithContentDescription(getTestString(R.string.cd_remove_feed))

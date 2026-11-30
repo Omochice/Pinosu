@@ -123,6 +123,9 @@ class FeedSubscriptionsViewModelTest {
   private fun feeds(vararg feedUrls: String): List<FeedSubscription> =
       feedUrls.map(::FeedSubscription)
 
+  private fun FeedSubscriptionsViewModel.shownTitles(): Map<String, String>? =
+      (uiState.value.content as? FeedSubscriptionsUiState.Content.Loaded)?.titles
+
   private fun readyToSign(isFirstList: Boolean = false) =
       Result.success<FeedSubscriptionChange>(
           FeedSubscriptionChange.ReadyToSign(event, feeds(FEED_A), isFirstList)
@@ -649,15 +652,15 @@ class FeedSubscriptionsViewModelTest {
         FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A, FEED_B)),
         viewModel.uiState.value.content,
     )
-    assertEquals(emptyMap(), viewModel.uiState.value.titles)
+    assertEquals(emptyMap(), viewModel.shownTitles())
 
     titles.send(listOf(FeedTitle(FEED_B, "Blog B")))
     advanceUntilIdle()
-    assertEquals(mapOf(FEED_B to "Blog B"), viewModel.uiState.value.titles)
+    assertEquals(mapOf(FEED_B to "Blog B"), viewModel.shownTitles())
 
     titles.send(listOf(FeedTitle(FEED_A, "Blog A")))
     advanceUntilIdle()
-    assertEquals(mapOf(FEED_B to "Blog B", FEED_A to "Blog A"), viewModel.uiState.value.titles)
+    assertEquals(mapOf(FEED_B to "Blog B", FEED_A to "Blog A"), viewModel.shownTitles())
   }
 
   @Test
@@ -684,7 +687,7 @@ class FeedSubscriptionsViewModelTest {
     viewModel.reload()
     advanceUntilIdle()
 
-    assertEquals(mapOf(FEED_A to "Blog A", FEED_B to "Blog B"), viewModel.uiState.value.titles)
+    assertEquals(mapOf(FEED_A to "Blog A", FEED_B to "Blog B"), viewModel.shownTitles())
     verify(exactly = 1) { loadTitles(listOf(FEED_A)) }
     verify(exactly = 1) { loadTitles(listOf(FEED_B)) }
   }
@@ -698,7 +701,7 @@ class FeedSubscriptionsViewModelTest {
     viewModel.reload()
     advanceUntilIdle()
 
-    assertEquals(mapOf(FEED_A to "Blog A"), viewModel.uiState.value.titles)
+    assertEquals(mapOf(FEED_A to "Blog A"), viewModel.shownTitles())
     verify(exactly = 1) { loadTitles(any()) }
   }
 
@@ -716,7 +719,7 @@ class FeedSubscriptionsViewModelTest {
 
     assertTrue(staleTitles.trySend(listOf(FeedTitle(FEED_A, "Blog A"))).isFailure)
     advanceUntilIdle()
-    assertEquals(emptyMap(), viewModel.uiState.value.titles)
+    assertEquals(emptyMap(), viewModel.shownTitles())
   }
 
   private companion object {

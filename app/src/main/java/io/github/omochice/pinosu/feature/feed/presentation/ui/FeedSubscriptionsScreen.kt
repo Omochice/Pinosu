@@ -138,7 +138,7 @@ private fun FeedSubscriptionsBody(
       LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
     FeedSubscriptionsContent(
-        uiState = uiState,
+        content = uiState.content,
         onRetry = callbacks.onRetry,
         onMarkAllRead = callbacks.onMarkAllRead,
         rowActions =
@@ -209,13 +209,13 @@ private fun FeedCategoryDialogFor(
 
 @Composable
 private fun FeedSubscriptionsContent(
-    uiState: FeedSubscriptionsUiState,
+    content: FeedSubscriptionsUiState.Content,
     onRetry: () -> Unit,
     onMarkAllRead: (feedUrl: String) -> Unit,
     rowActions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
-  when (val content = uiState.content) {
+  when (content) {
     FeedSubscriptionsUiState.Content.Loading ->
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
           CircularProgressIndicator()
@@ -232,7 +232,7 @@ private fun FeedSubscriptionsContent(
             items(content.feeds, key = { it.url }) { feed ->
               FeedSubscriptionRow(
                   feed = feed,
-                  title = uiState.titles[feed.url],
+                  title = content.titles[feed.url],
                   onMarkAllRead = onMarkAllRead,
                   actions = rowActions,
                   isEnabled = isEnabled,
@@ -311,9 +311,9 @@ private fun SubscriptionsPreview() {
                       listOf(
                           FeedSubscription("https://blog.example/feed", "Tech"),
                           FeedSubscription("https://news.example/atom.xml"),
-                      )
+                      ),
+                      titles = mapOf("https://blog.example/feed" to "Example Blog"),
                   ),
-              titles = mapOf("https://blog.example/feed" to "Example Blog"),
           ),
       callbacks = previewCallbacks,
   )

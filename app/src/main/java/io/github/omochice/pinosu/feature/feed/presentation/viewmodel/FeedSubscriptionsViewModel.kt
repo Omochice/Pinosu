@@ -44,6 +44,8 @@ constructor(
 
   private var loadJob: Job? = null
 
+  private var titles: Map<String, String> = emptyMap()
+
   init {
     reload()
   }
@@ -62,15 +64,21 @@ constructor(
       val loaded = loadSubscriptions()
       val content =
           loaded.fold(
-              onSuccess = { FeedSubscriptionsUiState.Content.Loaded(it) },
+              onSuccess = { FeedSubscriptionsUiState.Content.Loaded(it, titles) },
               onFailure = { FeedSubscriptionsUiState.Content.Error(feedLoadErrorOf(it)) },
           )
       _uiState.update { it.copy(content = content) }
-      val untitled = loaded.getOrNull().orEmpty().map { it.url } - _uiState.value.titles.keys
+      val untitled = loaded.getOrNull().orEmpty().map { it.url } - titles.keys
       if (untitled.isNotEmpty()) {
         loadTitles(untitled).collect { found ->
-          _uiState.update {
-            it.copy(titles = it.titles + found.associate { t -> t.feedUrl to t.title })
+          titles = titles + found.associate { t -> t.feedUrl to t.title }
+          _uiState.update { state ->
+            val shown = state.content
+            if (shown is FeedSubscriptionsUiState.Content.Loaded) {
+              state.copy(content = shown.copy(titles = titles))
+            } else {
+              state
+            }
           }
         }
       }

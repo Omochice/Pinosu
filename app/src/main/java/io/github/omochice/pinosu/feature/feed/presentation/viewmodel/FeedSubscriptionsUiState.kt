@@ -6,7 +6,6 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
  * UI state of the feed subscription screen
  *
  * @property content What the list of subscribed feeds currently shows
- * @property titles Title of each feed whose title is known, keyed by feed URL as subscribed
  * @property isWorking Whether a change is being prepared, signed, or published
  * @property dialog Question the user has to answer before the change continues, or null
  * @property message Outcome to tell the user once, or null
@@ -14,7 +13,6 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
  */
 data class FeedSubscriptionsUiState(
     val content: Content = Content.Loading,
-    val titles: Map<String, String> = emptyMap(),
     val isWorking: Boolean = false,
     val dialog: FeedSubscriptionsDialog? = null,
     val message: FeedSubscriptionsMessage? = null,
@@ -31,8 +29,13 @@ data class FeedSubscriptionsUiState(
      * The list loaded
      *
      * @property feeds Subscribed feeds in their stored order
+     * @property titles Title of each feed among [feeds] known to name one, keyed by feed URL as
+     *   subscribed
      */
-    data class Loaded(val feeds: List<FeedSubscription>) : Content
+    data class Loaded(
+        val feeds: List<FeedSubscription>,
+        val titles: Map<String, String> = emptyMap(),
+    ) : Content
 
     /**
      * The list could not be loaded
