@@ -5,7 +5,9 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
+import io.github.omochice.pinosu.feature.feed.domain.repository.FeedTitleRepository
 import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -19,6 +21,7 @@ class LoadFeedTimelineUseCaseImpl
 constructor(
     private val loadSubscriptions: LoadFeedSubscriptionsUseCase,
     private val feedRepository: FeedRepository,
+    private val titleRepository: FeedTitleRepository,
 ) : LoadFeedTimelineUseCase {
 
   override suspend fun invoke(mode: FeedFetchMode): Result<FeedTimeline> =
@@ -31,15 +34,18 @@ constructor(
           .map { feed -> async { permits.withPermit { feedRepository.fetchFeed(feed.url, mode) } } }
           .awaitAll()
     }
+    val fetchedTitles = mutableListOf<FeedTitle>()
     val failures = mutableListOf<FeedFetchFailure>()
     val itemsPerFeed = mutableListOf<List<FeedItem>>()
     feeds.zip(results).forEach { (feed, result) ->
       result
           .onSuccess { fetched ->
             itemsPerFeed += fetched.items.map { it.copy(feedCategory = feed.category) }
+            FeedTitle.normalized(feed.url, fetched.title)?.let { fetchedTitles += it }
           }
           .onFailure { failures += FeedFetchFailure(feed.url, it, feed.category) }
     }
+    titleRepository.refresh(feeds.map { it.url }, fetchedTitles)
     return FeedTimeline(
         items = mergeNewestFirst(itemsPerFeed),
         failedFeeds = failures,

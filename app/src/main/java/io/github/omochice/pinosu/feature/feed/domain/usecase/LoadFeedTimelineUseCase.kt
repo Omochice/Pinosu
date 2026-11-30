@@ -13,6 +13,8 @@ interface LoadFeedTimelineUseCase {
    * whole timeline. Each item and failure carries the category its feed is in on the subscription
    * list, whatever URL the fetched feed document names.
    *
+   * The titles of the feeds fetched are kept, so that [LoadFeedTitlesUseCase] need not fetch them.
+   *
    * @param mode How much a copy of a feed kept from an earlier download is trusted
    * @return The timeline, empty when the user has no list yet, or a failure with
    *   [io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException]

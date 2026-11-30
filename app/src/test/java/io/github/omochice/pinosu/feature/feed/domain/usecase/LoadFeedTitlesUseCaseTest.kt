@@ -21,12 +21,14 @@ import kotlinx.coroutines.test.runTest
 class LoadFeedTitlesUseCaseTest {
 
   private lateinit var feedRepository: FeedRepository
+  private lateinit var titleRepository: FakeFeedTitleRepository
   private lateinit var useCase: LoadFeedTitlesUseCase
 
   @BeforeTest
   fun setup() {
     feedRepository = mockk()
-    useCase = LoadFeedTitlesUseCaseImpl(feedRepository)
+    titleRepository = FakeFeedTitleRepository()
+    useCase = LoadFeedTitlesUseCaseImpl(feedRepository, titleRepository)
   }
 
   @Test
@@ -111,6 +113,62 @@ class LoadFeedTitlesUseCaseTest {
 
     assertEquals(LoadFeedTimelineUseCaseImpl.MAX_CONCURRENT_FETCHES, maxInFlight)
     coVerify(exactly = urls.size) { feedRepository.fetchFeed(any(), any()) }
+  }
+
+  @Test
+  fun `a stored title is emitted without fetching its feed`() = runTest {
+    titleRepository.titles[FEED_A] = "Blog A"
+
+    val titles = useCase(listOf(FEED_A)).toList()
+
+    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), titles)
+    coVerify(exactly = 0) { feedRepository.fetchFeed(any(), any()) }
+  }
+
+  @Test
+  fun `stored titles are emitted before any feed arrives`() = runTest {
+    titleRepository.titles[FEED_A] = "Blog A"
+    coEvery { feedRepository.fetchFeed(FEED_B, any()) } coAnswers
+        {
+          CompletableDeferred<Result<Feed>>().await()
+        }
+    val titles = mutableListOf<FeedTitle>()
+
+    val collection = launch { useCase(listOf(FEED_A, FEED_B)).collect { titles.add(it) } }
+    runCurrent()
+
+    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), titles)
+    collection.cancel()
+  }
+
+  @Test
+  fun `only the feeds without a stored title are fetched`() = runTest {
+    titleRepository.titles[FEED_A] = "Blog A"
+    givenFeed(FEED_B, "Blog B")
+
+    val titles = useCase(listOf(FEED_A, FEED_B)).toList()
+
+    assertEquals(listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B")), titles)
+    coVerify(exactly = 0) { feedRepository.fetchFeed(FEED_A, any()) }
+  }
+
+  @Test
+  fun `a fetched title is stored`() = runTest {
+    givenFeed(FEED_A, "  Blog A\n")
+
+    useCase(listOf(FEED_A)).toList()
+
+    assertEquals(mapOf(FEED_A to "Blog A"), titleRepository.titles)
+  }
+
+  @Test
+  fun `a feed that cannot be fetched or has no title stores nothing`() = runTest {
+    coEvery { feedRepository.fetchFeed(FEED_A, any()) } returns Result.failure(IOException())
+    givenFeed(FEED_B, " ")
+
+    useCase(listOf(FEED_A, FEED_B)).toList()
+
+    assertEquals(emptyMap(), titleRepository.titles)
   }
 
   private fun givenFeed(feedUrl: String, title: String) {

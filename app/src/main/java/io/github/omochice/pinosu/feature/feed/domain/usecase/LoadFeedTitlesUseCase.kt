@@ -7,12 +7,14 @@ import kotlinx.coroutines.flow.Flow
 interface LoadFeedTitlesUseCase {
 
   /**
-   * Fetch the given feeds for their titles
+   * Find the titles of the given feeds, fetching only the feeds whose title is not kept yet
    *
-   * A feed that cannot be fetched or has no title is left out.
+   * A fetched title is kept for the next time. A feed that cannot be fetched or has no title is
+   * left out.
    *
    * @param feedUrls URLs of the feeds, as subscribed
-   * @return Titles in the order their feeds arrive, completing once every feed has been tried
+   * @return The kept titles first, then fetched titles in the order their feeds arrive, completing
+   *   once every feed has been tried
    */
   operator fun invoke(feedUrls: List<String>): Flow<FeedTitle>
 }

@@ -11,9 +11,11 @@ import io.github.omochice.pinosu.feature.feed.data.local.FeedLogoutCleanup
 import io.github.omochice.pinosu.feature.feed.data.parser.FeedParser
 import io.github.omochice.pinosu.feature.feed.data.parser.JsoupFeedParser
 import io.github.omochice.pinosu.feature.feed.data.repository.HttpFeedRepository
+import io.github.omochice.pinosu.feature.feed.data.repository.LocalFeedTitleRepository
 import io.github.omochice.pinosu.feature.feed.data.repository.OgpArticleImageRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ArticleImageRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
+import io.github.omochice.pinosu.feature.feed.domain.repository.FeedTitleRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCaseImpl
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTitlesUseCase
@@ -29,6 +31,8 @@ interface FeedModule {
   @Binds fun bindFeedRepository(impl: HttpFeedRepository): FeedRepository
 
   @Binds fun bindArticleImageRepository(impl: OgpArticleImageRepository): ArticleImageRepository
+
+  @Binds fun bindFeedTitleRepository(impl: LocalFeedTitleRepository): FeedTitleRepository
 
   @Binds fun bindLoadFeedTimelineUseCase(impl: LoadFeedTimelineUseCaseImpl): LoadFeedTimelineUseCase
 

@@ -1,8 +1,12 @@
 package io.github.omochice.pinosu.feature.feed.domain.usecase
 
+import androidx.datastore.core.DataStore
 import io.github.omochice.pinosu.core.model.Pubkey
 import io.github.omochice.pinosu.feature.auth.domain.model.User
 import io.github.omochice.pinosu.feature.auth.domain.usecase.GetLoginStateUseCase
+import io.github.omochice.pinosu.feature.feed.data.local.FeedTitleStore
+import io.github.omochice.pinosu.feature.feed.data.local.FeedTitles
+import io.github.omochice.pinosu.feature.feed.data.repository.LocalFeedTitleRepository
 import io.github.omochice.pinosu.feature.feed.domain.model.Feed
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchFailure
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
@@ -11,12 +15,14 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionList
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionLoadResult
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedSubscriptionRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import java.io.IOException
 import java.time.Instant
@@ -25,6 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 
 class LoadFeedTimelineUseCaseTest {
@@ -32,6 +39,7 @@ class LoadFeedTimelineUseCaseTest {
   private lateinit var subscriptionRepository: FeedSubscriptionRepository
   private lateinit var feedRepository: FeedRepository
   private lateinit var getLoginStateUseCase: GetLoginStateUseCase
+  private lateinit var titleRepository: FakeFeedTitleRepository
   private lateinit var useCase: LoadFeedTimelineUseCase
 
   @BeforeTest
@@ -39,10 +47,12 @@ class LoadFeedTimelineUseCaseTest {
     subscriptionRepository = mockk()
     feedRepository = mockk()
     getLoginStateUseCase = mockk()
+    titleRepository = FakeFeedTitleRepository()
     useCase =
         LoadFeedTimelineUseCaseImpl(
             LoadFeedSubscriptionsUseCaseImpl(subscriptionRepository, getLoginStateUseCase),
             feedRepository,
+            titleRepository,
         )
     coEvery { getLoginStateUseCase() } returns User(Pubkey.parse(VALID_NPUB)!!)
   }
@@ -275,6 +285,97 @@ class LoadFeedTimelineUseCaseTest {
     val result = useCase(FeedFetchMode.Normal)
 
     assertEquals(emptyList(), result.getOrNull()?.categories)
+  }
+
+  @Test
+  fun `the titles of the feeds fetched are recorded with every subscribed feed`() = runTest {
+    givenSubscriptions(FEED_A, FEED_B)
+    givenTitledFeed(FEED_A, "Blog A")
+    coEvery { feedRepository.fetchFeed(FEED_B, any()) } returns Result.failure(IOException())
+
+    useCase(FeedFetchMode.Normal)
+
+    assertEquals(
+        listOf(
+            FakeFeedTitleRepository.Refresh(
+                listOf(FEED_A, FEED_B),
+                listOf(FeedTitle(FEED_A, "Blog A")),
+            )
+        ),
+        titleRepository.refreshes,
+    )
+  }
+
+  @Test
+  fun `recorded titles are trimmed and a feed without a title records none`() = runTest {
+    givenSubscriptions(FEED_A, FEED_B)
+    givenTitledFeed(FEED_A, "  Blog A\n")
+    givenTitledFeed(FEED_B, " ")
+
+    useCase(FeedFetchMode.Normal)
+
+    assertEquals(
+        listOf(listOf(FeedTitle(FEED_A, "Blog A"))),
+        titleRepository.refreshes.map { it.fetched },
+    )
+  }
+
+  @Test
+  fun `a title is recorded under the subscribed url even when the feed names another`() = runTest {
+    givenSubscriptions(FEED_A)
+    coEvery { feedRepository.fetchFeed(FEED_A, any()) } returns
+        Result.success(
+            Feed(
+                url = "https://moved.example.com/feed.xml",
+                title = "Blog A",
+                siteUrl = null,
+                items = emptyList(),
+            )
+        )
+
+    useCase(FeedFetchMode.Normal)
+
+    assertEquals(
+        listOf(listOf(FeedTitle(FEED_A, "Blog A"))),
+        titleRepository.refreshes.map { it.fetched },
+    )
+  }
+
+  @Test
+  fun `no title is recorded when the list cannot be loaded`() = runTest {
+    coEvery { subscriptionRepository.loadSubscriptionList(any()) } returns
+        FeedSubscriptionLoadResult.Unavailable(FeedSubscriptionLoadResult.Reason.ACCESS_DENIED)
+
+    useCase(FeedFetchMode.Normal)
+
+    assertEquals(emptyList(), titleRepository.refreshes)
+  }
+
+  @Test
+  fun `the timeline loads even when the titles cannot be stored`() = runTest {
+    val broken =
+        mockk<DataStore<FeedTitles>> {
+          every { data } returns flow { throw IOException("disk error") }
+          coEvery { updateData(any()) } throws IOException("disk full")
+        }
+    val useCase =
+        LoadFeedTimelineUseCaseImpl(
+            LoadFeedSubscriptionsUseCaseImpl(subscriptionRepository, getLoginStateUseCase),
+            feedRepository,
+            LocalFeedTitleRepository(FeedTitleStore(broken)),
+        )
+    givenSubscriptions(FEED_A)
+    val a = item(FEED_A, "a", null)
+    givenFeed(FEED_A, a)
+
+    val result = useCase(FeedFetchMode.Normal)
+
+    assertEquals(listOf(a), result.getOrNull()?.items)
+  }
+
+  private fun givenTitledFeed(feedUrl: String, title: String) {
+    coEvery { feedRepository.fetchFeed(feedUrl, any()) } returns
+        Result.success(Feed(url = feedUrl, title = title, siteUrl = null, items = emptyList()))
   }
 
   private fun givenFeeds(vararg feeds: FeedSubscription) {

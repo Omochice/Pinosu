@@ -10,11 +10,13 @@ import kotlinx.coroutines.withContext
 import okhttp3.Cache
 
 /**
- * Deletes the downloaded feeds, the article image lookups, and the read items kept on disk
+ * Deletes the downloaded feeds, the article image lookups, the read items, and the feed titles kept
+ * on disk
  *
  * @param feedHttpCache Cache the feed client keeps downloaded feeds in
  * @param articleImages Store of the article image lookups
  * @param readItems Store of the read items
+ * @param feedTitles Store of the feed titles
  */
 class FeedLogoutCleanup
 @Inject
@@ -22,6 +24,7 @@ constructor(
     @FeedHttp private val feedHttpCache: Cache,
     private val articleImages: ArticleImageStore,
     private val readItems: ReadItemStore,
+    private val feedTitles: FeedTitleStore,
 ) : LogoutCleanup {
 
   override suspend fun cleanUp() {
@@ -39,6 +42,11 @@ constructor(
       readItems.clear()
     } catch (e: IOException) {
       Log.w(TAG, "Failed to delete the stored read items", e)
+    }
+    try {
+      feedTitles.clear()
+    } catch (e: IOException) {
+      Log.w(TAG, "Failed to delete the stored feed titles", e)
     }
   }
 
