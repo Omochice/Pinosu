@@ -69,7 +69,9 @@ constructor(
       val untitled = loaded.getOrNull().orEmpty().map { it.url } - _uiState.value.titles.keys
       if (untitled.isNotEmpty()) {
         loadTitles(untitled).collect { found ->
-          _uiState.update { it.copy(titles = it.titles + (found.feedUrl to found.title)) }
+          _uiState.update {
+            it.copy(titles = it.titles + found.associate { t -> t.feedUrl to t.title })
+          }
         }
       }
     }

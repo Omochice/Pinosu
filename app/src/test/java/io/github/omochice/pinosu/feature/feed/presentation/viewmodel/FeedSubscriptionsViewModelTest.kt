@@ -640,7 +640,7 @@ class FeedSubscriptionsViewModelTest {
   @Test
   fun `the list is shown before titles arrive and each title fills in as it arrives`() = runTest {
     coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
-    val titles = Channel<FeedTitle>()
+    val titles = Channel<List<FeedTitle>>()
     every { loadTitles(listOf(FEED_A, FEED_B)) } returns titles.receiveAsFlow()
     val viewModel = createViewModel()
     advanceUntilIdle()
@@ -651,11 +651,11 @@ class FeedSubscriptionsViewModelTest {
     )
     assertEquals(emptyMap(), viewModel.uiState.value.titles)
 
-    titles.send(FeedTitle(FEED_B, "Blog B"))
+    titles.send(listOf(FeedTitle(FEED_B, "Blog B")))
     advanceUntilIdle()
     assertEquals(mapOf(FEED_B to "Blog B"), viewModel.uiState.value.titles)
 
-    titles.send(FeedTitle(FEED_A, "Blog A"))
+    titles.send(listOf(FeedTitle(FEED_A, "Blog A")))
     advanceUntilIdle()
     assertEquals(mapOf(FEED_B to "Blog B", FEED_A to "Blog A"), viewModel.uiState.value.titles)
   }
@@ -675,11 +675,11 @@ class FeedSubscriptionsViewModelTest {
 
   @Test
   fun `known titles survive a reload and only feeds without one are fetched`() = runTest {
-    every { loadTitles(listOf(FEED_A)) } returns flowOf(FeedTitle(FEED_A, "Blog A"))
+    every { loadTitles(listOf(FEED_A)) } returns flowOf(listOf(FeedTitle(FEED_A, "Blog A")))
     val viewModel = createViewModel()
     advanceUntilIdle()
     coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
-    every { loadTitles(listOf(FEED_B)) } returns flowOf(FeedTitle(FEED_B, "Blog B"))
+    every { loadTitles(listOf(FEED_B)) } returns flowOf(listOf(FeedTitle(FEED_B, "Blog B")))
 
     viewModel.reload()
     advanceUntilIdle()
@@ -691,7 +691,7 @@ class FeedSubscriptionsViewModelTest {
 
   @Test
   fun `a reload with every title known fetches no title`() = runTest {
-    every { loadTitles(listOf(FEED_A)) } returns flowOf(FeedTitle(FEED_A, "Blog A"))
+    every { loadTitles(listOf(FEED_A)) } returns flowOf(listOf(FeedTitle(FEED_A, "Blog A")))
     val viewModel = createViewModel()
     advanceUntilIdle()
 
@@ -704,7 +704,7 @@ class FeedSubscriptionsViewModelTest {
 
   @Test
   fun `a new load stops collecting the titles of the previous one`() = runTest {
-    val staleTitles = Channel<FeedTitle>()
+    val staleTitles = Channel<List<FeedTitle>>()
     every { loadTitles(listOf(FEED_A)) } returns staleTitles.receiveAsFlow()
     val viewModel = createViewModel()
     advanceUntilIdle()
@@ -714,7 +714,7 @@ class FeedSubscriptionsViewModelTest {
     viewModel.reload()
     advanceUntilIdle()
 
-    assertTrue(staleTitles.trySend(FeedTitle(FEED_A, "Blog A")).isFailure)
+    assertTrue(staleTitles.trySend(listOf(FeedTitle(FEED_A, "Blog A"))).isFailure)
     advanceUntilIdle()
     assertEquals(emptyMap(), viewModel.uiState.value.titles)
   }

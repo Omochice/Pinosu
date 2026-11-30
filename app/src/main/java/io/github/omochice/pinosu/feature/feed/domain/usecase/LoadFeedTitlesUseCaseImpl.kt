@@ -19,10 +19,10 @@ constructor(
     private val titleRepository: FeedTitleRepository,
 ) : LoadFeedTitlesUseCase {
 
-  override fun invoke(feedUrls: List<String>): Flow<FeedTitle> = channelFlow {
+  override fun invoke(feedUrls: List<String>): Flow<List<FeedTitle>> = channelFlow {
     val distinctUrls = feedUrls.distinct()
     val stored = titleRepository.find(distinctUrls)
-    stored.forEach { send(it) }
+    if (stored.isNotEmpty()) send(stored)
     val permits = Semaphore(LoadFeedTimelineUseCaseImpl.MAX_CONCURRENT_FETCHES)
     (distinctUrls - stored.map { it.feedUrl }.toSet()).forEach { feedUrl ->
       launch {
@@ -31,8 +31,8 @@ constructor(
             .getOrNull()
             ?.let { FeedTitle.normalized(feedUrl, it.title) }
             ?.let {
-              send(it)
               titleRepository.save(it)
+              send(listOf(it))
             }
       }
     }

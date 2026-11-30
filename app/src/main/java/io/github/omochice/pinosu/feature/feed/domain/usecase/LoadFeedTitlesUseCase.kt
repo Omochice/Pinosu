@@ -13,8 +13,8 @@ interface LoadFeedTitlesUseCase {
    * left out.
    *
    * @param feedUrls URLs of the feeds, as subscribed
-   * @return The kept titles first, then fetched titles in the order their feeds arrive, completing
-   *   once every feed has been tried
+   * @return The kept titles together in one emission when there are any, then each fetched title
+   *   alone in the order its feed arrives, completing once every feed has been tried
    */
-  operator fun invoke(feedUrls: List<String>): Flow<FeedTitle>
+  operator fun invoke(feedUrls: List<String>): Flow<List<FeedTitle>>
 }

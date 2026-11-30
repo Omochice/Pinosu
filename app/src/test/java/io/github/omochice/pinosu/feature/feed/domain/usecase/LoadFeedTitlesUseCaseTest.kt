@@ -36,7 +36,7 @@ class LoadFeedTitlesUseCaseTest {
     givenFeed(FEED_A, "Blog A")
     givenFeed(FEED_B, "Blog B")
 
-    val titles = useCase(listOf(FEED_A, FEED_B)).toList()
+    val titles = useCase(listOf(FEED_A, FEED_B)).toList().flatten()
 
     assertEquals(setOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B")), titles.toSet())
   }
@@ -46,22 +46,25 @@ class LoadFeedTitlesUseCaseTest {
     val slow = CompletableDeferred<Result<Feed>>()
     coEvery { feedRepository.fetchFeed(FEED_A, any()) } coAnswers { slow.await() }
     givenFeed(FEED_B, "Blog B")
-    val titles = mutableListOf<FeedTitle>()
+    val titles = mutableListOf<List<FeedTitle>>()
 
     val collection = launch { useCase(listOf(FEED_A, FEED_B)).collect { titles.add(it) } }
     runCurrent()
 
-    assertEquals(listOf(FeedTitle(FEED_B, "Blog B")), titles)
+    assertEquals(listOf(listOf(FeedTitle(FEED_B, "Blog B"))), titles)
     slow.complete(Result.success(feed(FEED_A, "Blog A")))
     collection.join()
-    assertEquals(listOf(FeedTitle(FEED_B, "Blog B"), FeedTitle(FEED_A, "Blog A")), titles)
+    assertEquals(
+        listOf(listOf(FeedTitle(FEED_B, "Blog B")), listOf(FeedTitle(FEED_A, "Blog A"))),
+        titles,
+    )
   }
 
   @Test
   fun `titles are trimmed`() = runTest {
     givenFeed(FEED_A, "  Blog A\n")
 
-    val titles = useCase(listOf(FEED_A)).toList()
+    val titles = useCase(listOf(FEED_A)).toList().flatten()
 
     assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), titles)
   }
@@ -71,7 +74,7 @@ class LoadFeedTitlesUseCaseTest {
     givenFeed(FEED_A, " ")
     givenFeed(FEED_B, "Blog B")
 
-    val titles = useCase(listOf(FEED_A, FEED_B)).toList()
+    val titles = useCase(listOf(FEED_A, FEED_B)).toList().flatten()
 
     assertEquals(listOf(FeedTitle(FEED_B, "Blog B")), titles)
   }
@@ -81,7 +84,7 @@ class LoadFeedTitlesUseCaseTest {
     coEvery { feedRepository.fetchFeed(FEED_A, any()) } returns Result.failure(IOException())
     givenFeed(FEED_B, "Blog B")
 
-    val titles = useCase(listOf(FEED_A, FEED_B)).toList()
+    val titles = useCase(listOf(FEED_A, FEED_B)).toList().flatten()
 
     assertEquals(listOf(FeedTitle(FEED_B, "Blog B")), titles)
   }
@@ -119,7 +122,7 @@ class LoadFeedTitlesUseCaseTest {
   fun `a stored title is emitted without fetching its feed`() = runTest {
     titleRepository.titles[FEED_A] = "Blog A"
 
-    val titles = useCase(listOf(FEED_A)).toList()
+    val titles = useCase(listOf(FEED_A)).toList().flatten()
 
     assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), titles)
     coVerify(exactly = 0) { feedRepository.fetchFeed(any(), any()) }
@@ -132,12 +135,12 @@ class LoadFeedTitlesUseCaseTest {
         {
           CompletableDeferred<Result<Feed>>().await()
         }
-    val titles = mutableListOf<FeedTitle>()
+    val titles = mutableListOf<List<FeedTitle>>()
 
     val collection = launch { useCase(listOf(FEED_A, FEED_B)).collect { titles.add(it) } }
     runCurrent()
 
-    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), titles)
+    assertEquals(listOf(listOf(FeedTitle(FEED_A, "Blog A"))), titles)
     collection.cancel()
   }
 
@@ -146,10 +149,32 @@ class LoadFeedTitlesUseCaseTest {
     titleRepository.titles[FEED_A] = "Blog A"
     givenFeed(FEED_B, "Blog B")
 
-    val titles = useCase(listOf(FEED_A, FEED_B)).toList()
+    val titles = useCase(listOf(FEED_A, FEED_B)).toList().flatten()
 
     assertEquals(listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B")), titles)
     coVerify(exactly = 0) { feedRepository.fetchFeed(FEED_A, any()) }
+  }
+
+  @Test
+  fun `stored titles are emitted together in one emission`() = runTest {
+    titleRepository.titles[FEED_A] = "Blog A"
+    titleRepository.titles[FEED_B] = "Blog B"
+
+    val emissions = useCase(listOf(FEED_A, FEED_B)).toList()
+
+    assertEquals(
+        listOf(listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B"))),
+        emissions,
+    )
+  }
+
+  @Test
+  fun `nothing is emitted for stored titles when none is stored`() = runTest {
+    coEvery { feedRepository.fetchFeed(FEED_A, any()) } returns Result.failure(IOException())
+
+    val emissions = useCase(listOf(FEED_A)).toList()
+
+    assertEquals(emptyList(), emissions)
   }
 
   @Test
