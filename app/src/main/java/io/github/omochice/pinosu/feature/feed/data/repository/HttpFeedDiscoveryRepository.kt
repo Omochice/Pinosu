@@ -36,20 +36,20 @@ constructor(okHttpClient: OkHttpClient, private val parser: FeedParser) : FeedDi
   private suspend fun resolveDocument(document: FetchedDocument): Result<FeedResolution> {
     val parsed = withContext(Dispatchers.Default) { parseDirect(document) }
     return if (parsed.exceptionOrNull() is UnsupportedFeedFormatException) {
-      resolveCandidates(discoverOnPageOrSiteRoot(document), document.finalUrl)
+      resolveCandidates(findAdvertisedFeeds(document), document.finalUrl)
     } else {
       parsed
     }
   }
 
-  private suspend fun discoverOnPageOrSiteRoot(page: FetchedDocument): List<FeedCandidate> =
-      discover(page).ifEmpty { discoverOnSiteRoot(page.finalUrl) }
+  private suspend fun findAdvertisedFeeds(page: FetchedDocument): List<FeedCandidate> =
+      discover(page).ifEmpty { siteRootOf(page.finalUrl)?.let { discoverAt(it) }.orEmpty() }
 
-  private suspend fun discoverOnSiteRoot(pageUrl: String): List<FeedCandidate> {
-    val siteRootUrl = pageUrl.toHttpUrlOrNull()?.resolve("/")?.toString()
-    if (siteRootUrl == null || siteRootUrl == pageUrl) return emptyList()
-    return fetcher.fetch(siteRootUrl).map { discover(it) }.getOrDefault(emptyList())
-  }
+  private suspend fun discoverAt(url: String): List<FeedCandidate> =
+      fetcher.fetch(url).map { discover(it) }.getOrDefault(emptyList())
+
+  private fun siteRootOf(url: String): String? =
+      url.toHttpUrlOrNull()?.resolve("/")?.toString()?.takeIf { it != url }
 
   private suspend fun resolveCandidates(
       candidates: List<FeedCandidate>,
