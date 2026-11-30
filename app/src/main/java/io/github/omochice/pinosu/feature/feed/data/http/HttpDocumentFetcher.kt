@@ -64,7 +64,7 @@ class HttpDocumentFetcher(private val okHttpClient: OkHttpClient) : DocumentFetc
   }
 
   companion object {
-    private const val USER_AGENT = "Pinosu/1.0 (Android)"
+    private const val USER_AGENT = "Pinosu/1.0"
     private const val ACCEPT =
         "application/rss+xml, application/atom+xml, application/rdf+xml;q=0.9, " +
             "application/xml;q=0.8, text/xml;q=0.8, text/html;q=0.7, */*;q=0.1"

@@ -39,13 +39,24 @@ class HttpDocumentFetcherTest {
     fetcher.fetch(PAGE_URL)
 
     val request = http.requests.single()
-    assertEquals("Pinosu/1.0 (Android)", request.header("User-Agent"))
+    assertEquals("Pinosu/1.0", request.header("User-Agent"))
     val accept = assertNotNull(request.header("Accept"))
     val feedTypeIndex = accept.indexOf("application/rss+xml")
     val htmlIndex = accept.indexOf("text/html")
     assertTrue(feedTypeIndex >= 0 && accept.contains("application/atom+xml"), accept)
     assertTrue(htmlIndex > feedTypeIndex, accept)
   }
+
+  @Test
+  fun `user agent does not name Android so sites serve their desktop page and real feed`() =
+      runTest {
+        http.respond(PAGE_URL, "<html></html>")
+
+        fetcher.fetch(PAGE_URL)
+
+        val userAgent = assertNotNull(http.requests.single().header("User-Agent"))
+        assertTrue(!userAgent.contains("Android", ignoreCase = true), userAgent)
+      }
 
   @Test
   fun `non-2xx response fails with the status code`() = runTest {
