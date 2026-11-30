@@ -16,6 +16,8 @@ import io.github.omochice.pinosu.feature.feed.domain.repository.ArticleImageRepo
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCaseImpl
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTitlesUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTitlesUseCaseImpl
 
 /** Hilt module for the feed feature */
 @Module
@@ -29,6 +31,8 @@ interface FeedModule {
   @Binds fun bindArticleImageRepository(impl: OgpArticleImageRepository): ArticleImageRepository
 
   @Binds fun bindLoadFeedTimelineUseCase(impl: LoadFeedTimelineUseCaseImpl): LoadFeedTimelineUseCase
+
+  @Binds fun bindLoadFeedTitlesUseCase(impl: LoadFeedTitlesUseCaseImpl): LoadFeedTitlesUseCase
 
   companion object {
     @Provides

@@ -106,6 +106,33 @@ class FeedSubscriptionsScreenTest {
   }
 
   @Test
+  fun `a feed with a known title shows the title instead of its url`() {
+    show(loaded(FEED).copy(titles = mapOf(FEED to TITLE)))
+
+    composeTestRule.onNodeWithText(TITLE).assertIsDisplayed()
+    composeTestRule.onNodeWithText(FEED).assertDoesNotExist()
+  }
+
+  @Test
+  fun `a feed without a known title shows its url`() {
+    show(loaded(FEED, OTHER_FEED).copy(titles = mapOf(OTHER_FEED to TITLE)))
+
+    composeTestRule.onNodeWithText(FEED).assertIsDisplayed()
+    composeTestRule.onNodeWithText(TITLE).assertIsDisplayed()
+  }
+
+  @Test
+  fun `removing a feed shown by its title passes its url`() {
+    show(loaded(FEED).copy(titles = mapOf(FEED to TITLE)))
+
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_remove_feed))
+        .performClick()
+
+    assertEquals(listOf(FEED), removed)
+  }
+
+  @Test
   fun `add and remove are hidden in read-only mode`() {
     show(loaded(FEED), isReadOnly = true)
 
@@ -473,5 +500,6 @@ class FeedSubscriptionsScreenTest {
   private companion object {
     const val FEED = "https://blog.example/feed"
     const val OTHER_FEED = "https://news.example/feed"
+    const val TITLE = "Example Blog"
   }
 }

@@ -13,11 +13,13 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedCandidate
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionChange
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionLoadResult
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException
 import io.github.omochice.pinosu.feature.feed.domain.model.error.HttpFeedNotSupportedException
 import io.github.omochice.pinosu.feature.feed.domain.model.error.NoFeedFoundException
 import io.github.omochice.pinosu.feature.feed.domain.model.error.ReadOnlyLoginException
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedSubscriptionsUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTitlesUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.PrepareFeedSubscriptionChangeUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.PublishFeedSubscriptionListUseCase
 import io.mockk.coEvery
@@ -38,6 +40,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -56,6 +62,7 @@ class FeedSubscriptionsViewModelTest {
 
   private lateinit var loadSubscriptions: LoadFeedSubscriptionsUseCase
   private lateinit var prepareChange: PrepareFeedSubscriptionChangeUseCase
+  private lateinit var loadTitles: LoadFeedTitlesUseCase
   private lateinit var publishList: PublishFeedSubscriptionListUseCase
   private lateinit var nip55SignerClient: Nip55SignerClient
   private lateinit var savedStateHandle: SavedStateHandle
@@ -76,10 +83,12 @@ class FeedSubscriptionsViewModelTest {
     Dispatchers.setMain(testDispatcher)
     loadSubscriptions = mockk()
     prepareChange = mockk()
+    loadTitles = mockk()
     publishList = mockk()
     nip55SignerClient = mockk()
     savedStateHandle = SavedStateHandle()
     coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A))
+    every { loadTitles(any()) } returns emptyFlow()
     every { nip55SignerClient.createSignEventIntent(any()) } returns signIntent
     coEvery { publishList(any()) } returns
         Result.success(PublishResult("id", listOf(RELAY), emptyList()))
@@ -94,6 +103,7 @@ class FeedSubscriptionsViewModelTest {
       FeedSubscriptionsViewModel(
           loadSubscriptions,
           prepareChange,
+          loadTitles,
           FeedSubscriptionPublisher(nip55SignerClient, publishList, handle),
       )
 
@@ -625,6 +635,88 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     coVerify(exactly = 0) { prepareChange.setCategory(any(), any()) }
+  }
+
+  @Test
+  fun `the list is shown before titles arrive and each title fills in as it arrives`() = runTest {
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
+    val titles = Channel<FeedTitle>()
+    every { loadTitles(listOf(FEED_A, FEED_B)) } returns titles.receiveAsFlow()
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A, FEED_B)),
+        viewModel.uiState.value.content,
+    )
+    assertEquals(emptyMap(), viewModel.uiState.value.titles)
+
+    titles.send(FeedTitle(FEED_B, "Blog B"))
+    advanceUntilIdle()
+    assertEquals(mapOf(FEED_B to "Blog B"), viewModel.uiState.value.titles)
+
+    titles.send(FeedTitle(FEED_A, "Blog A"))
+    advanceUntilIdle()
+    assertEquals(mapOf(FEED_B to "Blog B", FEED_A to "Blog A"), viewModel.uiState.value.titles)
+  }
+
+  @Test
+  fun `titles are not fetched for a list that cannot be loaded`() = runTest {
+    coEvery { loadSubscriptions() } returns
+        Result.failure(
+            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+        )
+
+    createViewModel()
+    advanceUntilIdle()
+
+    verify(exactly = 0) { loadTitles(any()) }
+  }
+
+  @Test
+  fun `known titles survive a reload and only feeds without one are fetched`() = runTest {
+    every { loadTitles(listOf(FEED_A)) } returns flowOf(FeedTitle(FEED_A, "Blog A"))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
+    every { loadTitles(listOf(FEED_B)) } returns flowOf(FeedTitle(FEED_B, "Blog B"))
+
+    viewModel.reload()
+    advanceUntilIdle()
+
+    assertEquals(mapOf(FEED_A to "Blog A", FEED_B to "Blog B"), viewModel.uiState.value.titles)
+    verify(exactly = 1) { loadTitles(listOf(FEED_A)) }
+    verify(exactly = 1) { loadTitles(listOf(FEED_B)) }
+  }
+
+  @Test
+  fun `a reload with every title known fetches no title`() = runTest {
+    every { loadTitles(listOf(FEED_A)) } returns flowOf(FeedTitle(FEED_A, "Blog A"))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.reload()
+    advanceUntilIdle()
+
+    assertEquals(mapOf(FEED_A to "Blog A"), viewModel.uiState.value.titles)
+    verify(exactly = 1) { loadTitles(any()) }
+  }
+
+  @Test
+  fun `a new load stops collecting the titles of the previous one`() = runTest {
+    val staleTitles = Channel<FeedTitle>()
+    every { loadTitles(listOf(FEED_A)) } returns staleTitles.receiveAsFlow()
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_B))
+    every { loadTitles(listOf(FEED_B)) } returns emptyFlow()
+
+    viewModel.reload()
+    advanceUntilIdle()
+
+    assertTrue(staleTitles.trySend(FeedTitle(FEED_A, "Blog A")).isFailure)
+    advanceUntilIdle()
+    assertEquals(emptyMap(), viewModel.uiState.value.titles)
   }
 
   private companion object {

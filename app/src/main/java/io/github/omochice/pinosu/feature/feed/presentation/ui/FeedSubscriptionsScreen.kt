@@ -49,7 +49,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscri
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadUiState
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.orderedCategories
 
-private const val FEED_URL_MAX_LINES = 2
+private const val FEED_HEADLINE_MAX_LINES = 2
 
 /**
  * Screen listing the feeds the user subscribes to
@@ -138,7 +138,7 @@ private fun FeedSubscriptionsBody(
       LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
     FeedSubscriptionsContent(
-        content = uiState.content,
+        uiState = uiState,
         onRetry = callbacks.onRetry,
         onMarkAllRead = callbacks.onMarkAllRead,
         rowActions =
@@ -209,13 +209,13 @@ private fun FeedCategoryDialogFor(
 
 @Composable
 private fun FeedSubscriptionsContent(
-    content: FeedSubscriptionsUiState.Content,
+    uiState: FeedSubscriptionsUiState,
     onRetry: () -> Unit,
     onMarkAllRead: (feedUrl: String) -> Unit,
     rowActions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
-  when (content) {
+  when (val content = uiState.content) {
     FeedSubscriptionsUiState.Content.Loading ->
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
           CircularProgressIndicator()
@@ -232,6 +232,7 @@ private fun FeedSubscriptionsContent(
             items(content.feeds, key = { it.url }) { feed ->
               FeedSubscriptionRow(
                   feed = feed,
+                  title = uiState.titles[feed.url],
                   onMarkAllRead = onMarkAllRead,
                   actions = rowActions,
                   isEnabled = isEnabled,
@@ -258,13 +259,18 @@ private fun CenteredMessage(text: String, action: (@Composable () -> Unit)? = nu
 @Composable
 private fun FeedSubscriptionRow(
     feed: FeedSubscription,
+    title: String?,
     onMarkAllRead: (feedUrl: String) -> Unit,
     actions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
   ListItem(
       headlineContent = {
-        Text(text = feed.url, maxLines = FEED_URL_MAX_LINES, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = title ?: feed.url,
+            maxLines = FEED_HEADLINE_MAX_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
       },
       supportingContent = feed.category?.let { category -> { Text(text = category) } },
       trailingContent = {
@@ -306,7 +312,8 @@ private fun SubscriptionsPreview() {
                           FeedSubscription("https://blog.example/feed", "Tech"),
                           FeedSubscription("https://news.example/atom.xml"),
                       )
-                  )
+                  ),
+              titles = mapOf("https://blog.example/feed" to "Example Blog"),
           ),
       callbacks = previewCallbacks,
   )

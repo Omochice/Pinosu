@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionChange
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedSubscriptionsUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTitlesUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.PrepareFeedSubscriptionChangeUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -19,8 +20,9 @@ import kotlinx.coroutines.launch
 /**
  * ViewModel for the feed subscription screen
  *
- * Loads the subscription list when created, and turns each add, remove, or category change into a
- * signer request whose answer is then published.
+ * Loads the subscription list when created, then the title of each feed whose title is not yet
+ * known, and turns each add, remove, or category change into a signer request whose answer is then
+ * published.
  *
  * A change requested while another is in progress is ignored.
  */
@@ -30,6 +32,7 @@ class FeedSubscriptionsViewModel
 constructor(
     private val loadSubscriptions: LoadFeedSubscriptionsUseCase,
     private val prepareChange: PrepareFeedSubscriptionChangeUseCase,
+    private val loadTitles: LoadFeedTitlesUseCase,
     private val publisher: FeedSubscriptionPublisher,
 ) : ViewModel() {
 
@@ -56,13 +59,19 @@ constructor(
     }
     loadJob?.cancel()
     loadJob = viewModelScope.launch {
+      val loaded = loadSubscriptions()
       val content =
-          loadSubscriptions()
-              .fold(
-                  onSuccess = { FeedSubscriptionsUiState.Content.Loaded(it) },
-                  onFailure = { FeedSubscriptionsUiState.Content.Error(feedLoadErrorOf(it)) },
-              )
+          loaded.fold(
+              onSuccess = { FeedSubscriptionsUiState.Content.Loaded(it) },
+              onFailure = { FeedSubscriptionsUiState.Content.Error(feedLoadErrorOf(it)) },
+          )
       _uiState.update { it.copy(content = content) }
+      val untitled = loaded.getOrNull().orEmpty().map { it.url } - _uiState.value.titles.keys
+      if (untitled.isNotEmpty()) {
+        loadTitles(untitled).collect { found ->
+          _uiState.update { it.copy(titles = it.titles + (found.feedUrl to found.title)) }
+        }
+      }
     }
   }
 
