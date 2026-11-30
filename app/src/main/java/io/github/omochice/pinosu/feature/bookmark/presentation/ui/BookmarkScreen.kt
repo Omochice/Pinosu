@@ -160,14 +160,18 @@ private fun rememberBookmarkListCallbacks(
   }
 
   val onBookmarkCopyNostrLink: (BookmarkItem) -> Unit = { bookmark ->
-    bookmark.event?.let { event ->
-      event.dTag()?.let { dTag ->
-        val encoded =
-            sharedEncoder.encodeNAddr(kind = event.kind, pubkey = event.author, dTag = dTag)
-        clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
-        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-        onCopyNostrLink(encoded)
-      }
+    val event = bookmark.event
+    val dTag = event?.dTag()
+    val encoded =
+        if (event != null && dTag != null) {
+          sharedEncoder.encodeNAddr(kind = event.kind, pubkey = event.author, dTag = dTag)
+        } else {
+          null
+        }
+    if (encoded != null) {
+      clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
+      hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+      onCopyNostrLink(encoded)
     }
   }
 

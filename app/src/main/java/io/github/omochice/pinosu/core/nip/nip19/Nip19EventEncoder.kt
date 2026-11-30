@@ -19,10 +19,13 @@ class Nip19EventEncoder @Inject constructor() {
    * @param kind Nostr event kind (e.g. 39701 for NIP-B0 bookmarks).
    * @param pubkey Hex-encoded author public key.
    * @param dTag `d` tag identifier of the addressable event.
-   * @return URI of the form `nostr:naddr1...`.
+   * @return URI of the form `nostr:naddr1...`, or null when [dTag] is over 255 bytes in UTF-8,
+   *   which a NIP-19 TLV value cannot hold.
    */
-  fun encodeNAddr(kind: Int, pubkey: String, dTag: String): String {
-    val bech32 = NAddress.create(kind = kind, pubKeyHex = pubkey, dTag = dTag, relay = null)
+  fun encodeNAddr(kind: Int, pubkey: String, dTag: String): String? {
+    val bech32 =
+        NAddress.createOrNull(kind = kind, pubKeyHex = pubkey, dTag = dTag, relay = null)
+            ?: return null
     return "nostr:$bech32"
   }
 
