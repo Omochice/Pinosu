@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Omochice/Pinosu/compare/v1.1.1...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* show site names instead of URLs in the subscribed feeds list ([#1001](https://github.com/Omochice/Pinosu/issues/1001)) ([74bc98a](https://github.com/Omochice/Pinosu/commit/74bc98ac80747da6616a69eb3405c20684eaa564))
+
 ## [1.1.1](https://github.com/Omochice/Pinosu/compare/v1.1.0...v1.1.1) (2026-11-30)
 
 
