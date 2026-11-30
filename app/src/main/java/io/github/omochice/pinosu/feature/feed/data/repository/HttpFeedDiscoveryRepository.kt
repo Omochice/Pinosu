@@ -14,11 +14,12 @@ import io.github.omochice.pinosu.feature.feed.domain.repository.FeedDiscoveryRep
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 
 /**
  * Implementation of [FeedDiscoveryRepository] that downloads the URL over HTTPS and, when it is a
- * web page, looks for the feeds it advertises
+ * web page, looks for the feeds it advertises, or those its site root advertises when it names none
  *
  * @param okHttpClient Client the pages and feeds are downloaded with
  * @param parser Parser of the downloaded feed documents
@@ -35,11 +36,20 @@ constructor(okHttpClient: OkHttpClient, private val parser: FeedParser) : FeedDi
   private suspend fun resolveDocument(document: FetchedDocument): Result<FeedResolution> {
     val parsed = withContext(Dispatchers.Default) { parseDirect(document) }
     return if (parsed.exceptionOrNull() is UnsupportedFeedFormatException) {
-      resolveCandidates(discover(document), document.finalUrl)
+      resolveCandidates(findAdvertisedFeeds(document), document.finalUrl)
     } else {
       parsed
     }
   }
+
+  private suspend fun findAdvertisedFeeds(page: FetchedDocument): List<FeedCandidate> =
+      discover(page).ifEmpty { siteRootOf(page.finalUrl)?.let { discoverAt(it) }.orEmpty() }
+
+  private suspend fun discoverAt(url: String): List<FeedCandidate> =
+      fetcher.fetch(url).map { discover(it) }.getOrDefault(emptyList())
+
+  private fun siteRootOf(url: String): String? =
+      url.toHttpUrlOrNull()?.resolve("/")?.toString()?.takeIf { it != url }
 
   private suspend fun resolveCandidates(
       candidates: List<FeedCandidate>,
