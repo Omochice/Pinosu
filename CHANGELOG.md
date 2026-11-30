@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.1](https://github.com/Omochice/Pinosu/compare/v1.1.0...v1.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency com.vitorpamplona.quartz:quartz to v2 ([#876](https://github.com/Omochice/Pinosu/issues/876)) ([6ed3f2d](https://github.com/Omochice/Pinosu/commit/6ed3f2dfcaa856e273c483e73229174838bab99d))
+* find the feed of a site whose article pages do not advertise it ([#999](https://github.com/Omochice/Pinosu/issues/999)) ([3c9675a](https://github.com/Omochice/Pinosu/commit/3c9675a46626dd39e0fdd178754c8359f91fc235))
+* stop naming Android in the user agent sent for feeds ([#1000](https://github.com/Omochice/Pinosu/issues/1000)) ([38c1d8d](https://github.com/Omochice/Pinosu/commit/38c1d8da00bf0771d088e64139be708094a134c7))
+
 ## [1.1.0](https://github.com/Omochice/Pinosu/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 
