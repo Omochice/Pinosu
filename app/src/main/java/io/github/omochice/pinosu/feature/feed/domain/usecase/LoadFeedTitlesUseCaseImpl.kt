@@ -21,10 +21,8 @@ class LoadFeedTitlesUseCaseImpl @Inject constructor(private val feedRepository: 
         permits
             .withPermit { feedRepository.fetchFeed(feedUrl, FeedFetchMode.Normal) }
             .getOrNull()
-            ?.title
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { send(FeedTitle(feedUrl, it)) }
+            ?.let { FeedTitle.normalized(feedUrl, it.title) }
+            ?.let { send(it) }
       }
     }
   }
