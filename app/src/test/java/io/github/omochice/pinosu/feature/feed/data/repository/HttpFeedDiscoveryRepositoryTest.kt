@@ -95,6 +95,82 @@ class HttpFeedDiscoveryRepositoryTest {
   }
 
   @Test
+  fun `page without feed links falls back to the feed the site root advertises`() = runTest {
+    http.respond(PAGE_URL, FeedFixtures.html("""<link rel="stylesheet" href="/style.css">"""))
+    http.respond(
+        SITE_ROOT_URL,
+        FeedFixtures.html("""<link rel="alternate" type="application/rss+xml" href="/feed.xml">"""),
+    )
+    http.respond(FEED_URL, FeedFixtures.RSS, FeedFixtures.RSS_CONTENT_TYPE)
+
+    val resolution = assertIs<FeedResolution.Direct>(repository.resolve(PAGE_URL).getOrThrow())
+
+    assertEquals(FEED_URL, resolution.feedUrl)
+    assertEquals(
+        listOf(PAGE_URL, SITE_ROOT_URL, FEED_URL),
+        http.requests.map { it.url.toString() },
+    )
+  }
+
+  @Test
+  fun `site root of the page reached after redirects is the one fallen back to`() = runTest {
+    http.respond(
+        PAGE_URL,
+        FeedFixtures.html(""),
+        finalUrl = "https://www.example.com/posts/1?ref=top#comments",
+    )
+    http.respond(
+        "https://www.example.com/",
+        FeedFixtures.html(
+            """
+            <link rel="alternate" type="application/rss+xml" href="/posts.rss">
+            <link rel="alternate" type="application/atom+xml" href="/comments.atom">
+            """
+                .trimIndent()
+        ),
+    )
+
+    val resolution = assertIs<FeedResolution.Candidates>(repository.resolve(PAGE_URL).getOrThrow())
+
+    assertEquals(
+        listOf("https://www.example.com/posts.rss", "https://www.example.com/comments.atom"),
+        resolution.candidates.map { it.url },
+    )
+  }
+
+  @Test
+  fun `site root without feed links fails as no feed found for the page`() = runTest {
+    http.respond(PAGE_URL, FeedFixtures.html(""))
+    http.respond(SITE_ROOT_URL, FeedFixtures.html(""))
+
+    val error = repository.resolve(PAGE_URL).exceptionOrNull()
+
+    assertIs<NoFeedFoundException>(error)
+    assertEquals(PAGE_URL, error.pageUrl)
+  }
+
+  @Test
+  fun `unreachable site root fails as no feed found for the page`() = runTest {
+    http.respond(PAGE_URL, FeedFixtures.html(""))
+    http.fail(SITE_ROOT_URL, IOException("connection reset"))
+
+    val error = repository.resolve(PAGE_URL).exceptionOrNull()
+
+    assertIs<NoFeedFoundException>(error)
+    assertEquals(PAGE_URL, error.pageUrl)
+  }
+
+  @Test
+  fun `site root without feed links is not fetched a second time`() = runTest {
+    http.respond(SITE_ROOT_URL, FeedFixtures.html(""))
+
+    val error = repository.resolve(SITE_ROOT_URL).exceptionOrNull()
+
+    assertIs<NoFeedFoundException>(error)
+    assertEquals(1, http.requests.size)
+  }
+
+  @Test
   fun `relative feed link is resolved against the url reached after redirects`() = runTest {
     http.respond(
         "https://example.com/",
@@ -218,5 +294,6 @@ class HttpFeedDiscoveryRepositoryTest {
   companion object {
     private const val PAGE_URL = "https://example.com/blog"
     private const val FEED_URL = "https://example.com/feed.xml"
+    private const val SITE_ROOT_URL = "https://example.com/"
   }
 }
