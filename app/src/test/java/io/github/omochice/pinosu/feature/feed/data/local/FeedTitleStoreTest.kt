@@ -6,12 +6,19 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 
@@ -22,15 +29,15 @@ class FeedTitleStoreTest {
   @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
 
   @Test
-  fun `what was stored is loaded by a later run of the app`() = runTest {
+  fun `what was stored is observed by a later run of the app`() = runTest {
     FeedTitleStore(storeFile.open()).update { STORED }
 
-    assertEquals(STORED, FeedTitleStore(storeFile.open()).load())
+    assertEquals(STORED, FeedTitleStore(storeFile.open()).observe().first())
   }
 
   @Test
   fun `a store never written holds nothing`() = runTest {
-    assertEquals(FeedTitles(), FeedTitleStore(storeFile.open()).load())
+    assertEquals(FeedTitles(), FeedTitleStore(storeFile.open()).observe().first())
   }
 
   @Test
@@ -40,7 +47,23 @@ class FeedTitleStoreTest {
 
     store.update { current -> FeedTitles(current.titleByFeed + (OTHER_FEED to "Blog B")) }
 
-    assertEquals(FeedTitles(mapOf(FEED to "Blog A", OTHER_FEED to "Blog B")), store.load())
+    assertEquals(
+        FeedTitles(mapOf(FEED to "Blog A", OTHER_FEED to "Blog B")),
+        store.observe().first(),
+    )
+  }
+
+  @Test
+  fun `an update reaches whoever is already observing`() = runTest {
+    val store = FeedTitleStore(storeFile.open())
+    store.update { STORED }
+    val firstSeen = CompletableDeferred<Unit>()
+    val observed = async { store.observe().onEach { firstSeen.complete(Unit) }.take(2).toList() }
+    firstSeen.await()
+
+    store.update { WITH_UNTITLED }
+
+    assertEquals(listOf(STORED, WITH_UNTITLED), observed.await())
   }
 
   @Test
@@ -50,16 +73,16 @@ class FeedTitleStoreTest {
 
     store.clear()
 
-    assertEquals(FeedTitles(), store.load())
-    assertEquals(FeedTitles(), FeedTitleStore(storeFile.open()).load())
+    assertEquals(FeedTitles(), store.observe().first())
+    assertEquals(FeedTitles(), FeedTitleStore(storeFile.open()).observe().first())
   }
 
   @Test
-  fun `a store that cannot be read is taken as holding nothing`() = runTest {
+  fun `a store that cannot be read is observed as holding nothing`() = runTest {
     val unreadable =
         mockk<DataStore<FeedTitles>> { every { data } returns flow { throw IOException("disk") } }
 
-    assertEquals(FeedTitles(), FeedTitleStore(unreadable).load())
+    assertEquals(listOf(FeedTitles()), FeedTitleStore(unreadable).observe().toList())
   }
 
   @Test
@@ -68,6 +91,24 @@ class FeedTitleStoreTest {
         mockk<DataStore<FeedTitles>> { coEvery { updateData(any()) } throws IOException("full") }
 
     FeedTitleStore(unwritable).update { STORED }
+  }
+
+  @Test
+  fun `a feed known to name no title is kept as such`() = runTest {
+    val output = ByteArrayOutputStream()
+    FeedTitlesSerializer.writeTo(WITH_UNTITLED, output)
+
+    assertEquals(
+        WITH_UNTITLED,
+        FeedTitlesSerializer.readFrom(ByteArrayInputStream(output.toByteArray())),
+    )
+  }
+
+  @Test
+  fun `a file written before untitled feeds were kept is still read`() = runTest {
+    val written = """{"titleByFeed":{"$FEED":"Blog A"}}"""
+
+    assertEquals(STORED, FeedTitlesSerializer.readFrom(ByteArrayInputStream(written.toByteArray())))
   }
 
   @Test
@@ -81,5 +122,6 @@ class FeedTitleStoreTest {
     const val FEED = "https://a.example/feed"
     const val OTHER_FEED = "https://b.example/feed"
     val STORED = FeedTitles(mapOf(FEED to "Blog A"))
+    val WITH_UNTITLED = FeedTitles(mapOf(FEED to "Blog A", OTHER_FEED to null))
   }
 }

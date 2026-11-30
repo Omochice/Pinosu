@@ -4,7 +4,8 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 
 /**
  * Feed titles kept on disk
@@ -14,13 +15,15 @@ import kotlinx.coroutines.flow.first
  */
 class FeedTitleStore @Inject constructor(private val dataStore: DataStore<FeedTitles>) {
 
-  /** @return What is stored, or nothing when the store cannot be read */
-  suspend fun load(): FeedTitles =
-      try {
-        dataStore.data.first()
-      } catch (e: IOException) {
+  /**
+   * @return What is stored now and after each change, or nothing, once, when the store cannot be
+   *   read
+   */
+  fun observe(): Flow<FeedTitles> =
+      dataStore.data.catch { e ->
+        if (e !is IOException) throw e
         Log.w(TAG, "Failed to read the stored feed titles", e)
-        FeedTitles()
+        emit(FeedTitles())
       }
 
   /**

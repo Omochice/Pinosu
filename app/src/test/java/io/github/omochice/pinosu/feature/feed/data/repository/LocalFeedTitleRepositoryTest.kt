@@ -10,6 +10,7 @@ import java.io.OutputStream
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 
@@ -32,88 +33,69 @@ class LocalFeedTitleRepositoryTest {
 
   private suspend fun repository() = LocalFeedTitleRepository(FeedTitleStore(storeFile.open()))
 
-  @Test
-  fun `a saved title is found by a later run of the app`() = runTest {
-    repository().save(FeedTitle(FEED_A, "Blog A"))
+  private suspend fun LocalFeedTitleRepository.recorded() = observe().first().toSet()
 
-    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), repository().find(listOf(FEED_A)))
+  @Test
+  fun `a recorded title is observed by a later run of the app`() = runTest {
+    repository().record(listOf(FeedTitle(FEED_A, "Blog A")))
+
+    assertEquals(setOf(FeedTitle(FEED_A, "Blog A")), repository().recorded())
   }
 
   @Test
-  fun `only the requested feeds that have a title are found, in the requested order`() = runTest {
-    val repository = repository()
-    repository.save(FeedTitle(FEED_A, "Blog A"))
-    repository.save(FeedTitle(FEED_B, "Blog B"))
-
-    val found = repository.find(listOf(FEED_C, FEED_B, FEED_A))
-
-    assertEquals(listOf(FeedTitle(FEED_B, "Blog B"), FeedTitle(FEED_A, "Blog A")), found)
+  fun `nothing is observed before any title is recorded`() = runTest {
+    assertEquals(emptySet(), repository().recorded())
   }
 
   @Test
-  fun `saving a title keeps the titles of the other feeds and replaces its own`() = runTest {
+  fun `a feed recorded as naming no title is observed as such`() = runTest {
     val repository = repository()
-    repository.save(FeedTitle(FEED_A, "Blog A"))
-    repository.save(FeedTitle(FEED_B, "Old B"))
 
-    repository.save(FeedTitle(FEED_B, "Blog B"))
+    repository.record(listOf(FeedTitle(FEED_A, null)))
+
+    assertEquals(setOf(FeedTitle(FEED_A, null)), repository.recorded())
+  }
+
+  @Test
+  fun `recording keeps the titles of the feeds not recorded`() = runTest {
+    val repository = repository()
+    repository.record(listOf(FeedTitle(FEED_A, "Blog A")))
+
+    repository.record(listOf(FeedTitle(FEED_B, "Blog B")))
 
     assertEquals(
-        listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B")),
-        repository.find(listOf(FEED_A, FEED_B)),
+        setOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B")),
+        repository.recorded(),
     )
   }
 
   @Test
-  fun `a refresh replaces the titles of the feeds fetched`() = runTest {
+  fun `recording replaces the title recorded earlier for the same feed`() = runTest {
     val repository = repository()
-    repository.save(FeedTitle(FEED_A, "Old A"))
+    repository.record(listOf(FeedTitle(FEED_A, "Old A")))
 
-    repository.refresh(listOf(FEED_A, FEED_B), listOf(FeedTitle(FEED_A, "Blog A")))
+    repository.record(listOf(FeedTitle(FEED_A, "Blog A")))
 
-    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), repository.find(listOf(FEED_A, FEED_B)))
+    assertEquals(setOf(FeedTitle(FEED_A, "Blog A")), repository.recorded())
   }
 
   @Test
-  fun `a refresh adds the titles of feeds that had none`() = runTest {
+  fun `a feed that stops naming a title loses the title recorded earlier`() = runTest {
     val repository = repository()
+    repository.record(listOf(FeedTitle(FEED_A, "Blog A")))
 
-    repository.refresh(listOf(FEED_A), listOf(FeedTitle(FEED_A, "Blog A")))
+    repository.record(listOf(FeedTitle(FEED_A, null)))
 
-    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), repository.find(listOf(FEED_A)))
+    assertEquals(setOf(FeedTitle(FEED_A, null)), repository.recorded())
   }
 
   @Test
-  fun `a refresh keeps the title of a subscribed feed that was not fetched`() = runTest {
+  fun `recording what is already recorded does not write the store`() = runTest {
     val repository = repository()
-    repository.save(FeedTitle(FEED_A, "Blog A"))
-
-    repository.refresh(listOf(FEED_A, FEED_B), listOf(FeedTitle(FEED_B, "Blog B")))
-
-    assertEquals(
-        listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, "Blog B")),
-        repository.find(listOf(FEED_A, FEED_B)),
-    )
-  }
-
-  @Test
-  fun `a refresh forgets the titles of feeds no longer subscribed`() = runTest {
-    val repository = repository()
-    repository.save(FeedTitle(FEED_A, "Blog A"))
-    repository.save(FeedTitle(FEED_C, "Blog C"))
-
-    repository.refresh(listOf(FEED_A), emptyList())
-
-    assertEquals(listOf(FeedTitle(FEED_A, "Blog A")), repository.find(listOf(FEED_A, FEED_C)))
-  }
-
-  @Test
-  fun `a refresh that changes nothing does not write the store`() = runTest {
-    val repository = repository()
-    repository.save(FeedTitle(FEED_A, "Blog A"))
+    repository.record(listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, null)))
     val writesBefore = serializer.writes
 
-    repository.refresh(listOf(FEED_A), listOf(FeedTitle(FEED_A, "Blog A")))
+    repository.record(listOf(FeedTitle(FEED_A, "Blog A"), FeedTitle(FEED_B, null)))
 
     assertEquals(writesBefore, serializer.writes)
   }
@@ -121,6 +103,5 @@ class LocalFeedTitleRepositoryTest {
   private companion object {
     const val FEED_A = "https://a.example/feed"
     const val FEED_B = "https://b.example/feed"
-    const val FEED_C = "https://c.example/feed"
   }
 }

@@ -1,38 +1,25 @@
 package io.github.omochice.pinosu.feature.feed.domain.repository
 
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
+import kotlinx.coroutines.flow.Flow
 
 /**
- * Keeps the titles subscribed feeds name themselves with, on this device only
+ * Keeps the titles feeds named themselves with when last fetched, on this device only
  *
- * A title that cannot be stored is not reported, because it can always be fetched from its feed
+ * A feed with nothing recorded has never been fetched successfully, so its title is unknown. A
+ * title that cannot be recorded is not reported, because it can always be fetched from its feed
  * again.
  */
 interface FeedTitleRepository {
 
-  /**
-   * Find the stored titles of the given feeds
-   *
-   * @param feedUrls URLs of the feeds, as subscribed
-   * @return The title of each feed among [feedUrls] that has one stored, in the order of [feedUrls]
-   */
-  suspend fun find(feedUrls: List<String>): List<FeedTitle>
+  /** @return Every recorded title, again after each change, in no particular order */
+  fun observe(): Flow<List<FeedTitle>>
 
   /**
-   * Store the title of one feed, keeping the titles of the others
+   * Record the titles of feeds just fetched, replacing what was recorded for those feeds and
+   * keeping what was recorded for the others
    *
-   * @param title Title just fetched
+   * @param titles Titles of feeds that were fetched successfully
    */
-  suspend fun save(title: FeedTitle)
-
-  /**
-   * Store the titles fetched for the whole subscription list
-   *
-   * A subscribed feed missing from [fetched] keeps the title stored for it, and a feed no longer
-   * subscribed loses it.
-   *
-   * @param subscribedFeedUrls URLs of every subscribed feed, as subscribed
-   * @param fetched Titles of the feeds just fetched
-   */
-  suspend fun refresh(subscribedFeedUrls: List<String>, fetched: List<FeedTitle>)
+  suspend fun record(titles: List<FeedTitle>)
 }

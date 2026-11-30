@@ -2,33 +2,22 @@ package io.github.omochice.pinosu.feature.feed.domain.usecase
 
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedTitleRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 /** Feed titles kept in memory, standing for the ones the device keeps */
 internal class FakeFeedTitleRepository : FeedTitleRepository {
 
-  /** Title of each feed, keyed by feed URL as subscribed */
-  val titles = mutableMapOf<String, String>()
+  /** Title recorded for each feed, or null for a feed recorded as naming none, keyed by feed URL */
+  val titles = MutableStateFlow<Map<String, String?>>(emptyMap())
 
-  /** The arguments of every [refresh] call so far */
-  val refreshes = mutableListOf<Refresh>()
-
-  override suspend fun find(feedUrls: List<String>): List<FeedTitle> = feedUrls.mapNotNull { url ->
-    titles[url]?.let { FeedTitle(url, it) }
+  override fun observe(): Flow<List<FeedTitle>> = titles.map { recorded ->
+    recorded.map { (url, title) -> FeedTitle(url, title) }
   }
 
-  override suspend fun save(title: FeedTitle) {
-    titles[title.feedUrl] = title.title
+  override suspend fun record(titles: List<FeedTitle>) {
+    this.titles.update { recorded -> recorded + titles.associate { it.feedUrl to it.title } }
   }
-
-  override suspend fun refresh(subscribedFeedUrls: List<String>, fetched: List<FeedTitle>) {
-    refreshes += Refresh(subscribedFeedUrls, fetched)
-  }
-
-  /**
-   * One [refresh] call
-   *
-   * @property subscribedFeedUrls Feeds the call said are subscribed
-   * @property fetched Titles the call gave
-   */
-  data class Refresh(val subscribedFeedUrls: List<String>, val fetched: List<FeedTitle>)
 }

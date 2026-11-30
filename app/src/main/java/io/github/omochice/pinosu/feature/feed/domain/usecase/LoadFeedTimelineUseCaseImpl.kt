@@ -41,11 +41,11 @@ constructor(
       result
           .onSuccess { fetched ->
             itemsPerFeed += fetched.items.map { it.copy(feedCategory = feed.category) }
-            FeedTitle.normalized(feed.url, fetched.title)?.let { fetchedTitles += it }
+            fetchedTitles += FeedTitle.normalized(feed.url, fetched.title)
           }
           .onFailure { failures += FeedFetchFailure(feed.url, it, feed.category) }
     }
-    titleRepository.refresh(feeds.map { it.url }, fetchedTitles)
+    titleRepository.record(fetchedTitles)
     return FeedTimeline(
         items = mergeNewestFirst(itemsPerFeed),
         failedFeeds = failures,

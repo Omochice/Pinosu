@@ -15,7 +15,6 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionList
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionLoadResult
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
@@ -288,36 +287,48 @@ class LoadFeedTimelineUseCaseTest {
   }
 
   @Test
-  fun `the titles of the feeds fetched are recorded with every subscribed feed`() = runTest {
+  fun `the title of every feed fetched is recorded and a failed feed records nothing`() = runTest {
     givenSubscriptions(FEED_A, FEED_B)
     givenTitledFeed(FEED_A, "Blog A")
     coEvery { feedRepository.fetchFeed(FEED_B, any()) } returns Result.failure(IOException())
 
     useCase(FeedFetchMode.Normal)
 
-    assertEquals(
-        listOf(
-            FakeFeedTitleRepository.Refresh(
-                listOf(FEED_A, FEED_B),
-                listOf(FeedTitle(FEED_A, "Blog A")),
-            )
-        ),
-        titleRepository.refreshes,
-    )
+    assertEquals(mapOf(FEED_A to "Blog A"), titleRepository.titles.value)
   }
 
   @Test
-  fun `recorded titles are trimmed and a feed without a title records none`() = runTest {
-    givenSubscriptions(FEED_A, FEED_B)
-    givenTitledFeed(FEED_A, "  Blog A\n")
-    givenTitledFeed(FEED_B, " ")
+  fun `recorded titles are trimmed and a feed without a title is recorded as naming none`() =
+      runTest {
+        givenSubscriptions(FEED_A, FEED_B)
+        givenTitledFeed(FEED_A, "  Blog A\n")
+        givenTitledFeed(FEED_B, " ")
+
+        useCase(FeedFetchMode.Normal)
+
+        assertEquals(mapOf(FEED_A to "Blog A", FEED_B to null), titleRepository.titles.value)
+      }
+
+  @Test
+  fun `a feed that stops naming a title loses the title recorded for it`() = runTest {
+    titleRepository.titles.value = mapOf(FEED_A to "Old A")
+    givenSubscriptions(FEED_A)
+    givenTitledFeed(FEED_A, " ")
 
     useCase(FeedFetchMode.Normal)
 
-    assertEquals(
-        listOf(listOf(FeedTitle(FEED_A, "Blog A"))),
-        titleRepository.refreshes.map { it.fetched },
-    )
+    assertEquals(mapOf(FEED_A to null), titleRepository.titles.value)
+  }
+
+  @Test
+  fun `the titles of feeds missing from the list loaded are kept`() = runTest {
+    titleRepository.titles.value = mapOf(FEED_B to "Blog B")
+    givenSubscriptions(FEED_A)
+    givenTitledFeed(FEED_A, "Blog A")
+
+    useCase(FeedFetchMode.Normal)
+
+    assertEquals(mapOf(FEED_B to "Blog B", FEED_A to "Blog A"), titleRepository.titles.value)
   }
 
   @Test
@@ -335,10 +346,7 @@ class LoadFeedTimelineUseCaseTest {
 
     useCase(FeedFetchMode.Normal)
 
-    assertEquals(
-        listOf(listOf(FeedTitle(FEED_A, "Blog A"))),
-        titleRepository.refreshes.map { it.fetched },
-    )
+    assertEquals(mapOf(FEED_A to "Blog A"), titleRepository.titles.value)
   }
 
   @Test
@@ -348,7 +356,7 @@ class LoadFeedTimelineUseCaseTest {
 
     useCase(FeedFetchMode.Normal)
 
-    assertEquals(emptyList(), titleRepository.refreshes)
+    assertEquals(emptyMap(), titleRepository.titles.value)
   }
 
   @Test

@@ -12,6 +12,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -60,7 +61,7 @@ class FeedLogoutCleanupTest {
         assertEquals(emptyList(), cache.urls().asSequence().toList())
         assertNull(store.find(LINK))
         assertEquals(ReadItems(), readItems.load())
-        assertEquals(FeedTitles(), titles.load())
+        assertEquals(FeedTitles(), titles.observe().first())
       }
 
   @Test
@@ -128,7 +129,7 @@ class FeedLogoutCleanupTest {
 
     FeedLogoutCleanup(brokenCache, brokenStore, brokenReadItems, titles).cleanUp()
 
-    assertEquals(FeedTitles(), titles.load())
+    assertEquals(FeedTitles(), titles.observe().first())
   }
 
   @Test
