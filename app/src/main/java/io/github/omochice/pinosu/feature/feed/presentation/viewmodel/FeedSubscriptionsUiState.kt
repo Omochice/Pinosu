@@ -29,8 +29,13 @@ data class FeedSubscriptionsUiState(
      * The list loaded
      *
      * @property feeds Subscribed feeds in their stored order
+     * @property titles Title of each feed among [feeds] known to name one, keyed by feed URL as
+     *   subscribed
      */
-    data class Loaded(val feeds: List<FeedSubscription>) : Content
+    data class Loaded(
+        val feeds: List<FeedSubscription>,
+        val titles: Map<String, String> = emptyMap(),
+    ) : Content
 
     /**
      * The list could not be loaded

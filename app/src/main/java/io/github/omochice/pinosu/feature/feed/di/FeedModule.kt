@@ -10,53 +10,40 @@ import io.github.omochice.pinosu.core.logout.LogoutCleanup
 import io.github.omochice.pinosu.feature.feed.data.local.FeedLogoutCleanup
 import io.github.omochice.pinosu.feature.feed.data.parser.FeedParser
 import io.github.omochice.pinosu.feature.feed.data.parser.JsoupFeedParser
-import io.github.omochice.pinosu.feature.feed.data.repository.HttpFeedDiscoveryRepository
 import io.github.omochice.pinosu.feature.feed.data.repository.HttpFeedRepository
+import io.github.omochice.pinosu.feature.feed.data.repository.LocalFeedTitleRepository
 import io.github.omochice.pinosu.feature.feed.data.repository.OgpArticleImageRepository
-import io.github.omochice.pinosu.feature.feed.data.repository.RelayFeedSubscriptionRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ArticleImageRepository
-import io.github.omochice.pinosu.feature.feed.domain.repository.FeedDiscoveryRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
-import io.github.omochice.pinosu.feature.feed.domain.repository.FeedSubscriptionRepository
-import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedSubscriptionsUseCase
-import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedSubscriptionsUseCaseImpl
+import io.github.omochice.pinosu.feature.feed.domain.repository.FeedTitleRepository
+import io.github.omochice.pinosu.feature.feed.domain.usecase.FetchUnknownFeedTitlesUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.FetchUnknownFeedTitlesUseCaseImpl
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCaseImpl
-import io.github.omochice.pinosu.feature.feed.domain.usecase.PrepareFeedSubscriptionChangeUseCase
-import io.github.omochice.pinosu.feature.feed.domain.usecase.PrepareFeedSubscriptionChangeUseCaseImpl
-import io.github.omochice.pinosu.feature.feed.domain.usecase.PublishFeedSubscriptionListUseCase
-import io.github.omochice.pinosu.feature.feed.domain.usecase.PublishFeedSubscriptionListUseCaseImpl
+import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCaseImpl
 
 /** Hilt module for the feed feature */
 @Module
 @InstallIn(SingletonComponent::class)
 interface FeedModule {
 
-  @Binds
-  fun bindSubscriptionRepository(impl: RelayFeedSubscriptionRepository): FeedSubscriptionRepository
-
   @Binds fun bindFeedParser(impl: JsoupFeedParser): FeedParser
 
   @Binds fun bindFeedRepository(impl: HttpFeedRepository): FeedRepository
 
-  @Binds fun bindFeedDiscoveryRepository(impl: HttpFeedDiscoveryRepository): FeedDiscoveryRepository
-
   @Binds fun bindArticleImageRepository(impl: OgpArticleImageRepository): ArticleImageRepository
+
+  @Binds fun bindFeedTitleRepository(impl: LocalFeedTitleRepository): FeedTitleRepository
 
   @Binds fun bindLoadFeedTimelineUseCase(impl: LoadFeedTimelineUseCaseImpl): LoadFeedTimelineUseCase
 
   @Binds
-  fun bindLoadListUseCase(impl: LoadFeedSubscriptionsUseCaseImpl): LoadFeedSubscriptionsUseCase
+  fun bindFetchUnknownTitlesUseCase(
+      impl: FetchUnknownFeedTitlesUseCaseImpl
+  ): FetchUnknownFeedTitlesUseCase
 
-  @Binds
-  fun bindPrepareChangeUseCase(
-      impl: PrepareFeedSubscriptionChangeUseCaseImpl
-  ): PrepareFeedSubscriptionChangeUseCase
-
-  @Binds
-  fun bindPublishListUseCase(
-      impl: PublishFeedSubscriptionListUseCaseImpl
-  ): PublishFeedSubscriptionListUseCase
+  @Binds fun bindObserveTitlesUseCase(impl: ObserveFeedTitlesUseCaseImpl): ObserveFeedTitlesUseCase
 
   companion object {
     @Provides

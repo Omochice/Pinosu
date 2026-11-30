@@ -13,11 +13,16 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedCandidate
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscription
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionChange
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedSubscriptionLoadResult
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.model.error.FeedSubscriptionListUnavailableException
 import io.github.omochice.pinosu.feature.feed.domain.model.error.HttpFeedNotSupportedException
 import io.github.omochice.pinosu.feature.feed.domain.model.error.NoFeedFoundException
 import io.github.omochice.pinosu.feature.feed.domain.model.error.ReadOnlyLoginException
+import io.github.omochice.pinosu.feature.feed.domain.usecase.FakeFeedTitleRepository
+import io.github.omochice.pinosu.feature.feed.domain.usecase.FetchUnknownFeedTitlesUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedSubscriptionsUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCaseImpl
 import io.github.omochice.pinosu.feature.feed.domain.usecase.PrepareFeedSubscriptionChangeUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.PublishFeedSubscriptionListUseCase
 import io.mockk.coEvery
@@ -38,6 +43,9 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -56,6 +64,9 @@ class FeedSubscriptionsViewModelTest {
 
   private lateinit var loadSubscriptions: LoadFeedSubscriptionsUseCase
   private lateinit var prepareChange: PrepareFeedSubscriptionChangeUseCase
+  private lateinit var titleRepository: FakeFeedTitleRepository
+  private lateinit var observeTitles: ObserveFeedTitlesUseCase
+  private lateinit var fetchUnknownTitles: FetchUnknownFeedTitlesUseCase
   private lateinit var publishList: PublishFeedSubscriptionListUseCase
   private lateinit var nip55SignerClient: Nip55SignerClient
   private lateinit var savedStateHandle: SavedStateHandle
@@ -76,10 +87,14 @@ class FeedSubscriptionsViewModelTest {
     Dispatchers.setMain(testDispatcher)
     loadSubscriptions = mockk()
     prepareChange = mockk()
+    titleRepository = FakeFeedTitleRepository()
+    observeTitles = ObserveFeedTitlesUseCaseImpl(titleRepository)
+    fetchUnknownTitles = mockk()
     publishList = mockk()
     nip55SignerClient = mockk()
     savedStateHandle = SavedStateHandle()
     coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A))
+    coEvery { fetchUnknownTitles(any()) } returns Unit
     every { nip55SignerClient.createSignEventIntent(any()) } returns signIntent
     coEvery { publishList(any()) } returns
         Result.success(PublishResult("id", listOf(RELAY), emptyList()))
@@ -94,6 +109,8 @@ class FeedSubscriptionsViewModelTest {
       FeedSubscriptionsViewModel(
           loadSubscriptions,
           prepareChange,
+          observeTitles,
+          fetchUnknownTitles,
           FeedSubscriptionPublisher(nip55SignerClient, publishList, handle),
       )
 
@@ -112,6 +129,9 @@ class FeedSubscriptionsViewModelTest {
 
   private fun feeds(vararg feedUrls: String): List<FeedSubscription> =
       feedUrls.map(::FeedSubscription)
+
+  private fun FeedSubscriptionsViewModel.shownTitles(): Map<String, String>? =
+      (uiState.value.content as? FeedSubscriptionsUiState.Content.Loaded)?.titles
 
   private fun readyToSign(isFirstList: Boolean = false) =
       Result.success<FeedSubscriptionChange>(
@@ -625,6 +645,132 @@ class FeedSubscriptionsViewModelTest {
     advanceUntilIdle()
 
     coVerify(exactly = 0) { prepareChange.setCategory(any(), any()) }
+  }
+
+  @Test
+  fun `the list is shown by url before any title is known`() = runTest {
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A, FEED_B)),
+        viewModel.uiState.value.content,
+    )
+  }
+
+  @Test
+  fun `the list does not wait for the recorded titles to be read`() = runTest {
+    observeTitles =
+        object : ObserveFeedTitlesUseCase {
+          override fun invoke(): Flow<List<FeedTitle>> = flow { awaitCancellation() }
+        }
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A)),
+        viewModel.uiState.value.content,
+    )
+  }
+
+  @Test
+  fun `the titles recorded on the device are shown with the list`() = runTest {
+    titleRepository.titles.value = mapOf(FEED_A to "Blog A")
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(mapOf(FEED_A to "Blog A"), viewModel.shownTitles())
+  }
+
+  @Test
+  fun `a title the device records while the screen is open fills in`() = runTest {
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    titleRepository.record(listOf(FeedTitle(FEED_B, "Blog B")))
+    advanceUntilIdle()
+
+    assertEquals(mapOf(FEED_B to "Blog B"), viewModel.shownTitles())
+  }
+
+  @Test
+  fun `a feed known to name no title is shown by its url`() = runTest {
+    titleRepository.titles.value = mapOf(FEED_A to null)
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(emptyMap(), viewModel.shownTitles())
+  }
+
+  @Test
+  fun `a title recorded for a feed not on the list is not shown`() = runTest {
+    titleRepository.titles.value = mapOf(FEED_B to "Blog B")
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(emptyMap(), viewModel.shownTitles())
+  }
+
+  @Test
+  fun `the titles of the listed feeds are fetched once the list loads`() = runTest {
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
+
+    createViewModel()
+    advanceUntilIdle()
+
+    coVerify(exactly = 1) { fetchUnknownTitles(listOf(FEED_A, FEED_B)) }
+  }
+
+  @Test
+  fun `titles are not fetched for a list that cannot be loaded`() = runTest {
+    coEvery { loadSubscriptions() } returns
+        Result.failure(
+            FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
+        )
+
+    createViewModel()
+    advanceUntilIdle()
+
+    coVerify(exactly = 0) { fetchUnknownTitles(any()) }
+  }
+
+  @Test
+  fun `a reload keeps showing the recorded titles`() = runTest {
+    titleRepository.titles.value = mapOf(FEED_A to "Blog A")
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    coEvery { loadSubscriptions() } returns Result.success(feeds(FEED_A, FEED_B))
+
+    viewModel.reload()
+    advanceUntilIdle()
+
+    assertEquals(
+        FeedSubscriptionsUiState.Content.Loaded(feeds(FEED_A, FEED_B), mapOf(FEED_A to "Blog A")),
+        viewModel.uiState.value.content,
+    )
+  }
+
+  @Test
+  fun `reloading the list does not stop the titles being fetched`() = runTest {
+    var stopped = false
+    coEvery { fetchUnknownTitles(any()) } coAnswers
+        {
+          try {
+            awaitCancellation()
+          } finally {
+            stopped = true
+          }
+        }
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    coEvery { loadSubscriptions() } coAnswers { awaitCancellation() }
+
+    viewModel.reload()
+    advanceUntilIdle()
+
+    assertFalse(stopped, "titles keep being fetched while the list loads again")
   }
 
   private companion object {

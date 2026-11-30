@@ -12,6 +12,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -26,6 +27,7 @@ class FeedLogoutCleanupTest {
   private val cache = Cache(cacheDir, 1024L * 1024)
   private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
   private val readItemFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
+  private val titleFile = DataStoreFile(FeedTitlesSerializer, "feed_titles.json")
 
   @AfterTest
   fun tearDown() = runBlocking {
@@ -34,27 +36,33 @@ class FeedLogoutCleanupTest {
     cacheDir.deleteRecursively()
     storeFile.delete()
     readItemFile.delete()
+    titleFile.delete()
   }
 
   @Test
-  fun `the downloaded feeds, the article images, and the read items are deleted`() = runTest {
-    val url = server.url("/feed.xml").toString()
-    server.enqueue(
-        MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body("<rss/>").build()
-    )
-    HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build()).fetch(url).getOrThrow()
-    val store = ArticleImageStore(storeFile.open())
-    store.save(LINK, ArticleImageLookup(IMAGE, 1L))
+  fun `the downloaded feeds, the article images, the read items, and the feed titles are deleted`() =
+      runTest {
+        val url = server.url("/feed.xml").toString()
+        server.enqueue(
+            MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body("<rss/>").build()
+        )
+        HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build()).fetch(url).getOrThrow()
+        val store = ArticleImageStore(storeFile.open())
+        store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 
-    val readItems = ReadItemStore(readItemFile.open())
-    readItems.update { READ }
+        val readItems = ReadItemStore(readItemFile.open())
+        readItems.update { READ }
 
-    FeedLogoutCleanup(cache, store, readItems).cleanUp()
+        val titles = FeedTitleStore(titleFile.open())
+        titles.update { TITLES }
 
-    assertEquals(emptyList(), cache.urls().asSequence().toList())
-    assertNull(store.find(LINK))
-    assertEquals(ReadItems(), readItems.load())
-  }
+        FeedLogoutCleanup(cache, store, readItems, titles).cleanUp()
+
+        assertEquals(emptyList(), cache.urls().asSequence().toList())
+        assertNull(store.find(LINK))
+        assertEquals(ReadItems(), readItems.load())
+        assertEquals(FeedTitles(), titles.observe().first())
+      }
 
   @Test
   fun `the article images are deleted even when the feeds cannot be`() = runTest {
@@ -62,7 +70,8 @@ class FeedLogoutCleanupTest {
     val store = ArticleImageStore(storeFile.open())
     store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 
-    FeedLogoutCleanup(brokenCache, store, ReadItemStore(readItemFile.open())).cleanUp()
+    FeedLogoutCleanup(brokenCache, store, ReadItemStore(readItemFile.open()), titleStore())
+        .cleanUp()
 
     assertNull(store.find(LINK))
   }
@@ -73,7 +82,8 @@ class FeedLogoutCleanupTest {
         mockk<ArticleImageStore> { coEvery { clear() } throws IOException("disk error") }
     val spiedCache = mockk<Cache>(relaxed = true)
 
-    FeedLogoutCleanup(spiedCache, brokenStore, ReadItemStore(readItemFile.open())).cleanUp()
+    FeedLogoutCleanup(spiedCache, brokenStore, ReadItemStore(readItemFile.open()), titleStore())
+        .cleanUp()
 
     coVerify(exactly = 1) { spiedCache.evictAll() }
   }
@@ -87,7 +97,7 @@ class FeedLogoutCleanupTest {
         val readItems = ReadItemStore(readItemFile.open())
         readItems.update { READ }
 
-        FeedLogoutCleanup(brokenCache, brokenStore, readItems).cleanUp()
+        FeedLogoutCleanup(brokenCache, brokenStore, readItems, titleStore()).cleanUp()
 
         assertEquals(ReadItems(), readItems.load())
       }
@@ -101,13 +111,47 @@ class FeedLogoutCleanupTest {
         val store = ArticleImageStore(storeFile.open())
         store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 
-        FeedLogoutCleanup(spiedCache, store, brokenReadItems).cleanUp()
+        FeedLogoutCleanup(spiedCache, store, brokenReadItems, titleStore()).cleanUp()
 
         coVerify(exactly = 1) { spiedCache.evictAll() }
         assertNull(store.find(LINK))
       }
 
+  @Test
+  fun `the feed titles are deleted even when nothing else can be`() = runTest {
+    val brokenCache = mockk<Cache> { every { evictAll() } throws IOException("disk error") }
+    val brokenStore =
+        mockk<ArticleImageStore> { coEvery { clear() } throws IOException("disk error") }
+    val brokenReadItems =
+        mockk<ReadItemStore> { coEvery { clear() } throws IOException("disk error") }
+    val titles = titleStore()
+    titles.update { TITLES }
+
+    FeedLogoutCleanup(brokenCache, brokenStore, brokenReadItems, titles).cleanUp()
+
+    assertEquals(FeedTitles(), titles.observe().first())
+  }
+
+  @Test
+  fun `everything else is deleted even when the feed titles cannot be`() = runTest {
+    val brokenTitles = mockk<FeedTitleStore> { coEvery { clear() } throws IOException("disk") }
+    val spiedCache = mockk<Cache>(relaxed = true)
+    val store = ArticleImageStore(storeFile.open())
+    store.save(LINK, ArticleImageLookup(IMAGE, 1L))
+    val readItems = ReadItemStore(readItemFile.open())
+    readItems.update { READ }
+
+    FeedLogoutCleanup(spiedCache, store, readItems, brokenTitles).cleanUp()
+
+    coVerify(exactly = 1) { spiedCache.evictAll() }
+    assertNull(store.find(LINK))
+    assertEquals(ReadItems(), readItems.load())
+  }
+
+  private suspend fun titleStore() = FeedTitleStore(titleFile.open())
+
   private companion object {
+    val TITLES = FeedTitles(mapOf("https://a.example/feed" to "Blog A"))
     val READ = ReadItems(mapOf("https://a.example/feed" to mapOf("1" to 1L)))
     const val LINK = "https://example.com/article"
     const val IMAGE = "https://example.com/og.png"

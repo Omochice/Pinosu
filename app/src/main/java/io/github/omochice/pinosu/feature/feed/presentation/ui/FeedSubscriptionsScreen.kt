@@ -49,7 +49,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscri
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadUiState
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.orderedCategories
 
-private const val FEED_URL_MAX_LINES = 2
+private const val FEED_HEADLINE_MAX_LINES = 2
 
 /**
  * Screen listing the feeds the user subscribes to
@@ -232,6 +232,7 @@ private fun FeedSubscriptionsContent(
             items(content.feeds, key = { it.url }) { feed ->
               FeedSubscriptionRow(
                   feed = feed,
+                  title = content.titles[feed.url],
                   onMarkAllRead = onMarkAllRead,
                   actions = rowActions,
                   isEnabled = isEnabled,
@@ -258,13 +259,18 @@ private fun CenteredMessage(text: String, action: (@Composable () -> Unit)? = nu
 @Composable
 private fun FeedSubscriptionRow(
     feed: FeedSubscription,
+    title: String?,
     onMarkAllRead: (feedUrl: String) -> Unit,
     actions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
   ListItem(
       headlineContent = {
-        Text(text = feed.url, maxLines = FEED_URL_MAX_LINES, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = title ?: feed.url,
+            maxLines = FEED_HEADLINE_MAX_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
       },
       supportingContent = feed.category?.let { category -> { Text(text = category) } },
       trailingContent = {
@@ -305,8 +311,9 @@ private fun SubscriptionsPreview() {
                       listOf(
                           FeedSubscription("https://blog.example/feed", "Tech"),
                           FeedSubscription("https://news.example/atom.xml"),
-                      )
-                  )
+                      ),
+                      titles = mapOf("https://blog.example/feed" to "Example Blog"),
+                  ),
           ),
       callbacks = previewCallbacks,
   )

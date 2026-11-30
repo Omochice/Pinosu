@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageLookups
+import io.github.omochice.pinosu.feature.feed.data.local.FeedTitles
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItems
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,10 @@ object TestFeedDataStoreModule {
   @Provides
   @Singleton
   fun provideReadItemDataStore(): DataStore<ReadItems> = InMemoryDataStore(ReadItems())
+
+  @Provides
+  @Singleton
+  fun provideFeedTitleDataStore(): DataStore<FeedTitles> = InMemoryDataStore(FeedTitles())
 }
 
 private class InMemoryDataStore<T>(initial: T) : DataStore<T> {

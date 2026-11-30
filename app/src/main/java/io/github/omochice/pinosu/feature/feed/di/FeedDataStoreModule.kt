@@ -11,6 +11,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageLookups
 import io.github.omochice.pinosu.feature.feed.data.local.ArticleImageLookupsSerializer
+import io.github.omochice.pinosu.feature.feed.data.local.FeedTitles
+import io.github.omochice.pinosu.feature.feed.data.local.FeedTitlesSerializer
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItems
 import io.github.omochice.pinosu.feature.feed.data.local.ReadItemsSerializer
 import java.io.File
@@ -23,6 +25,7 @@ object FeedDataStoreModule {
 
   private const val ARTICLE_IMAGES_FILE = "feed_article_images.json"
   private const val READ_ITEMS_FILE = "feed_read_items.json"
+  private const val FEED_TITLES_FILE = "feed_titles.json"
 
   /**
    * The file is in the no-backup directory rather than the files directory, because the lookups can
@@ -57,5 +60,21 @@ object FeedDataStoreModule {
           serializer = ReadItemsSerializer,
           corruptionHandler = ReplaceFileCorruptionHandler { ReadItems() },
           produceFile = { File(context.noBackupFilesDir, READ_ITEMS_FILE) },
+      )
+
+  /**
+   * The file is in the no-backup directory rather than the files directory, because the titles are
+   * fetched again from the feeds and are not worth restoring on another device, and not in the
+   * cache directory, which the system may clear while the file is open.
+   *
+   * A corrupt file is replaced rather than reported, for the same reason.
+   */
+  @Provides
+  @Singleton
+  fun provideFeedTitleDataStore(@ApplicationContext context: Context): DataStore<FeedTitles> =
+      DataStoreFactory.create(
+          serializer = FeedTitlesSerializer,
+          corruptionHandler = ReplaceFileCorruptionHandler { FeedTitles() },
+          produceFile = { File(context.noBackupFilesDir, FEED_TITLES_FILE) },
       )
 }
