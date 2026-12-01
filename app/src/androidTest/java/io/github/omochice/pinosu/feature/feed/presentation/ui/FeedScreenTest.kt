@@ -121,6 +121,7 @@ class FeedScreenTest {
       onRefresh: () -> Unit = {},
       onLoadArticleImage: suspend (String) -> Unit = {},
       displayMode: BookmarkDisplayMode = BookmarkDisplayMode.List,
+      readCallbacks: FeedReadCallbacks = FeedReadCallbacks(),
   ) {
     var selectedCategory by remember { mutableStateOf(initialCategory) }
     FeedScreen(
@@ -128,6 +129,7 @@ class FeedScreenTest {
         onRefresh = onRefresh,
         onSelectCategory = { selectedCategory = it },
         onLoadArticleImage = onLoadArticleImage,
+        readCallbacks = readCallbacks,
     )
   }
 
@@ -628,22 +630,26 @@ class FeedScreenTest {
   }
 
   @Test
-  fun `marking the articles on screen read is disabled until the pager reaches a tapped tab`() {
-    composeTestRule.setContent { CategorizedFeedScreen() }
+  fun `marking the articles on screen read ignores taps until the pager reaches a tapped tab`() {
+    var taps = 0
+    composeTestRule.setContent {
+      CategorizedFeedScreen(readCallbacks = FeedReadCallbacks(onMarkTabRead = { taps++ }))
+    }
     val techTab = onTab("Tech")
-    onMarkTabReadAction().assertIsEnabled()
 
     composeTestRule.mainClock.autoAdvance = false
     techTab.performClick()
     repeat(3) { composeTestRule.mainClock.advanceTimeByFrame() }
 
-    onMarkTabReadAction().assertIsNotEnabled()
+    onMarkTabReadAction().assertIsEnabled().performClick()
+    assertEquals(0, taps)
 
     composeTestRule.mainClock.autoAdvance = true
     composeTestRule.waitForIdle()
 
     composeTestRule.onNodeWithText("Kotlin release").assertIsDisplayed()
-    onMarkTabReadAction().assertIsEnabled()
+    onMarkTabReadAction().assertIsEnabled().performClick()
+    assertEquals(1, taps)
   }
 
   @Test
