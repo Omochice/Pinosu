@@ -76,14 +76,15 @@ The timeline's words for an empty or failed timeline speak of having no feeds an
 
 ### 3. What is read on either screen shows on the other
 
-A change to the read articles or to the choice of showing them, made on the feed's timeline, makes the timeline of every feed load again when the user returns to it.
+A change to the read articles made on the feed's timeline makes the timeline of every feed read the read state again when the user returns to it, without fetching its feeds.
+The choice of showing read articles is the one every timeline shares, and each follows it as soon as it is made.
 The feed's timeline loads the read state when it opens, so a marking made in the subscription list shows on it.
 Read articles that left their feeds are forgotten only when the timeline of every feed loads.
 
 #### Rationale
 
 The read state lives on the device, so showing an article unread in one view after reading it in the other would contradict what the user did.
-Loading the timeline again on return is how it already follows a change made from the subscription list.
+A change to the read state leaves what the feeds carry as it was, so reading the read state again is enough, and fetching every feed for it would make the user wait for nothing.
 A load of one feed cannot tell whether the read articles of the other feeds left them, so letting it forget them would turn articles the user had read unread.
 
 ### Not Decided Here
@@ -102,13 +103,14 @@ A load of one feed cannot tell whether the read articles of the other feeds left
 ### Negative
 
 - Two screens show articles, so a change to how articles are shown has to reach both.
-- Any change on the feed's timeline makes the timeline of every feed fetch its feeds again on return, even a change the user undid.
-- The title is the name the list showed when the screen opened, so a title the feed renames itself to shows only after the screen is opened again.
+- An article opened on the timeline of every feed, and kept in place there as read, leaves it when the user returns from a change to the read articles on the feed's timeline, as it would on a load.
+- Until the device has recorded the title of the feed, the screen is titled with the feed's URL, as the list shows it.
 
 ### Mitigations
 
 - Both screens are built from the same cards, layouts, read actions and states, so a change to one of them reaches both.
-- The fetch on return is answered from the copy of each feed kept on the device while its server says it is current.
+- The switch between showing and hiding read articles brings such an article back.
+- The title follows the recorded one as soon as the device has it.
 
 ## References
 
