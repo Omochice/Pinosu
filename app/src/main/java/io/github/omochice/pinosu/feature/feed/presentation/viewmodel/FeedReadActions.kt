@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.update
  *   load reads back every change handed over before it
  * @param readItemVisibility Repository remembering whether timelines show read items, whose choice
  *   the screen follows through [followShowsReadItems]
- * @param onChanged Called after each change to the read items or to the choice of showing them,
- *   which other screens showing a timeline have not seen
+ * @param onChanged Called after each change to the read items, which other screens showing a
+ *   timeline have not seen; a change to the choice of showing them is not one, because every
+ *   timeline follows that choice through [readItemVisibility]
  */
 internal class FeedReadActions(
     private val uiState: MutableStateFlow<FeedUiState>,
@@ -139,7 +140,6 @@ internal class FeedReadActions(
   fun showReadItems(shows: Boolean) {
     readItemVisibility.setShowsReadItems(shows)
     uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
-    onChanged()
   }
 
   /**

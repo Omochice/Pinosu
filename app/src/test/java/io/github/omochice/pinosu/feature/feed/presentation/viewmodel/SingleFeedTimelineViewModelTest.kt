@@ -293,14 +293,14 @@ class SingleFeedTimelineViewModelTest {
   }
 
   @Test
-  fun `switching whether read items are shown changes what the timeline shows`() = runTest {
+  fun `switching whether read items are shown leaves the timeline nothing to reload`() = runTest {
     feedCarries(ITEM)
     val viewModel = createViewModel()
     advanceUntilIdle()
 
     viewModel.readActions.toggleReadItems()
 
-    assertTrue(viewModel.hasChangedReadItems.value)
+    assertFalse(viewModel.hasChangedReadItems.value)
   }
 
   private companion object {

@@ -53,8 +53,8 @@ constructor(
   private val _hasChangedReadItems = MutableStateFlow(false)
 
   /**
-   * Whether the read items or the choice of showing them changed since the screen opened, which a
-   * timeline loaded before has not seen
+   * Whether the read items changed since the screen opened, which a timeline loaded before has not
+   * seen
    */
   val hasChangedReadItems: StateFlow<Boolean> = _hasChangedReadItems.asStateFlow()
 
