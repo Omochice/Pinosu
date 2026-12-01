@@ -19,6 +19,9 @@ import kotlinx.coroutines.sync.withLock
  * therefore only safe once every change handed over is in it, which [whenStored] waits for; a read
  * taken earlier would show a change the user already sees as not made.
  *
+ * A change the device fails to store is not reported, because the caller has shown it already and
+ * can do nothing about it: the next load shows what the store holds.
+ *
  * @param repository Repository the changes are stored in
  * @param scope Scope the changes are stored in
  */
@@ -37,18 +40,18 @@ internal class OrderedReadItemWrites(
   private val changesNotStored = MutableStateFlow(0)
 
   /**
-   * Store that an item is read
+   * Store that items are read
    *
-   * @param item Item the user has read
+   * @param items Items the user has read
    */
-  fun markRead(item: FeedItemKey) = store { repository.markRead(item) }
+  fun markRead(items: Set<FeedItemKey>) = store { repository.markRead(items) }
 
   /**
-   * Store that an item is unread again
+   * Store that items are unread again
    *
-   * @param item Item to take back from the read items
+   * @param items Items to take back from the read items
    */
-  fun markUnread(item: FeedItemKey) = store { repository.markUnread(item) }
+  fun markUnread(items: Set<FeedItemKey>) = store { repository.markUnread(items) }
 
   /**
    * Forget the read items that left their feeds long ago

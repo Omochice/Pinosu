@@ -102,7 +102,7 @@ constructor(
           undoableRead = it.undoableRead.takeUnless { offered -> offered == item.key },
       )
     }
-    readItemWrites.markRead(item.key)
+    readItemWrites.markRead(setOf(item.key))
   }
 
   /**
@@ -121,7 +121,7 @@ constructor(
           undoableRead = item.key,
       )
     }
-    readItemWrites.markRead(item.key)
+    readItemWrites.markRead(setOf(item.key))
   }
 
   /**
@@ -138,7 +138,7 @@ constructor(
             undoableRead = null,
         )
       }
-      readItemWrites.markUnread(item)
+      readItemWrites.markUnread(setOf(item))
     }
   }
 
