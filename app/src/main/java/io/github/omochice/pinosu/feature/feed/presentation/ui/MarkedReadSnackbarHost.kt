@@ -10,12 +10,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 
 /**
- * Snackbar host saying that an item was marked read and offering to undo it
+ * Snackbar host saying that items were marked read, and how many when there are several, and
+ * offering to undo it
  *
  * The snackbar belongs to the marking it was shown for: a newer marking replaces it without
  * reporting the older one, so the older snackbar can neither undo nor dismiss the newer marking.
@@ -36,7 +38,16 @@ internal fun MarkedReadSnackbarHost(
     onDismissed: (Set<FeedItemKey>) -> Unit,
 ) {
   val hostState = remember { SnackbarHostState() }
-  val message = stringResource(R.string.message_feed_item_marked_read)
+  val message =
+      if (undoableRead.size > 1) {
+        pluralStringResource(
+            R.plurals.message_feed_marked_read,
+            undoableRead.size,
+            undoableRead.size,
+        )
+      } else {
+        stringResource(R.string.message_feed_item_marked_read)
+      }
   val undoLabel = stringResource(R.string.button_undo)
   val currentOnUndo by rememberUpdatedState(onUndo)
   val currentOnDismissed by rememberUpdatedState(onDismissed)

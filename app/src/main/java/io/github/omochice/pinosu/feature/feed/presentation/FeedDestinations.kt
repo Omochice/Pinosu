@@ -136,6 +136,7 @@ private fun FeedTimelineDestination(
             onShowReadItems = feedViewModel::showReadItems,
             onToggleReadItems = feedViewModel::toggleReadItems,
             onMarkRead = feedViewModel::markRead,
+            onMarkTabRead = feedViewModel::markTabRead,
             onUndoMarkRead = feedViewModel::undoMarkRead,
             onUndoDismissed = feedViewModel::dismissUndo,
         )
