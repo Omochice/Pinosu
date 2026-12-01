@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 
 class FeedItemReaderViewModelTest {
 
-  private val loadedItems = LoadedFeedItems().apply { replace(listOf(ITEM)) }
+  private val loadedItems = LoadedFeedItems().apply { replace(TIMELINE, listOf(ITEM)) }
 
   @Test
   fun `reads the item the route names from the loaded timeline`() {
@@ -37,12 +37,13 @@ class FeedItemReaderViewModelTest {
   fun `keeps the item it opened with when the timeline reloads without it`() {
     val viewModel = FeedItemReaderViewModel(FeedItemReader(ITEM.feedUrl, ITEM.id), loadedItems)
 
-    loadedItems.replace(emptyList())
+    loadedItems.replace(TIMELINE, emptyList())
 
     assertEquals(ITEM, viewModel.item)
   }
 
   private companion object {
     val ITEM = feedItem(id = "urn:1", contentHtml = "<p>Body</p>")
+    val TIMELINE = Any()
   }
 }
