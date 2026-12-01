@@ -6,20 +6,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import javax.inject.Inject
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
  * ViewModel for the feed timeline screen
@@ -34,8 +31,8 @@ import kotlinx.coroutines.launch
 class FeedViewModel
 @Inject
 constructor(
-    private val loadFeedTimeline: LoadFeedTimelineUseCase,
-    private val loadedItems: LoadedFeedItems,
+    loadFeedTimeline: LoadFeedTimelineUseCase,
+    loadedItems: LoadedFeedItems,
     readItems: ReadItemRepository,
     private val readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
@@ -45,15 +42,16 @@ constructor(
       MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems()))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
-  private var loadJob: Job? = null
-
   private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
+
+  private val timelineLoads =
+      FeedTimelineLoads(loadFeedTimeline, loadedItems, readItemWrites, _uiState, viewModelScope)
 
   init {
     observeDisplayMode()
         .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
         .launchIn(viewModelScope)
-    load(FeedFetchMode.Normal)
+    timelineLoads.start(FeedFetchMode.Normal)
   }
 
   /**
@@ -63,9 +61,9 @@ constructor(
    * because the user pulled to refresh to see what is new now.
    */
   fun refresh() {
-    if (loadJob?.isActive == true) return
+    if (timelineLoads.isRunning) return
     _uiState.update { it.copy(isRefreshing = true) }
-    load(FeedFetchMode.Revalidate)
+    timelineLoads.start(FeedFetchMode.Revalidate)
   }
 
   /**
@@ -75,9 +73,9 @@ constructor(
    * before the change.
    */
   fun reloadAfterOutsideChange() {
-    loadJob?.cancel()
+    timelineLoads.cancel()
     _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
-    load(FeedFetchMode.Normal)
+    timelineLoads.start(FeedFetchMode.Normal)
   }
 
   /**
@@ -175,37 +173,4 @@ constructor(
   fun toggleReadItems() {
     showReadItems(!_uiState.value.showsReadItems)
   }
-
-  private fun load(mode: FeedFetchMode) {
-    loadJob = viewModelScope.launch {
-      val timeline = loadFeedTimeline(mode)
-      val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
-      val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
-      timeline.onSuccess { readItemWrites.forgetDeparted(it) }
-      readItemWrites.whenStored { read ->
-        loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
-        _uiState.update { current ->
-          val selected = current.selectedCategory?.takeIf { it in categories }
-          current.copy(
-              content = content,
-              isRefreshing = false,
-              categories = categories,
-              selectedCategory = selected,
-              readItems = read,
-              hiddenItems = read,
-          )
-        }
-      }
-    }
-  }
 }
-
-private fun toContent(timeline: FeedTimeline): FeedUiState.Content =
-    if (timeline.items.isEmpty() && timeline.failedFeeds.isEmpty()) {
-      FeedUiState.Content.Empty
-    } else {
-      FeedUiState.Content.Loaded(timeline.items.distinctBy(FeedItem::key), timeline.failedFeeds)
-    }
-
-private fun toError(error: Throwable): FeedUiState.Content =
-    FeedUiState.Content.Error(feedLoadErrorOf(error))
