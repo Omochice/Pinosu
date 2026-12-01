@@ -211,10 +211,13 @@ private fun timelineArticleImages(
     navController: NavController,
     readerEntry: NavBackStackEntry,
 ): ArticleImageViewModel {
-  val timelineEntry =
-      remember(readerEntry) { runCatching { navController.getBackStackEntry<Feed>() }.getOrNull() }
+  val timelineEntry = remember(readerEntry) { navController.timelineEntry() }
   return if (timelineEntry != null) hiltViewModel(timelineEntry) else hiltViewModel()
 }
+
+/** Back stack entry of the feed timeline, or null when it is not on the back stack */
+private fun NavController.timelineEntry(): NavBackStackEntry? =
+    runCatching { getBackStackEntry<Feed>() }.getOrNull()
 
 @Composable
 private fun FeedSubscriptionsDestination(
@@ -264,7 +267,7 @@ private fun FeedSubscriptionsDestination(
   val isTimelineOutdated = uiState.hasPublished || markReadState.hasChangedReadItems
   LaunchedEffect(isTimelineOutdated) {
     if (isTimelineOutdated) {
-      navController.previousBackStackEntry?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
+      navController.timelineEntry()?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
     }
   }
 
