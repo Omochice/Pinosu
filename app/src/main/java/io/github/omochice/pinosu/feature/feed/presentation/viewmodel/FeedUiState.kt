@@ -56,6 +56,19 @@ data class FeedUiState(
         }
       }
 
+  /**
+   * Items the tab of a category shows that the user has not read
+   *
+   * @param category Category of the tab, or null for the tab showing every feed
+   */
+  fun unreadIn(category: String?): Set<FeedItemKey> =
+      (contentIn(category) as? Content.Loaded)
+          ?.items
+          ?.map(FeedItem::key)
+          ?.filterNot { it in readItems }
+          ?.toSet()
+          .orEmpty()
+
   /** What the timeline shows */
   sealed interface Content {
 

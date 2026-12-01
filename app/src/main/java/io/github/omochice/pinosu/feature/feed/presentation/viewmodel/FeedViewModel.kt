@@ -125,6 +125,28 @@ constructor(
   }
 
   /**
+   * Mark every unread item the selected tab shows read, which takes them out of a timeline hiding
+   * read items at once, and offer to undo it
+   *
+   * The items are those the tab shows when this is called, not the ones the screen last drew, as
+   * for [toggleReadItems]. Only the items this marks are on offer, so an item read earlier stays
+   * read when it is undone. Nothing happens when the tab shows nothing unread, and an earlier
+   * offer then stays.
+   */
+  fun markTabRead() {
+    val items = _uiState.value.let { it.unreadIn(it.selectedCategory) }
+    if (items.isEmpty()) return
+    _uiState.update {
+      it.copy(
+          readItems = it.readItems + items,
+          hiddenItems = it.hiddenItems + items,
+          undoableRead = items,
+      )
+    }
+    readItemWrites.markRead(items)
+  }
+
+  /**
    * Take back a marking as read, if it is still the one on offer to be undone
    *
    * @param items Items whose marking to undo
