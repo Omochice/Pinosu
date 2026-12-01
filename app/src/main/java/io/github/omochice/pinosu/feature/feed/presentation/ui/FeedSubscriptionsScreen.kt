@@ -139,8 +139,7 @@ private fun FeedSubscriptionsBody(
     }
     FeedSubscriptionsContent(
         content = uiState.content,
-        onRetry = callbacks.onRetry,
-        onMarkAllRead = callbacks.onMarkAllRead,
+        callbacks = callbacks,
         rowActions =
             onEditCategory?.let {
               FeedRowActions(onEditCategory = it, onRemove = callbacks.onRemove)
@@ -210,8 +209,7 @@ private fun FeedCategoryDialogFor(
 @Composable
 private fun FeedSubscriptionsContent(
     content: FeedSubscriptionsUiState.Content,
-    onRetry: () -> Unit,
-    onMarkAllRead: (feedUrl: String) -> Unit,
+    callbacks: FeedSubscriptionsCallbacks,
     rowActions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
@@ -222,7 +220,7 @@ private fun FeedSubscriptionsContent(
         }
     is FeedSubscriptionsUiState.Content.Error ->
         CenteredMessage(text = stringResource(content.reason.messageRes())) {
-          Button(onClick = onRetry) { Text(stringResource(R.string.button_retry)) }
+          Button(onClick = callbacks.onRetry) { Text(stringResource(R.string.button_retry)) }
         }
     is FeedSubscriptionsUiState.Content.Loaded ->
         if (content.feeds.isEmpty()) {
@@ -233,7 +231,7 @@ private fun FeedSubscriptionsContent(
               FeedSubscriptionRow(
                   feed = feed,
                   title = content.titles[feed.url],
-                  onMarkAllRead = onMarkAllRead,
+                  callbacks = callbacks,
                   actions = rowActions,
                   isEnabled = isEnabled,
               )
@@ -260,7 +258,7 @@ private fun CenteredMessage(text: String, action: (@Composable () -> Unit)? = nu
 private fun FeedSubscriptionRow(
     feed: FeedSubscription,
     title: String?,
-    onMarkAllRead: (feedUrl: String) -> Unit,
+    callbacks: FeedSubscriptionsCallbacks,
     actions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
@@ -275,7 +273,7 @@ private fun FeedSubscriptionRow(
       supportingContent = feed.category?.let { category -> { Text(text = category) } },
       trailingContent = {
         Row {
-          IconButton(onClick = { onMarkAllRead(feed.url) }, enabled = isEnabled) {
+          IconButton(onClick = { callbacks.onMarkAllRead(feed.url) }, enabled = isEnabled) {
             Icon(
                 imageVector = Icons.Outlined.DoneAll,
                 contentDescription = stringResource(R.string.cd_mark_feed_all_read),
