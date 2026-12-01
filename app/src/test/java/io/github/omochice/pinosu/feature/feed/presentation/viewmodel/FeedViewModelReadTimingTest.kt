@@ -268,6 +268,52 @@ class FeedViewModelReadTimingTest {
   }
 
   @Test
+  fun `opening an item of a tab marking keeps the rest of the marking on offer`() = runTest {
+    val viewModel = loadedViewModel()
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    viewModel.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(setOf(OTHER_ITEM.key, THIRD_ITEM.key), viewModel.uiState.value.undoableRead)
+
+    viewModel.undoMarkRead(setOf(OTHER_ITEM.key, THIRD_ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "an article just read")
+    assertEquals(setOf(ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `an undo from the snackbar shown before an item was opened leaves that item read`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        viewModel.markTabRead()
+        advanceUntilIdle()
+        viewModel.markOpened(ITEM)
+
+        viewModel.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+        assertEquals(setOf(ITEM.key), readItems.readItems())
+        assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
+      }
+
+  @Test
+  fun `the snackbar shown before an item was opened still ends the offer when it goes`() = runTest {
+    val viewModel = loadedViewModel()
+    viewModel.markTabRead()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+
+    viewModel.dismissUndo(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+
+    assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
+  }
+
+  @Test
   fun `items marked read from another screen are hidden once the timeline is told to reload`() =
       runTest {
         val viewModel = loadedViewModel()
