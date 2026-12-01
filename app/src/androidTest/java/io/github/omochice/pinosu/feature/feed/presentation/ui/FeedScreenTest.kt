@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
@@ -52,6 +54,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
+import io.github.omochice.pinosu.getTestQuantityString
 import io.github.omochice.pinosu.getTestString
 import java.io.IOException
 import java.time.Instant
@@ -200,6 +203,9 @@ class FeedScreenTest {
 
   private fun onMarkReadAction() =
       composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_item_read))
+
+  private fun onMarkTabReadAction() =
+      composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_tab_read))
 
   private fun onReadCard(title: String) =
       composeTestRule.onNode(
@@ -566,6 +572,62 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `the top bar marks the articles on screen read`() {
+    var taps = 0
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onMarkTabRead = { taps++ }),
+      )
+    }
+
+    onMarkTabReadAction().assertIsEnabled().performClick()
+
+    assertEquals(1, taps)
+  }
+
+  @Test
+  fun `the articles on screen can be marked read in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    onMarkTabReadAction().assertIsEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read is disabled when every one of them is read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).copy(showsReadItems = true).hiding(item, secondItem),
+          onRefresh = {},
+      )
+    }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read is disabled on a tab whose every article is read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = categorized.copy(selectedCategory = "Tech").hiding(techItem),
+          onRefresh = {},
+      )
+    }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read is disabled while the timeline loads`() {
+    composeTestRule.setContent { FeedScreen(uiState = FeedUiState(), onRefresh = {}) }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+  }
+
+  @Test
   fun `a timeline whose every item is read says so and offers to show all articles`() {
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
@@ -899,6 +961,27 @@ class FeedScreenTest {
     composeTestRule.waitForIdle()
 
     assertTrue(dismissed.isEmpty(), "nothing was on offer: $dismissed")
+  }
+
+  @Test
+  fun `a marking of several articles is announced with their number and undone together`() {
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val marked = setOf(item.key, secondItem.key)
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item, secondItem).copy(undoableRead = marked),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onUndoMarkRead = { undone.add(it) }),
+      )
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestQuantityString(R.plurals.message_feed_marked_read, 2))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(marked), undone)
   }
 
   @Test
