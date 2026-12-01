@@ -651,6 +651,92 @@ class FeedViewModelReadItemsTest {
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
   }
 
+  @Test
+  fun `marking the tab of every feed read hides all its items and keeps them read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(FeedUiState.Content.AllRead(emptyList()), state.contentIn(null))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.readItems)
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.undoableRead)
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems(), "kept after a restart")
+  }
+
+  @Test
+  fun `marking a category tab read leaves the items of the other tabs unread`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.selectCategory("Tech")
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(FeedUiState.Content.AllRead(listOf(TECH_FAILURE)), state.contentIn("Tech"))
+    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(viewModel))
+    assertEquals(setOf(TECH_ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `a tab marked read while read items are shown keeps its items in the timeline`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `undoing a tab marking leaves the items read before it read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+    viewModel.markTabRead()
+    advanceUntilIdle()
+    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
+
+    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), readItems.readItems(), "the opened item stays read")
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `marking a tab with nothing unread changes nothing and keeps the last offer`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    viewModel.markOpened(OTHER_ITEM)
+    advanceUntilIdle()
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(setOf(ITEM.key), state.undoableRead, "the marking of the item is still on offer")
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel), "the opened item stays in place")
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
+  }
+
   private companion object {
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-01T00:00:00Z"))
     val OTHER_ITEM = ITEM.copy(id = "2", title = "Second", link = "https://a.example/2")

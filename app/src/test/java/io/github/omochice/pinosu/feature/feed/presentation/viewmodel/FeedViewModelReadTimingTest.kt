@@ -314,7 +314,62 @@ class FeedViewModelReadTimingTest {
     assertEquals(OTHER_ITEM, loadedItems.find(OTHER_ITEM.feedUrl, OTHER_ITEM.id))
   }
 
+  @Test
+  fun `a tab marked read leaves the timeline at the tap, before the device has stored it`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        val stored = CompletableDeferred<Unit>()
+        readItems.beforeStoring = stored
+
+        viewModel.markTabRead()
+        runCurrent()
+
+        assertEquals(ALL_READ, viewModel.uiState.value.contentIn(null))
+        assertEquals(emptySet(), readItems.readItems(), "nothing is stored yet")
+
+        stored.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key), readItems.readItems())
+      }
+
+  @Test
+  fun `a tab marked read while a refresh reads the store stays hidden`() = runTest {
+    val viewModel = loadedViewModel()
+    val answered = CompletableDeferred<Unit>()
+    readItems.beforeAnswering = answered
+    viewModel.refresh()
+    runCurrent()
+
+    viewModel.markTabRead()
+    answered.complete(Unit)
+    advanceUntilIdle()
+
+    assertEquals(ALL_READ, viewModel.uiState.value.contentIn(null))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key), readItems.readItems())
+    assertFalse(viewModel.uiState.value.isRefreshing)
+  }
+
+  @Test
+  fun `a refresh that ends while a tab marking is being stored keeps its items hidden`() = runTest {
+    val viewModel = loadedViewModel()
+    val stored = CompletableDeferred<Unit>()
+    readItems.beforeStoring = stored
+
+    viewModel.markTabRead()
+    runCurrent()
+    viewModel.refresh()
+    runCurrent()
+    stored.complete(Unit)
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(ALL_READ, state.contentIn(null))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key), state.readItems)
+  }
+
   private companion object {
+    val ALL_READ = FeedUiState.Content.AllRead(emptyList())
     val ITEM = feedItem(publishedAt = Instant.parse("2026-01-03T00:00:00Z"))
     val OTHER_ITEM =
         ITEM.copy(
