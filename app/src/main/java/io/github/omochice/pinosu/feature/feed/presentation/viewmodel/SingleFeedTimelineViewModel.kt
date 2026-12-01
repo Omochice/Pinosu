@@ -10,6 +10,7 @@ import io.github.omochice.pinosu.core.navigation.SingleFeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedItemsUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.update
  * @param loadedItems Holder the shown items are handed to, so the reader can open them
  * @param readItemStores What the device keeps about the items the user has read
  * @param observeDisplayMode UseCase observing whether to lay the timeline out as a list or a grid
+ * @param observeFeedTitles UseCase observing the titles the device has recorded for the feeds
  */
 @HiltViewModel(assistedFactory = SingleFeedTimelineViewModel.Factory::class)
 class SingleFeedTimelineViewModel
@@ -40,11 +42,17 @@ constructor(
     loadedItems: LoadedFeedItems,
     readItemStores: ReadItemStores,
     observeDisplayMode: ObserveDisplayModeUseCase,
+    observeFeedTitles: ObserveFeedTitlesUseCase,
 ) : ViewModel() {
 
   private val _uiState =
       MutableStateFlow(FeedUiState(showsReadItems = readItemStores.visibility.showsReadItems.value))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
+
+  private val _title = MutableStateFlow(route.feedUrl)
+
+  /** Name of the feed, as the subscription list shows it: its recorded title, or else its URL */
+  val title: StateFlow<String> = _title.asStateFlow()
 
   private val _hasChangedReadItems = MutableStateFlow(false)
 
@@ -79,6 +87,11 @@ constructor(
         .launchIn(viewModelScope)
     readItemStores.visibility.showsReadItems
         .onEach(readActions::followShowsReadItems)
+        .launchIn(viewModelScope)
+    observeFeedTitles()
+        .onEach { titles ->
+          _title.value = titles.firstOrNull { it.feedUrl == route.feedUrl }?.title ?: route.feedUrl
+        }
         .launchIn(viewModelScope)
     timelineLoads.start(FeedFetchMode.Normal)
   }

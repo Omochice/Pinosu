@@ -4,8 +4,10 @@ import io.github.omochice.pinosu.core.navigation.SingleFeedTimeline
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.feature.feed.domain.model.FeedTitle
 import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedItemsUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -39,11 +41,14 @@ class SingleFeedTimelineViewModelTest {
   private val readItemVisibility = FakeReadItemVisibilityRepository()
   private val displayMode = MutableStateFlow(BookmarkDisplayMode.List)
   private val observeDisplayMode = mockk<ObserveDisplayModeUseCase>()
+  private val feedTitles = MutableStateFlow<List<FeedTitle>>(emptyList())
+  private val observeFeedTitles = mockk<ObserveFeedTitlesUseCase>()
 
   @BeforeTest
   fun setup() {
     Dispatchers.setMain(StandardTestDispatcher())
     every { observeDisplayMode() } returns displayMode
+    every { observeFeedTitles() } returns feedTitles
   }
 
   @AfterTest
@@ -57,11 +62,12 @@ class SingleFeedTimelineViewModelTest {
 
   private fun createViewModel() =
       SingleFeedTimelineViewModel(
-          SingleFeedTimeline(feedUrl = FEED_URL, title = "A"),
+          SingleFeedTimeline(feedUrl = FEED_URL),
           loadFeedItems,
           loadedItems,
           ReadItemStores(readItems, readItemVisibility),
           observeDisplayMode,
+          observeFeedTitles,
       )
 
   private fun shownIn(viewModel: SingleFeedTimelineViewModel): List<FeedItem> =
@@ -164,6 +170,40 @@ class SingleFeedTimelineViewModelTest {
 
     assertTrue(readItemVisibility.showsReadItems.value)
     assertTrue(viewModel.uiState.value.showsReadItems)
+  }
+
+  @Test
+  fun `the screen is titled with the title recorded for the feed`() = runTest {
+    feedCarries(ITEM)
+    feedTitles.value = listOf(FeedTitle("https://b.example/feed", "B"), FeedTitle(FEED_URL, "A"))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals("A", viewModel.title.value)
+  }
+
+  @Test
+  fun `a feed without a recorded title is titled with its url`() = runTest {
+    feedCarries(ITEM)
+    feedTitles.value = listOf(FeedTitle(FEED_URL, null))
+
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    assertEquals(FEED_URL, viewModel.title.value)
+  }
+
+  @Test
+  fun `the title follows a title recorded after the screen opened`() = runTest {
+    feedCarries(ITEM)
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    feedTitles.value = listOf(FeedTitle(FEED_URL, "Renamed"))
+    advanceUntilIdle()
+
+    assertEquals("Renamed", viewModel.title.value)
   }
 
   @Test

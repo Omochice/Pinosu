@@ -252,6 +252,7 @@ private fun SingleFeedTimelineDestination(
         factory.create(route)
       }
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val title by viewModel.title.collectAsStateWithLifecycle()
   val hasChangedReadItems by viewModel.hasChangedReadItems.collectAsStateWithLifecycle()
   val articleImageViewModel = timelineArticleImages(navController, backStackEntry)
   val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
@@ -271,7 +272,7 @@ private fun SingleFeedTimelineDestination(
   val readCallbacks = remember(viewModel) { viewModel.readActions.callbacks() }
 
   SingleFeedTimelineScreen(
-      title = route.title,
+      title = title,
       uiState = uiState,
       onRefresh = viewModel::refresh,
       onNavigateUp = { navController.navigateUp() },
@@ -319,8 +320,8 @@ private fun FeedSubscriptionsDestination(
             onMarkAllRead = markFeedReadViewModel::markAllRead,
             onMarkReadOutcomeShown = markFeedReadViewModel::dismissOutcome,
             onUndoMarkAllRead = markFeedReadViewModel::undo,
-            onOpenFeed = { feedUrl, title ->
-              navController.navigate(SingleFeedTimeline(feedUrl = feedUrl, title = title)) {
+            onOpenFeed = { feedUrl ->
+              navController.navigate(SingleFeedTimeline(feedUrl = feedUrl)) {
                 launchSingleTop = true
               }
             },

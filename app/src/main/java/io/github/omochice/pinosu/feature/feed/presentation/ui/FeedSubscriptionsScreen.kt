@@ -265,8 +265,7 @@ private fun FeedSubscriptionRow(
 ) {
   val shownTitle = title ?: feed.url
   ListItem(
-      modifier =
-          Modifier.clickable(enabled = isEnabled) { callbacks.onOpenFeed(feed.url, shownTitle) },
+      modifier = Modifier.clickable(enabled = isEnabled) { callbacks.onOpenFeed(feed.url) },
       headlineContent = {
         Text(
             text = shownTitle,
@@ -346,5 +345,5 @@ private val previewCallbacks =
         onMarkAllRead = {},
         onMarkReadOutcomeShown = {},
         onUndoMarkAllRead = {},
-        onOpenFeed = { _, _ -> },
+        onOpenFeed = {},
     )
