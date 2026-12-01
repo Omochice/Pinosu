@@ -830,11 +830,11 @@ class FeedScreenTest {
 
   @Test
   fun `a marking that can be undone is announced with an offer to undo it`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)),
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
@@ -850,19 +850,19 @@ class FeedScreenTest {
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
     composeTestRule.waitForIdle()
 
-    assertEquals(listOf(item.key), undone)
+    assertEquals(listOf(setOf(item.key)), undone)
     assertTrue(dismissed.isEmpty(), "an undone marking is not also reported as run out")
   }
 
   @Test
   fun `an offer to undo ends when its snackbar leaves the screen`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     var isShown by mutableStateOf(true)
     composeTestRule.setContent {
       if (isShown) {
         FeedScreen(
-            uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+            uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)),
             onRefresh = {},
             readCallbacks =
                 FeedReadCallbacks(
@@ -877,13 +877,13 @@ class FeedScreenTest {
     isShown = false
     composeTestRule.waitForIdle()
 
-    assertEquals(listOf(item.key), dismissed)
+    assertEquals(listOf(setOf(item.key)), dismissed)
     assertTrue(undone.isEmpty(), "leaving the screen undoes nothing")
   }
 
   @Test
   fun `leaving the screen with nothing to undo reports nothing`() {
-    val dismissed = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     var isShown by mutableStateOf(true)
     composeTestRule.setContent {
       if (isShown) {
@@ -913,11 +913,11 @@ class FeedScreenTest {
 
   @Test
   fun `the offer to undo goes away by itself and is reported as run out`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)),
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
@@ -930,17 +930,17 @@ class FeedScreenTest {
 
     composeTestRule.waitUntil(UNDO_OFFER_TIMEOUT_MILLIS) { dismissed.isNotEmpty() }
 
-    assertEquals(listOf(item.key), dismissed)
+    assertEquals(listOf(setOf(item.key)), dismissed)
     assertTrue(undone.isEmpty(), "nothing is undone without the user asking")
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
   }
 
   @Test
   fun `undo after a second marking undoes the second one only`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     var uiState by
-        mutableStateOf(loaded(item, secondItem).hiding(item).copy(undoableRead = item.key))
+        mutableStateOf(loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)))
     composeTestRule.setContent {
       FeedScreen(
           uiState = uiState,
@@ -954,12 +954,12 @@ class FeedScreenTest {
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
 
-    uiState = uiState.hiding(item, secondItem).copy(undoableRead = secondItem.key)
+    uiState = uiState.hiding(item, secondItem).copy(undoableRead = setOf(secondItem.key))
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
     composeTestRule.waitForIdle()
 
-    assertEquals(listOf(secondItem.key), undone)
+    assertEquals(listOf(setOf(secondItem.key)), undone)
     assertTrue(dismissed.isEmpty(), "the replaced offer is not reported as run out: ")
   }
 

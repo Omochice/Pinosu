@@ -99,7 +99,7 @@ constructor(
     _uiState.update {
       it.copy(
           readItems = it.readItems + item.key,
-          undoableRead = it.undoableRead.takeUnless { offered -> offered == item.key },
+          undoableRead = if (it.undoableRead == setOf(item.key)) emptySet() else it.undoableRead,
       )
     }
     readItemWrites.markRead(setOf(item.key))
@@ -118,37 +118,37 @@ constructor(
       it.copy(
           readItems = it.readItems + item.key,
           hiddenItems = it.hiddenItems + item.key,
-          undoableRead = item.key,
+          undoableRead = setOf(item.key),
       )
     }
     readItemWrites.markRead(setOf(item.key))
   }
 
   /**
-   * Take back the marking of an item as read, if it is still the one on offer to be undone
+   * Take back a marking as read, if it is still the one on offer to be undone
    *
-   * @param item Item whose marking to undo
+   * @param items Items whose marking to undo
    */
-  fun undoMarkRead(item: FeedItemKey) {
-    if (_uiState.value.undoableRead == item) {
+  fun undoMarkRead(items: Set<FeedItemKey>) {
+    if (items.isNotEmpty() && _uiState.value.undoableRead == items) {
       _uiState.update {
         it.copy(
-            readItems = it.readItems - item,
-            hiddenItems = it.hiddenItems - item,
-            undoableRead = null,
+            readItems = it.readItems - items,
+            hiddenItems = it.hiddenItems - items,
+            undoableRead = emptySet(),
         )
       }
-      readItemWrites.markUnread(setOf(item))
+      readItemWrites.markUnread(items)
     }
   }
 
   /**
-   * Stop offering to undo the marking of an item, if it is still the one on offer
+   * Stop offering to undo a marking, if it is still the one on offer
    *
-   * @param item Item whose marking was on offer
+   * @param items Items whose marking was on offer
    */
-  fun dismissUndo(item: FeedItemKey) {
-    _uiState.update { if (it.undoableRead == item) it.copy(undoableRead = null) else it }
+  fun dismissUndo(items: Set<FeedItemKey>) {
+    _uiState.update { if (it.undoableRead == items) it.copy(undoableRead = emptySet()) else it }
   }
 
   /**

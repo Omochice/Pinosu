@@ -17,23 +17,23 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 /**
  * Snackbar host saying that an item was marked read and offering to undo it
  *
- * The snackbar belongs to the item it was shown for: a newer marking replaces it without reporting
- * the older one, so the older snackbar can neither undo nor dismiss the newer marking.
+ * The snackbar belongs to the marking it was shown for: a newer marking replaces it without
+ * reporting the older one, so the older snackbar can neither undo nor dismiss the newer marking.
  *
  * An offer ends with its snackbar. When the host leaves the screen while an offer is showing, the
- * offer is reported as gone, so that it does not show again on return for an item the user may have
+ * offer is reported as gone, so that it does not show again on return for items the user may have
  * read in between.
  *
- * @param undoableRead Item whose marking can be undone, or null to show nothing
- * @param onUndo Callback with the item when the user asks to undo its marking
- * @param onDismissed Callback with the item when its snackbar goes away without being used, by
+ * @param undoableRead Items whose marking can be undone, or empty to show nothing
+ * @param onUndo Callback with the items when the user asks to undo their marking
+ * @param onDismissed Callback with the items when their snackbar goes away without being used, by
  *   itself or because the host left the screen
  */
 @Composable
 internal fun MarkedReadSnackbarHost(
-    undoableRead: FeedItemKey?,
-    onUndo: (FeedItemKey) -> Unit,
-    onDismissed: (FeedItemKey) -> Unit,
+    undoableRead: Set<FeedItemKey>,
+    onUndo: (Set<FeedItemKey>) -> Unit,
+    onDismissed: (Set<FeedItemKey>) -> Unit,
 ) {
   val hostState = remember { SnackbarHostState() }
   val message = stringResource(R.string.message_feed_item_marked_read)
@@ -42,10 +42,12 @@ internal fun MarkedReadSnackbarHost(
   val currentOnDismissed by rememberUpdatedState(onDismissed)
   val currentUndoableRead by rememberUpdatedState(undoableRead)
 
-  DisposableEffect(Unit) { onDispose { currentUndoableRead?.let { currentOnDismissed(it) } } }
+  DisposableEffect(Unit) {
+    onDispose { currentUndoableRead.takeIf { it.isNotEmpty() }?.let { currentOnDismissed(it) } }
+  }
 
   LaunchedEffect(undoableRead) {
-    if (undoableRead != null) {
+    if (undoableRead.isNotEmpty()) {
       val result =
           hostState.showSnackbar(
               message = message,
@@ -65,11 +67,14 @@ internal fun MarkedReadSnackbarHost(
 /**
  * Snackbar host wired to the read callbacks of the feed screen
  *
- * @param undoableRead Item whose marking can be undone, or null to show nothing
+ * @param undoableRead Items whose marking can be undone, or empty to show nothing
  * @param readCallbacks Callbacks whose undo and dismissal entries receive the snackbar's outcome
  */
 @Composable
-internal fun MarkedReadSnackbarHost(undoableRead: FeedItemKey?, readCallbacks: FeedReadCallbacks) {
+internal fun MarkedReadSnackbarHost(
+    undoableRead: Set<FeedItemKey>,
+    readCallbacks: FeedReadCallbacks,
+) {
   MarkedReadSnackbarHost(
       undoableRead = undoableRead,
       onUndo = readCallbacks.onUndoMarkRead,

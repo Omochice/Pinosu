@@ -76,7 +76,7 @@ class FeedViewModelReadTimingTest {
     viewModel.markRead(ITEM)
 
     assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
-    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
   }
 
   @Test
@@ -100,7 +100,7 @@ class FeedViewModelReadTimingTest {
         viewModel.markRead(OTHER_ITEM)
 
         assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
-        assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead)
+        assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
         assertEquals(emptySet(), readItems.readItems(), "nothing is stored yet")
 
         stored.complete(Unit)
@@ -142,7 +142,7 @@ class FeedViewModelReadTimingTest {
     viewModel.refresh()
     runCurrent()
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
 
     assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
 
@@ -159,9 +159,9 @@ class FeedViewModelReadTimingTest {
     val viewModel = loadedViewModel()
 
     viewModel.markRead(ITEM)
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     viewModel.markRead(OTHER_ITEM)
-    viewModel.undoMarkRead(OTHER_ITEM.key)
+    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
     viewModel.markRead(OTHER_ITEM)
     advanceUntilIdle()
 
@@ -180,8 +180,8 @@ class FeedViewModelReadTimingTest {
     runCurrent()
     viewModel.markRead(OTHER_ITEM)
 
-    val offered = requireNotNull(viewModel.uiState.value.undoableRead)
-    viewModel.undoMarkRead(offered)
+    val offered = viewModel.uiState.value.undoableRead.single()
+    viewModel.undoMarkRead(setOf(offered))
     stored.complete(Unit)
     advanceUntilIdle()
 
@@ -245,9 +245,9 @@ class FeedViewModelReadTimingTest {
     viewModel.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertNull(viewModel.uiState.value.undoableRead)
+    assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "an article just read")
@@ -264,7 +264,7 @@ class FeedViewModelReadTimingTest {
     viewModel.markOpened(OTHER_ITEM)
     advanceUntilIdle()
 
-    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
   }
 
   @Test

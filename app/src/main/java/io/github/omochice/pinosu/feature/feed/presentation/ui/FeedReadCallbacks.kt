@@ -10,14 +10,14 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  * @property onToggleReadItems Callback when the user taps the switch between showing and hiding
  *   read items; it carries no value, because the screen may not have drawn the choice in effect yet
  * @property onMarkRead Callback with the item the user marks read
- * @property onUndoMarkRead Callback with the item whose marking as read the user asks to undo
- * @property onUndoDismissed Callback with the item whose offer to undo its marking went away
+ * @property onUndoMarkRead Callback with the items whose marking as read the user asks to undo
+ * @property onUndoDismissed Callback with the items whose offer to undo their marking went away
  *   without being used
  */
 data class FeedReadCallbacks(
     val onShowReadItems: (Boolean) -> Unit = {},
     val onToggleReadItems: () -> Unit = {},
     val onMarkRead: (FeedItem) -> Unit = {},
-    val onUndoMarkRead: (FeedItemKey) -> Unit = {},
-    val onUndoDismissed: (FeedItemKey) -> Unit = {},
+    val onUndoMarkRead: (Set<FeedItemKey>) -> Unit = {},
+    val onUndoDismissed: (Set<FeedItemKey>) -> Unit = {},
 )
