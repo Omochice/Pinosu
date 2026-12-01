@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -289,6 +291,34 @@ class SingleFeedTimelineNavigationTest {
 
     waitUntilShown(hasContentDescription(getTestString(R.string.cd_hide_read_feed_items)))
     waitUntilShown(hasText(A_FIRST))
+  }
+
+  @Test
+  fun `a feed marked read on the subscription list opens with every article read`() {
+    waitUntilShown(hasText(B_FIRST))
+    composeTestRule
+        .onNodeWithContentDescription(getTestString(R.string.cd_manage_feed_subscriptions))
+        .performClick()
+    val row = hasText(TITLE_A) and hasClickAction() and isEnabled()
+    waitUntilShown(row)
+    composeTestRule
+        .onNode(
+            hasContentDescription(getTestString(R.string.cd_mark_feed_all_read)) and
+                hasAnyAncestor(hasText(TITLE_A))
+        )
+        .performClick()
+    waitUntilShown(hasText(getTestQuantityString(R.plurals.message_feed_marked_read, 2)))
+    waitUntilShown(row)
+
+    composeTestRule.onNode(row).performClick()
+
+    waitUntilShown(hasText(getTestString(R.string.message_feed_all_read)))
+    composeTestRule.onNodeWithText(A_FIRST).assertDoesNotExist()
+
+    backToTheFeedTimeline()
+
+    waitUntilGone(hasText(A_FIRST))
+    composeTestRule.onNodeWithText(B_FIRST).assertIsDisplayed()
   }
 
   @Test
