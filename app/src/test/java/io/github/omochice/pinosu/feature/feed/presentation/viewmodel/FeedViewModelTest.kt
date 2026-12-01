@@ -578,7 +578,7 @@ class FeedViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
@@ -597,7 +597,7 @@ class FeedViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
@@ -609,7 +609,7 @@ class FeedViewModelTest {
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     viewModel.refresh()
@@ -630,7 +630,7 @@ class FeedViewModelTest {
 
         viewModel.refresh()
         runCurrent()
-        viewModel.markOpened(ITEM)
+        viewModel.readActions.markOpened(ITEM)
         runCurrent()
         beforeOpening.complete(Unit)
         advanceUntilIdle()

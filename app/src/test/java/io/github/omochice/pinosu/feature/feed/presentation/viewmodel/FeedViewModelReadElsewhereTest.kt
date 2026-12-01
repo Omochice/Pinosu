@@ -80,9 +80,9 @@ class FeedViewModelReadElsewhereTest {
   fun `undoing a tab marking leaves the item read and hidden`() = runTest {
     val viewModel = viewModelUnawareOfItemRead()
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
-    viewModel.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
     advanceUntilIdle()
 
     assertItemStaysRead(viewModel)
@@ -92,9 +92,9 @@ class FeedViewModelReadElsewhereTest {
   fun `undoing the marking of the item leaves it read and hidden`() = runTest {
     val viewModel = viewModelUnawareOfItemRead()
 
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertItemStaysRead(viewModel)
@@ -105,10 +105,10 @@ class FeedViewModelReadElsewhereTest {
     val viewModel = viewModelUnawareOfItemRead()
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     runCurrent()
 
-    viewModel.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
     stored.complete(Unit)
     advanceUntilIdle()
 
@@ -121,10 +121,10 @@ class FeedViewModelReadElsewhereTest {
         val viewModel = viewModelUnawareOfItemRead()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
-        viewModel.markRead(ITEM)
+        viewModel.readActions.markRead(ITEM)
         runCurrent()
 
-        viewModel.undoMarkRead(setOf(ITEM.key))
+        viewModel.readActions.undoMarkRead(setOf(ITEM.key))
         stored.complete(Unit)
         advanceUntilIdle()
 

@@ -73,7 +73,7 @@ class FeedViewModelReadTimingTest {
   fun `an item marked read leaves the timeline at the tap`() = runTest {
     val viewModel = loadedViewModel()
 
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
 
     assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
@@ -83,7 +83,7 @@ class FeedViewModelReadTimingTest {
   fun `an opened item is shown as read at the tap`() = runTest {
     val viewModel = loadedViewModel()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
   }
@@ -94,10 +94,10 @@ class FeedViewModelReadTimingTest {
         val viewModel = loadedViewModel()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
-        viewModel.markRead(ITEM)
+        viewModel.readActions.markRead(ITEM)
         runCurrent()
 
-        viewModel.markRead(OTHER_ITEM)
+        viewModel.readActions.markRead(OTHER_ITEM)
 
         assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
         assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
@@ -119,7 +119,7 @@ class FeedViewModelReadTimingTest {
         viewModel.refresh()
         runCurrent()
 
-        viewModel.markRead(ITEM)
+        viewModel.readActions.markRead(ITEM)
 
         assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
 
@@ -135,14 +135,14 @@ class FeedViewModelReadTimingTest {
   @Test
   fun `a marking undone while a refresh reads the store comes back at once and stays`() = runTest {
     val viewModel = loadedViewModel()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
     val answered = CompletableDeferred<Unit>()
     readItems.beforeAnswering = answered
     viewModel.refresh()
     runCurrent()
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
 
     assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
 
@@ -158,11 +158,11 @@ class FeedViewModelReadTimingTest {
   fun `changes made in a row are stored in the order they were made`() = runTest {
     val viewModel = loadedViewModel()
 
-    viewModel.markRead(ITEM)
-    viewModel.undoMarkRead(setOf(ITEM.key))
-    viewModel.markRead(OTHER_ITEM)
-    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
-    viewModel.markRead(OTHER_ITEM)
+    viewModel.readActions.markRead(ITEM)
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.markRead(OTHER_ITEM)
+    viewModel.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
+    viewModel.readActions.markRead(OTHER_ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(OTHER_ITEM.key), readItems.readItems())
@@ -172,16 +172,16 @@ class FeedViewModelReadTimingTest {
   @Test
   fun `an undo tapped on the offer that is showing is carried out`() = runTest {
     val viewModel = loadedViewModel()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
-    viewModel.markOpened(THIRD_ITEM)
+    viewModel.readActions.markOpened(THIRD_ITEM)
     runCurrent()
-    viewModel.markRead(OTHER_ITEM)
+    viewModel.readActions.markRead(OTHER_ITEM)
 
     val offered = viewModel.uiState.value.undoableRead.single()
-    viewModel.undoMarkRead(setOf(offered))
+    viewModel.readActions.undoMarkRead(setOf(offered))
     stored.complete(Unit)
     advanceUntilIdle()
 
@@ -194,7 +194,7 @@ class FeedViewModelReadTimingTest {
     readItems.markRead(ITEM.key)
     val viewModel = loadedViewModel()
 
-    viewModel.showReadItems(true)
+    viewModel.readActions.showReadItems(true)
 
     assertTrue(viewModel.uiState.value.showsReadItems)
     assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
@@ -204,8 +204,8 @@ class FeedViewModelReadTimingTest {
   fun `two taps on the switch leave read items hidden as they were`() = runTest {
     val viewModel = loadedViewModel()
 
-    viewModel.toggleReadItems()
-    viewModel.toggleReadItems()
+    viewModel.readActions.toggleReadItems()
+    viewModel.readActions.toggleReadItems()
 
     assertFalse(viewModel.uiState.value.showsReadItems)
     assertFalse(readItemVisibility.showsReadItems())
@@ -216,7 +216,7 @@ class FeedViewModelReadTimingTest {
     readItems.markRead(ITEM.key)
     val viewModel = loadedViewModel()
 
-    viewModel.toggleReadItems()
+    viewModel.readActions.toggleReadItems()
 
     assertTrue(viewModel.uiState.value.showsReadItems)
     assertTrue(readItemVisibility.showsReadItems(), "the choice outlives the screen")
@@ -227,10 +227,10 @@ class FeedViewModelReadTimingTest {
   fun `a tap on the switch takes effect while a marking is being stored`() = runTest {
     val viewModel = loadedViewModel()
     readItems.beforeStoring = CompletableDeferred()
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     runCurrent()
 
-    viewModel.toggleReadItems()
+    viewModel.readActions.toggleReadItems()
 
     assertTrue(viewModel.uiState.value.showsReadItems)
   }
@@ -239,15 +239,15 @@ class FeedViewModelReadTimingTest {
   fun `opening the item whose marking is on offer ends the offer`() = runTest {
     readItemVisibility.setShowsReadItems(true)
     val viewModel = loadedViewModel()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "an article just read")
@@ -258,10 +258,10 @@ class FeedViewModelReadTimingTest {
   fun `opening another item keeps the offer to undo`() = runTest {
     readItemVisibility.setShowsReadItems(true)
     val viewModel = loadedViewModel()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.markOpened(OTHER_ITEM)
+    viewModel.readActions.markOpened(OTHER_ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
@@ -270,15 +270,15 @@ class FeedViewModelReadTimingTest {
   @Test
   fun `opening an item of a tab marking keeps the rest of the marking on offer`() = runTest {
     val viewModel = loadedViewModel()
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(OTHER_ITEM.key, THIRD_ITEM.key), viewModel.uiState.value.undoableRead)
 
-    viewModel.undoMarkRead(setOf(OTHER_ITEM.key, THIRD_ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(OTHER_ITEM.key, THIRD_ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "an article just read")
@@ -289,11 +289,11 @@ class FeedViewModelReadTimingTest {
   fun `an undo from the snackbar shown before an item was opened leaves that item read`() =
       runTest {
         val viewModel = loadedViewModel()
-        viewModel.markTabRead()
+        viewModel.readActions.markTabRead()
         advanceUntilIdle()
-        viewModel.markOpened(ITEM)
+        viewModel.readActions.markOpened(ITEM)
 
-        viewModel.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+        viewModel.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
         advanceUntilIdle()
 
         assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
@@ -304,11 +304,11 @@ class FeedViewModelReadTimingTest {
   @Test
   fun `the snackbar shown before an item was opened still ends the offer when it goes`() = runTest {
     val viewModel = loadedViewModel()
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
 
-    viewModel.dismissUndo(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+    viewModel.readActions.dismissUndo(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
 
     assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
   }
@@ -367,7 +367,7 @@ class FeedViewModelReadTimingTest {
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.markTabRead()
+        viewModel.readActions.markTabRead()
         runCurrent()
 
         assertEquals(ALL_READ, viewModel.uiState.value.contentIn(null))
@@ -387,7 +387,7 @@ class FeedViewModelReadTimingTest {
     viewModel.refresh()
     runCurrent()
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     answered.complete(Unit)
     advanceUntilIdle()
 
@@ -402,7 +402,7 @@ class FeedViewModelReadTimingTest {
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     runCurrent()
     viewModel.refresh()
     runCurrent()

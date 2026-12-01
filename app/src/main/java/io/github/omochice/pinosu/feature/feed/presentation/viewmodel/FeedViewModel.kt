@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
@@ -44,7 +42,8 @@ constructor(
 
   private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
 
-  private val readActions = FeedReadActions(_uiState, readItemWrites, readItemVisibility)
+  /** What the user does about read items on this timeline */
+  internal val readActions = FeedReadActions(_uiState, readItemWrites, readItemVisibility)
 
   private val timelineLoads =
       FeedTimelineLoads(
@@ -99,69 +98,5 @@ constructor(
    */
   fun selectCategory(category: String?) {
     _uiState.update { it.copy(selectedCategory = category) }
-  }
-
-  /**
-   * Mark an item read because the user opened it, as [FeedReadActions.markOpened] tells
-   *
-   * @param item Item the user opened
-   */
-  fun markOpened(item: FeedItem) {
-    readActions.markOpened(item)
-  }
-
-  /**
-   * Mark an item read because the user asked for it, and offer to undo it, as
-   * [FeedReadActions.markRead] tells
-   *
-   * @param item Item the user marked
-   */
-  fun markRead(item: FeedItem) {
-    readActions.markRead(item)
-  }
-
-  /**
-   * Mark every unread item the selected tab shows read, and offer to undo it, as
-   * [FeedReadActions.markTabRead] tells
-   */
-  fun markTabRead() {
-    readActions.markTabRead()
-  }
-
-  /**
-   * Take back a marking as read, if it is still the one on offer, as [FeedReadActions.undoMarkRead]
-   * tells
-   *
-   * @param items Items of the marking, as offered when the user was asked
-   */
-  fun undoMarkRead(items: Set<FeedItemKey>) {
-    readActions.undoMarkRead(items)
-  }
-
-  /**
-   * Stop offering to undo a marking, if it is still the one on offer
-   *
-   * @param items Items of the marking, as offered when the user was asked
-   */
-  fun dismissUndo(items: Set<FeedItemKey>) {
-    readActions.dismissUndo(items)
-  }
-
-  /**
-   * Choose whether the timeline shows the items the user has read, and remember the choice, as
-   * [FeedReadActions.showReadItems] tells
-   *
-   * @param shows Whether the timeline shows read items
-   */
-  fun showReadItems(shows: Boolean) {
-    readActions.showReadItems(shows)
-  }
-
-  /**
-   * Switch between showing and hiding the items the user has read, reversing the choice in effect
-   * when this is called
-   */
-  fun toggleReadItems() {
-    readActions.toggleReadItems()
   }
 }

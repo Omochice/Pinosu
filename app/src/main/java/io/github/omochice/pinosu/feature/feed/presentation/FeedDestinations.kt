@@ -34,6 +34,7 @@ import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsS
 import io.github.omochice.pinosu.feature.feed.presentation.ui.SingleFeedTimelineScreen
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.ArticleImageViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedItemReaderViewModel
+import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedReadActions
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadViewModel
@@ -148,17 +149,7 @@ private fun FeedTimelineDestination(
     }
   }
 
-  val readCallbacks =
-      remember(feedViewModel) {
-        FeedReadCallbacks(
-            onShowReadItems = feedViewModel::showReadItems,
-            onToggleReadItems = feedViewModel::toggleReadItems,
-            onMarkRead = feedViewModel::markRead,
-            onMarkTabRead = feedViewModel::markTabRead,
-            onUndoMarkRead = feedViewModel::undoMarkRead,
-            onUndoDismissed = feedViewModel::dismissUndo,
-        )
-      }
+  val readCallbacks = remember(feedViewModel) { feedViewModel.readActions.callbacks() }
 
   FeedScreen(
       uiState = feedUiState,
@@ -170,7 +161,7 @@ private fun FeedTimelineDestination(
       },
       isReadOnly = isReadOnly,
       onOpenItem = { item ->
-        feedViewModel.markOpened(item)
+        feedViewModel.readActions.markOpened(item)
         navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
           launchSingleTop = true
         }
@@ -215,6 +206,17 @@ private fun FeedItemReaderDestination(
       imageUrl = item?.imageUrl ?: articleLink?.let(articleImages::get),
   )
 }
+
+/** Callbacks handing what the user does about read items on a screen to these actions */
+private fun FeedReadActions.callbacks(): FeedReadCallbacks =
+    FeedReadCallbacks(
+        onShowReadItems = ::showReadItems,
+        onToggleReadItems = ::toggleReadItems,
+        onMarkRead = ::markRead,
+        onMarkTabRead = ::markTabRead,
+        onUndoMarkRead = ::undoMarkRead,
+        onUndoDismissed = ::dismissUndo,
+    )
 
 private fun NavController.navigateToPostBookmark(link: String, title: String) {
   navigate(PostBookmark(sharedUrl = link, sharedTitle = title))
@@ -266,17 +268,7 @@ private fun SingleFeedTimelineDestination(
     }
   }
 
-  val readCallbacks =
-      remember(viewModel) {
-        FeedReadCallbacks(
-            onShowReadItems = viewModel::showReadItems,
-            onToggleReadItems = viewModel::toggleReadItems,
-            onMarkRead = viewModel::markRead,
-            onMarkTabRead = viewModel::markAllRead,
-            onUndoMarkRead = viewModel::undoMarkRead,
-            onUndoDismissed = viewModel::dismissUndo,
-        )
-      }
+  val readCallbacks = remember(viewModel) { viewModel.readActions.callbacks() }
 
   SingleFeedTimelineScreen(
       title = route.title,
@@ -286,7 +278,7 @@ private fun SingleFeedTimelineDestination(
       onBookmarkItem = navController::navigateToPostBookmark,
       isReadOnly = isReadOnly,
       onOpenItem = { item ->
-        viewModel.markOpened(item)
+        viewModel.readActions.markOpened(item)
         navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
           launchSingleTop = true
         }

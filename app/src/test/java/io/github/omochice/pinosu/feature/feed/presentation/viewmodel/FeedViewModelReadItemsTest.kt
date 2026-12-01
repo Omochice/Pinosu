@@ -94,7 +94,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -112,7 +112,7 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     viewModel.reloadAfterOutsideChange()
@@ -201,7 +201,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.showReadItems(true)
+    viewModel.readActions.showReadItems(true)
     advanceUntilIdle()
 
     assertTrue(viewModel.uiState.value.showsReadItems)
@@ -218,7 +218,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.showReadItems(false)
+    viewModel.readActions.showReadItems(false)
     advanceUntilIdle()
 
     assertFalse(viewModel.uiState.value.showsReadItems)
@@ -232,10 +232,10 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    viewModel.showReadItems(false)
+    viewModel.readActions.showReadItems(false)
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
@@ -247,11 +247,11 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    viewModel.showReadItems(true)
-    viewModel.showReadItems(false)
+    viewModel.readActions.showReadItems(true)
+    viewModel.readActions.showReadItems(false)
     advanceUntilIdle()
 
     assertFalse(viewModel.uiState.value.showsReadItems)
@@ -265,7 +265,7 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.showReadItems(true)
+    viewModel.readActions.showReadItems(true)
     advanceUntilIdle()
 
     viewModel.refresh()
@@ -364,7 +364,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
@@ -381,7 +381,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -394,7 +394,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markRead(TECH_ITEM)
+    viewModel.readActions.markRead(TECH_ITEM)
     advanceUntilIdle()
 
     val state = viewModel.uiState.value
@@ -408,7 +408,7 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
     viewModel.refresh()
@@ -429,7 +429,7 @@ class FeedViewModelReadItemsTest {
         "nothing to undo before any marking",
     )
 
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
@@ -441,10 +441,10 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(OTHER_ITEM, ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM, ITEM), shownIn(viewModel))
@@ -464,10 +464,10 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(emptySet(), viewModel.uiState.value.readItems)
@@ -480,12 +480,12 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
     viewModel.refresh()
     advanceUntilIdle()
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -498,19 +498,19 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
-    viewModel.markRead(OTHER_ITEM)
+    viewModel.readActions.markRead(ITEM)
+    viewModel.readActions.markRead(OTHER_ITEM)
     advanceUntilIdle()
     assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
     assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead, "still on offer")
 
-    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
@@ -523,15 +523,15 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
+    viewModel.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.dismissUndo(setOf(ITEM.key))
+    viewModel.readActions.dismissUndo(setOf(ITEM.key))
 
     assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
 
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), readItems.readItems(), "too late to undo")
@@ -543,11 +543,11 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
-    viewModel.markRead(OTHER_ITEM)
+    viewModel.readActions.markRead(ITEM)
+    viewModel.readActions.markRead(OTHER_ITEM)
     advanceUntilIdle()
 
-    viewModel.dismissUndo(setOf(ITEM.key))
+    viewModel.readActions.dismissUndo(setOf(ITEM.key))
 
     assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
   }
@@ -559,7 +559,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
@@ -575,7 +575,7 @@ class FeedViewModelReadItemsTest {
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.markRead(ITEM)
+        viewModel.readActions.markRead(ITEM)
         runCurrent()
 
         assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
@@ -597,7 +597,7 @@ class FeedViewModelReadItemsTest {
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
 
-    viewModel.markOpened(ITEM)
+    viewModel.readActions.markOpened(ITEM)
     runCurrent()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
@@ -616,12 +616,12 @@ class FeedViewModelReadItemsTest {
             Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
         val viewModel = createViewModel()
         advanceUntilIdle()
-        viewModel.markRead(ITEM)
+        viewModel.readActions.markRead(ITEM)
         advanceUntilIdle()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.undoMarkRead(setOf(ITEM.key))
+        viewModel.readActions.undoMarkRead(setOf(ITEM.key))
         runCurrent()
 
         assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -644,7 +644,7 @@ class FeedViewModelReadItemsTest {
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.markRead(ITEM)
+        viewModel.readActions.markRead(ITEM)
         runCurrent()
         viewModel.refresh()
         runCurrent()
@@ -664,7 +664,7 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
     readItems.beforeAnswering = CompletableDeferred()
 
-    viewModel.showReadItems(true)
+    viewModel.readActions.showReadItems(true)
     runCurrent()
 
     assertTrue(viewModel.uiState.value.showsReadItems)
@@ -679,8 +679,8 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markOpened(ITEM)
-    viewModel.showReadItems(false)
+    viewModel.readActions.markOpened(ITEM)
+    viewModel.readActions.showReadItems(false)
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
@@ -693,7 +693,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
 
     val state = viewModel.uiState.value
@@ -710,7 +710,7 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
     viewModel.selectCategory("Tech")
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
 
     val state = viewModel.uiState.value
@@ -727,7 +727,7 @@ class FeedViewModelReadItemsTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
 
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -740,12 +740,12 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markOpened(ITEM)
-    viewModel.markTabRead()
+    viewModel.readActions.markOpened(ITEM)
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
     assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
 
-    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
+    viewModel.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
@@ -759,11 +759,11 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    viewModel.markRead(ITEM)
-    viewModel.markOpened(OTHER_ITEM)
+    viewModel.readActions.markRead(ITEM)
+    viewModel.readActions.markOpened(OTHER_ITEM)
     advanceUntilIdle()
 
-    viewModel.markTabRead()
+    viewModel.readActions.markTabRead()
     advanceUntilIdle()
 
     val state = viewModel.uiState.value
