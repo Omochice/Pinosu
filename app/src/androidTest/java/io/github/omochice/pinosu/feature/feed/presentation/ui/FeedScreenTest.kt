@@ -628,6 +628,25 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `marking the articles on screen read is disabled until the pager reaches a tapped tab`() {
+    composeTestRule.setContent { CategorizedFeedScreen() }
+    val techTab = onTab("Tech")
+    onMarkTabReadAction().assertIsEnabled()
+
+    composeTestRule.mainClock.autoAdvance = false
+    techTab.performClick()
+    repeat(3) { composeTestRule.mainClock.advanceTimeByFrame() }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+
+    composeTestRule.mainClock.autoAdvance = true
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithText("Kotlin release").assertIsDisplayed()
+    onMarkTabReadAction().assertIsEnabled()
+  }
+
+  @Test
   fun `a timeline whose every item is read says so and offers to show all articles`() {
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
