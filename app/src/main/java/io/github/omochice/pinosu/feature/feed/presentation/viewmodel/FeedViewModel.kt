@@ -90,8 +90,8 @@ constructor(
   /**
    * Mark an item read because the user opened it
    *
-   * An offer to undo the marking of that same item ends, because undoing it afterwards would turn
-   * an item the user has just read unread.
+   * The item leaves an offer to undo a marking that holds it, because undoing it afterwards would
+   * turn an item the user has just read unread; the rest of that marking stays on offer.
    *
    * @param item Item the user opened
    */
@@ -99,7 +99,7 @@ constructor(
     _uiState.update {
       it.copy(
           readItems = it.readItems + item.key,
-          undoableRead = if (it.undoableRead == setOf(item.key)) emptySet() else it.undoableRead,
+          undoableRead = it.undoableRead - item.key,
       )
     }
     readItemWrites.markRead(setOf(item.key))
@@ -130,8 +130,8 @@ constructor(
    *
    * The items are those the tab shows when this is called, not the ones the screen last drew, as
    * for [toggleReadItems]. Only the items this marks are on offer, so an item read earlier stays
-   * read when it is undone. Nothing happens when the tab shows nothing unread, and an earlier
-   * offer then stays.
+   * read when it is undone. Nothing happens when the tab shows nothing unread, and an earlier offer
+   * then stays.
    */
   fun markTabRead() {
     val items = _uiState.value.let { it.unreadIn(it.selectedCategory) }
@@ -149,28 +149,34 @@ constructor(
   /**
    * Take back a marking as read, if it is still the one on offer to be undone
    *
-   * @param items Items whose marking to undo
+   * What is taken back is what is on offer now, which leaves out the items opened since the
+   * marking.
+   *
+   * @param items Items of the marking, as offered when the user was asked
    */
   fun undoMarkRead(items: Set<FeedItemKey>) {
-    if (items.isNotEmpty() && _uiState.value.undoableRead == items) {
+    val offered = _uiState.value.undoableRead
+    if (offered.isNotEmpty() && items.containsAll(offered)) {
       _uiState.update {
         it.copy(
-            readItems = it.readItems - items,
-            hiddenItems = it.hiddenItems - items,
+            readItems = it.readItems - offered,
+            hiddenItems = it.hiddenItems - offered,
             undoableRead = emptySet(),
         )
       }
-      readItemWrites.markUnread(items)
+      readItemWrites.markUnread(offered)
     }
   }
 
   /**
    * Stop offering to undo a marking, if it is still the one on offer
    *
-   * @param items Items whose marking was on offer
+   * @param items Items of the marking, as offered when the user was asked
    */
   fun dismissUndo(items: Set<FeedItemKey>) {
-    _uiState.update { if (it.undoableRead == items) it.copy(undoableRead = emptySet()) else it }
+    _uiState.update {
+      if (items.containsAll(it.undoableRead)) it.copy(undoableRead = emptySet()) else it
+    }
   }
 
   /**
