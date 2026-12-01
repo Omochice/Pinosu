@@ -48,6 +48,7 @@ class FeedSubscriptionsScreenTest {
   private val markedAllRead = mutableListOf<String>()
   private val undoneMarkings = mutableListOf<Set<FeedItemKey>>()
   private var markReadOutcomesShown = 0
+  private val openedFeeds = mutableListOf<Pair<String, String>>()
 
   private val callbacks =
       FeedSubscriptionsCallbacks(
@@ -62,6 +63,7 @@ class FeedSubscriptionsScreenTest {
           onMarkAllRead = { markedAllRead.add(it) },
           onMarkReadOutcomeShown = { markReadOutcomesShown++ },
           onUndoMarkAllRead = { undoneMarkings.add(it) },
+          onOpenFeed = { feedUrl, title -> openedFeeds.add(feedUrl to title) },
       )
 
   private val event =
@@ -131,6 +133,45 @@ class FeedSubscriptionsScreenTest {
         .performClick()
 
     assertEquals(listOf(FEED), removed)
+  }
+
+  @Test
+  fun `tapping a feed shown by its title opens it with that title`() {
+    show(loaded(FEED, titles = mapOf(FEED to TITLE)))
+
+    composeTestRule.onNodeWithText(TITLE).performClick()
+
+    assertEquals(listOf(FEED to TITLE), openedFeeds)
+  }
+
+  @Test
+  fun `tapping a feed without a known title opens it with its url as the title`() {
+    show(loaded(FEED))
+
+    composeTestRule.onNodeWithText(FEED).performClick()
+
+    assertEquals(listOf(FEED to FEED), openedFeeds)
+  }
+
+  @Test
+  fun `a feed can be opened in read-only mode`() {
+    show(loaded(FEED, titles = mapOf(FEED to TITLE)), isReadOnly = true)
+
+    composeTestRule.onNodeWithText(TITLE).performClick()
+
+    assertEquals(listOf(FEED to TITLE), openedFeeds)
+  }
+
+  @Test
+  fun `a feed is not opened while its items are being marked read`() {
+    show(
+        loaded(FEED, titles = mapOf(FEED to TITLE)),
+        markReadState = MarkFeedReadUiState(isWorking = true),
+    )
+
+    composeTestRule.onNodeWithText(TITLE).performClick()
+
+    assertTrue(openedFeeds.isEmpty())
   }
 
   @Test
