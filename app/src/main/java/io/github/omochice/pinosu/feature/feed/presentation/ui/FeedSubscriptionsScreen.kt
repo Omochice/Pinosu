@@ -1,5 +1,6 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -262,10 +263,13 @@ private fun FeedSubscriptionRow(
     actions: FeedRowActions?,
     isEnabled: Boolean,
 ) {
+  val shownTitle = title ?: feed.url
   ListItem(
+      modifier =
+          Modifier.clickable(enabled = isEnabled) { callbacks.onOpenFeed(feed.url, shownTitle) },
       headlineContent = {
         Text(
-            text = title ?: feed.url,
+            text = shownTitle,
             maxLines = FEED_HEADLINE_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
         )
@@ -342,4 +346,5 @@ private val previewCallbacks =
         onMarkAllRead = {},
         onMarkReadOutcomeShown = {},
         onUndoMarkAllRead = {},
+        onOpenFeed = { _, _ -> },
     )
