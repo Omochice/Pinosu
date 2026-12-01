@@ -125,6 +125,8 @@
     <string name="cd_mark_feed_tab_read">Mark every article shown as read</string>
     <string name="message_feed_all_read">You have read every article here.</string>
     <string name="button_show_all_feed_items">Show all articles</string>
+    <string name="message_single_feed_empty">This feed has no articles yet.</string>
+    <string name="error_single_feed_load_failed">This feed could not be loaded.</string>
     <string name="title_feed_subscriptions">Subscribed feeds</string>
     <string name="cd_manage_feed_subscriptions">Manage subscribed feeds</string>
     <string name="button_add_first_feed">Add a feed</string>
