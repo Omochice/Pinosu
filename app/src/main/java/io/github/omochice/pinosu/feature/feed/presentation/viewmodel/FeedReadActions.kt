@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.update
  * @param readItemWrites Store of the read items, shared with the loads of the timeline so that a
  *   load reads back every change handed over before it
  * @param readItemVisibility Repository remembering whether timelines show read items
+ * @param onChanged Called after each change to the read items or to the choice of showing them,
+ *   which other screens showing a timeline have not seen
  */
 internal class FeedReadActions(
     private val uiState: MutableStateFlow<FeedUiState>,
     private val readItemWrites: OrderedReadItemWrites,
     private val readItemVisibility: ReadItemVisibilityRepository,
+    private val onChanged: () -> Unit = {},
 ) {
 
   private var markingOnOffer: OrderedReadItemWrites.Marking? = null
@@ -39,6 +42,7 @@ internal class FeedReadActions(
       )
     }
     readItemWrites.markRead(setOf(item.key))
+    onChanged()
   }
 
   /**
@@ -59,6 +63,7 @@ internal class FeedReadActions(
     }
     markingOnOffer =
         readItemWrites.markRead(setOf(item.key)) { found -> uiState.update { it.foundRead(found) } }
+    onChanged()
   }
 
   /**
@@ -82,6 +87,7 @@ internal class FeedReadActions(
     }
     markingOnOffer =
         readItemWrites.markRead(items) { found -> uiState.update { it.foundRead(found) } }
+    onChanged()
   }
 
   /**
@@ -106,6 +112,7 @@ internal class FeedReadActions(
       }
       readItemWrites.markUnread(marking, offered)
       markingOnOffer = null
+      onChanged()
     }
   }
 
@@ -131,6 +138,7 @@ internal class FeedReadActions(
   fun showReadItems(shows: Boolean) {
     readItemVisibility.setShowsReadItems(shows)
     uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
+    onChanged()
   }
 
   /**
