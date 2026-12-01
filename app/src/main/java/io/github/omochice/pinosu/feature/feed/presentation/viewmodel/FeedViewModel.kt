@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * ViewModel for the feed timeline screen
@@ -73,7 +74,7 @@ constructor(
   }
 
   /**
-   * Reload the timeline because something it shows was changed from another screen
+   * Reload the timeline because the feeds it shows were changed from another screen
    *
    * Unlike [refresh], a load already running is restarted, because it may have read what was there
    * before the change.
@@ -82,6 +83,21 @@ constructor(
     timelineLoads.cancel()
     _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
     timelineLoads.start(FeedFetchMode.Normal)
+  }
+
+  /**
+   * Show the read items the device keeps, because another screen changed them and nothing else
+   *
+   * Unlike [reloadAfterOutsideChange], no feed is fetched, because the change leaves what the feeds
+   * carry as it was. Items read since the timeline loaded stop being kept in place, as after a
+   * load.
+   */
+  fun rereadReadItems() {
+    viewModelScope.launch {
+      readItemWrites.whenStored { read ->
+        _uiState.update { it.copy(readItems = read, hiddenItems = read) }
+      }
+    }
   }
 
   /**

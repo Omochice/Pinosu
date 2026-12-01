@@ -356,7 +356,7 @@ class FeedViewModelReadTimingTest {
         val viewModel = loadedViewModel()
         readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
 
-        viewModel.followReadItemsChangedElsewhere()
+        viewModel.rereadReadItems()
         advanceUntilIdle()
 
         assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
@@ -371,7 +371,7 @@ class FeedViewModelReadTimingTest {
         val viewModel = loadedViewModel()
         readItems.markUnread(setOf(OTHER_ITEM.key))
 
-        viewModel.followReadItemsChangedElsewhere()
+        viewModel.rereadReadItems()
         advanceUntilIdle()
 
         assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))

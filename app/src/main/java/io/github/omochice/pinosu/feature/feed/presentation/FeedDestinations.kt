@@ -42,6 +42,8 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.SingleFeedT
 
 private const val KEY_TIMELINE_OUTDATED = "feed_timeline_outdated"
 
+private const val KEY_READ_ITEMS_OUTDATED = "feed_read_items_outdated"
+
 /**
  * Add the feed timeline destination and the subscribed feeds, single feed timeline, and item reader
  * destinations opened from it
@@ -135,6 +137,10 @@ private fun FeedTimelineDestination(
       backStackEntry.savedStateHandle
           .getStateFlow(KEY_TIMELINE_OUTDATED, false)
           .collectAsStateWithLifecycle()
+  val areReadItemsOutdated by
+      backStackEntry.savedStateHandle
+          .getStateFlow(KEY_READ_ITEMS_OUTDATED, false)
+          .collectAsStateWithLifecycle()
 
   LaunchedEffect(isLoggedIn) {
     if (!isLoggedIn) {
@@ -142,10 +148,15 @@ private fun FeedTimelineDestination(
     }
   }
 
-  LaunchedEffect(isTimelineOutdated) {
+  LaunchedEffect(isTimelineOutdated, areReadItemsOutdated) {
+    val handle = backStackEntry.savedStateHandle
     if (isTimelineOutdated) {
-      backStackEntry.savedStateHandle[KEY_TIMELINE_OUTDATED] = false
+      handle[KEY_TIMELINE_OUTDATED] = false
+      handle[KEY_READ_ITEMS_OUTDATED] = false
       feedViewModel.reloadAfterOutsideChange()
+    } else if (areReadItemsOutdated) {
+      handle[KEY_READ_ITEMS_OUTDATED] = false
+      feedViewModel.rereadReadItems()
     }
   }
 
@@ -239,6 +250,16 @@ private fun timelineArticleImages(
 private fun NavController.timelineEntry(): NavBackStackEntry? =
     runCatching { getBackStackEntry<Feed>() }.getOrNull()
 
+/**
+ * Tell the feed timeline, if it is on the back stack, what another screen changed
+ *
+ * @param key [KEY_TIMELINE_OUTDATED] when the feeds it shows changed, which it fetches again, or
+ *   [KEY_READ_ITEMS_OUTDATED] when only the read items changed, which it reads again
+ */
+private fun NavController.markTimelineOutdated(key: String) {
+  timelineEntry()?.savedStateHandle?.set(key, true)
+}
+
 @Composable
 private fun SingleFeedTimelineDestination(
     navController: NavController,
@@ -264,9 +285,7 @@ private fun SingleFeedTimelineDestination(
   }
 
   LaunchedEffect(hasChangedReadItems) {
-    if (hasChangedReadItems) {
-      navController.timelineEntry()?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
-    }
+    if (hasChangedReadItems) navController.markTimelineOutdated(KEY_READ_ITEMS_OUTDATED)
   }
 
   val readCallbacks = remember(viewModel) { viewModel.readActions.callbacks() }
@@ -340,10 +359,12 @@ private fun FeedSubscriptionsDestination(
     }
   }
 
-  val isTimelineOutdated = uiState.hasPublished || markReadState.hasChangedReadItems
-  LaunchedEffect(isTimelineOutdated) {
-    if (isTimelineOutdated) {
-      navController.timelineEntry()?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
+  LaunchedEffect(uiState.hasPublished) {
+    if (uiState.hasPublished) navController.markTimelineOutdated(KEY_TIMELINE_OUTDATED)
+  }
+  LaunchedEffect(markReadState.hasChangedReadItems) {
+    if (markReadState.hasChangedReadItems) {
+      navController.markTimelineOutdated(KEY_READ_ITEMS_OUTDATED)
     }
   }
 
