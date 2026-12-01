@@ -18,6 +18,8 @@ import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedTitleRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.FetchUnknownFeedTitlesUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.FetchUnknownFeedTitlesUseCaseImpl
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedItemsUseCase
+import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedItemsUseCaseImpl
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCaseImpl
 import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCase
@@ -37,6 +39,8 @@ interface FeedModule {
   @Binds fun bindFeedTitleRepository(impl: LocalFeedTitleRepository): FeedTitleRepository
 
   @Binds fun bindLoadFeedTimelineUseCase(impl: LoadFeedTimelineUseCaseImpl): LoadFeedTimelineUseCase
+
+  @Binds fun bindLoadFeedItemsUseCase(impl: LoadFeedItemsUseCaseImpl): LoadFeedItemsUseCase
 
   @Binds
   fun bindFetchUnknownTitlesUseCase(
