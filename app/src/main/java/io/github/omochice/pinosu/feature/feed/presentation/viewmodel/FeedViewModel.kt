@@ -34,7 +34,7 @@ constructor(
     loadFeedTimeline: LoadFeedTimelineUseCase,
     loadedItems: LoadedFeedItems,
     readItems: ReadItemRepository,
-    private val readItemVisibility: ReadItemVisibilityRepository,
+    readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
@@ -44,7 +44,7 @@ constructor(
 
   private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
 
-  private var markingOnOffer: OrderedReadItemWrites.Marking? = null
+  private val readActions = FeedReadActions(_uiState, readItemWrites, readItemVisibility)
 
   private val timelineLoads =
       FeedTimelineLoads(
@@ -96,91 +96,40 @@ constructor(
   }
 
   /**
-   * Mark an item read because the user opened it
-   *
-   * The item leaves an offer to undo a marking that holds it, because undoing it afterwards would
-   * turn an item the user has just read unread; the rest of that marking stays on offer.
+   * Mark an item read because the user opened it, as [FeedReadActions.markOpened] tells
    *
    * @param item Item the user opened
    */
   fun markOpened(item: FeedItem) {
-    _uiState.update {
-      it.copy(
-          readItems = it.readItems + item.key,
-          undoableRead = it.undoableRead - item.key,
-      )
-    }
-    readItemWrites.markRead(setOf(item.key))
+    readActions.markOpened(item)
   }
 
   /**
-   * Mark an item read because the user asked for it, which takes it out of a timeline hiding read
-   * items at once, and offer to undo it
-   *
-   * Only this marking stays on offer: an earlier one can no longer be undone.
+   * Mark an item read because the user asked for it, and offer to undo it, as
+   * [FeedReadActions.markRead] tells
    *
    * @param item Item the user marked
    */
   fun markRead(item: FeedItem) {
-    _uiState.update {
-      it.copy(
-          readItems = it.readItems + item.key,
-          hiddenItems = it.hiddenItems + item.key,
-          undoableRead = setOf(item.key),
-      )
-    }
-    markingOnOffer =
-        readItemWrites.markRead(setOf(item.key)) { found ->
-          _uiState.update { it.foundRead(found) }
-        }
+    readActions.markRead(item)
   }
 
   /**
-   * Mark every unread item the selected tab shows read, which takes them out of a timeline hiding
-   * read items at once, and offer to undo it
-   *
-   * The items are those the tab shows when this is called, not the ones the screen last drew, as
-   * for [toggleReadItems]. Only the items this marks are on offer, so an item read earlier stays
-   * read when it is undone. Nothing happens when the tab shows nothing unread, and an earlier offer
-   * then stays.
+   * Mark every unread item the selected tab shows read, and offer to undo it, as
+   * [FeedReadActions.markTabRead] tells
    */
   fun markTabRead() {
-    val items = _uiState.value.let { it.unreadIn(it.selectedCategory) }
-    if (items.isEmpty()) return
-    _uiState.update {
-      it.copy(
-          readItems = it.readItems + items,
-          hiddenItems = it.hiddenItems + items,
-          undoableRead = items,
-      )
-    }
-    markingOnOffer =
-        readItemWrites.markRead(items) { found -> _uiState.update { it.foundRead(found) } }
+    readActions.markTabRead()
   }
 
   /**
-   * Take back a marking as read, if it is still the one on offer to be undone
-   *
-   * What is taken back is what is on offer now, which leaves out the items opened since the
-   * marking. An item the device held as read before the marking stays read, even when the undo
-   * comes before the marking is stored.
+   * Take back a marking as read, if it is still the one on offer, as [FeedReadActions.undoMarkRead]
+   * tells
    *
    * @param items Items of the marking, as offered when the user was asked
    */
   fun undoMarkRead(items: Set<FeedItemKey>) {
-    val offered = _uiState.value.undoableRead
-    val marking = markingOnOffer
-    if (marking != null && offered.isNotEmpty() && items.containsAll(offered)) {
-      _uiState.update {
-        it.copy(
-            readItems = it.readItems - offered,
-            hiddenItems = it.hiddenItems - offered,
-            undoableRead = emptySet(),
-        )
-      }
-      readItemWrites.markUnread(marking, offered)
-      markingOnOffer = null
-    }
+    readActions.undoMarkRead(items)
   }
 
   /**
@@ -189,31 +138,24 @@ constructor(
    * @param items Items of the marking, as offered when the user was asked
    */
   fun dismissUndo(items: Set<FeedItemKey>) {
-    _uiState.update {
-      if (items.containsAll(it.undoableRead)) it.copy(undoableRead = emptySet()) else it
-    }
+    readActions.dismissUndo(items)
   }
 
   /**
-   * Choose whether the timeline shows the items the user has read, and remember the choice
-   *
-   * Items read since the timeline loaded stop being kept in place: they are hidden whenever read
-   * items are hidden.
+   * Choose whether the timeline shows the items the user has read, and remember the choice, as
+   * [FeedReadActions.showReadItems] tells
    *
    * @param shows Whether the timeline shows read items
    */
   fun showReadItems(shows: Boolean) {
-    readItemVisibility.setShowsReadItems(shows)
-    _uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
+    readActions.showReadItems(shows)
   }
 
   /**
-   * Switch between showing and hiding the items the user has read
-   *
-   * What is reversed is the choice in effect when this is called, not the one the screen last drew,
-   * so that two taps in a row cancel out.
+   * Switch between showing and hiding the items the user has read, reversing the choice in effect
+   * when this is called
    */
   fun toggleReadItems() {
-    showReadItems(!_uiState.value.showsReadItems)
+    readActions.toggleReadItems()
   }
 }
