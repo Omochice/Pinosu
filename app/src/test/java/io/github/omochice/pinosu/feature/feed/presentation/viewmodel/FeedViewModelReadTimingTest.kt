@@ -7,6 +7,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.feedItem
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.time.Instant
@@ -348,6 +349,34 @@ class FeedViewModelReadTimingTest {
 
     assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
   }
+
+  @Test
+  fun `items marked read on another screen are hidden once re-read, without fetching any feed`() =
+      runTest {
+        val viewModel = loadedViewModel()
+        readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
+
+        viewModel.followReadItemsChangedElsewhere()
+        advanceUntilIdle()
+
+        assertEquals(listOf(THIRD_ITEM), shownIn(viewModel))
+        assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+        coVerify(exactly = 1) { loadFeedTimeline(any()) }
+      }
+
+  @Test
+  fun `a marking undone on another screen shows its items again once re-read, without fetching`() =
+      runTest {
+        readItems.markRead(setOf(ITEM.key, OTHER_ITEM.key))
+        val viewModel = loadedViewModel()
+        readItems.markUnread(setOf(OTHER_ITEM.key))
+
+        viewModel.followReadItemsChangedElsewhere()
+        advanceUntilIdle()
+
+        assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+        coVerify(exactly = 1) { loadFeedTimeline(any()) }
+      }
 
   @Test
   fun `the reader still opens the items on screen while a reload reads the store`() = runTest {
