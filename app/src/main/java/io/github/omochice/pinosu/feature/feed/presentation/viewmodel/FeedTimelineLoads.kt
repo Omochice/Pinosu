@@ -3,7 +3,6 @@ package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
-import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,16 +10,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Loads the timeline into the UI state of the feed timeline screen, one load at a time
+ * Loads a timeline into the UI state of a screen showing it, one load at a time
  *
- * @param loadFeedTimeline UseCase that builds the timeline from the user's subscriptions
+ * @param load Builds the timeline, asking for its feeds as told
  * @param loadedItems Holder the shown items are handed to, so the reader can open them
  * @param readItemWrites Store of the read items, read back once it holds every change handed over
  * @param uiState UI state the loaded timeline is published to
  * @param scope Scope the loads run in
  */
 internal class FeedTimelineLoads(
-    private val loadFeedTimeline: LoadFeedTimelineUseCase,
+    private val load: suspend (FeedFetchMode) -> Result<FeedTimeline>,
     private val loadedItems: LoadedFeedItems,
     private val readItemWrites: OrderedReadItemWrites,
     private val uiState: MutableStateFlow<FeedUiState>,
@@ -34,16 +33,28 @@ internal class FeedTimelineLoads(
     get() = job?.isActive == true
 
   /**
+   * Reload the timeline because the user pulled to refresh, keeping the current content visible
+   * until the reload finishes
+   *
+   * Every feed is asked for again, even one whose server said a copy kept earlier is still current,
+   * because the user pulled to refresh to see what is new now. Nothing happens while a load runs.
+   */
+  fun refresh() {
+    if (isRunning) return
+    uiState.update { it.copy(isRefreshing = true) }
+    start(FeedFetchMode.Revalidate)
+  }
+
+  /**
    * Load the timeline and publish it with the read items the store holds
    *
    * @param mode How the feeds are asked for
    */
   fun start(mode: FeedFetchMode) {
     job = scope.launch {
-      val timeline = loadFeedTimeline(mode)
+      val timeline = load(mode)
       val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
       val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
-      timeline.onSuccess { readItemWrites.forgetDeparted(it) }
       readItemWrites.whenStored { read ->
         loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
         uiState.update { current ->

@@ -47,7 +47,15 @@ constructor(
   private var markingOnOffer: OrderedReadItemWrites.Marking? = null
 
   private val timelineLoads =
-      FeedTimelineLoads(loadFeedTimeline, loadedItems, readItemWrites, _uiState, viewModelScope)
+      FeedTimelineLoads(
+          load = { mode ->
+            loadFeedTimeline(mode).onSuccess { readItemWrites.forgetDeparted(it) }
+          },
+          loadedItems = loadedItems,
+          readItemWrites = readItemWrites,
+          uiState = _uiState,
+          scope = viewModelScope,
+      )
 
   init {
     observeDisplayMode()
@@ -63,9 +71,7 @@ constructor(
    * because the user pulled to refresh to see what is new now.
    */
   fun refresh() {
-    if (timelineLoads.isRunning) return
-    _uiState.update { it.copy(isRefreshing = true) }
-    timelineLoads.start(FeedFetchMode.Revalidate)
+    timelineLoads.refresh()
   }
 
   /**
