@@ -34,7 +34,7 @@ constructor(
     loadFeedTimeline: LoadFeedTimelineUseCase,
     loadedItems: LoadedFeedItems,
     readItems: ReadItemRepository,
-    readItemVisibility: ReadItemVisibilityRepository,
+    private val readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
@@ -78,11 +78,17 @@ constructor(
    * Reload the timeline because something it shows was changed from another screen
    *
    * Unlike [refresh], a load already running is restarted, because it may have read what was there
-   * before the change.
+   * before the change. The remembered choice of whether to show read items is followed again,
+   * because that screen may have changed it.
    */
   fun reloadAfterOutsideChange() {
     timelineLoads.cancel()
-    _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
+    _uiState.update {
+      it.copy(
+          isRefreshing = it.content != FeedUiState.Content.Loading,
+          showsReadItems = readItemVisibility.showsReadItems(),
+      )
+    }
     timelineLoads.start(FeedFetchMode.Normal)
   }
 
