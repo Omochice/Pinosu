@@ -71,11 +71,13 @@ Not decided, since there was no action on the timeline.
 #### Revised Design
 
 The action stays in the top bar and is disabled while the tab on screen shows nothing unread, including while the timeline loads or failed to load.
+It is also disabled while the pages of the category tabs move, from a tap on a tab or a swipe until the page on screen is the selected tab.
 It is offered in read-only login as well.
 
 #### Rationale
 
 Disabling won over hiding because hiding would move the actions beside it each time a tab becomes all read, so a tap aimed at one of them could land on another, and a disabled action still tells the user it exists.
+While the pages move, the tab the action marks and the page on screen can differ, and a tap then would mark a tab the user is not looking at.
 Read state stays on the device and publishes nothing, so read-only login has no reason to lose it, as with the switch that shows read items.
 
 ### 4. A marking the device fails to store is not reported
