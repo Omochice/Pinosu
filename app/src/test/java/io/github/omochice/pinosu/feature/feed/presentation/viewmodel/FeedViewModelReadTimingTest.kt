@@ -208,7 +208,19 @@ class FeedViewModelReadTimingTest {
     viewModel.readActions.toggleReadItems()
 
     assertFalse(viewModel.uiState.value.showsReadItems)
-    assertFalse(readItemVisibility.showsReadItems())
+    assertFalse(readItemVisibility.showsReadItems.value)
+  }
+
+  @Test
+  fun `an item opened right after hiding read items stays until the next load`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    val viewModel = loadedViewModel()
+
+    viewModel.readActions.showReadItems(false)
+    viewModel.readActions.markOpened(ITEM)
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
   }
 
   @Test
@@ -219,7 +231,7 @@ class FeedViewModelReadTimingTest {
     viewModel.readActions.toggleReadItems()
 
     assertTrue(viewModel.uiState.value.showsReadItems)
-    assertTrue(readItemVisibility.showsReadItems(), "the choice outlives the screen")
+    assertTrue(readItemVisibility.showsReadItems.value, "the choice outlives the screen")
     assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
   }
 

@@ -122,39 +122,37 @@ class FeedViewModelReadItemsTest {
   }
 
   @Test
-  fun `a choice to show read items made on another screen applies once the timeline reloads`() =
-      runTest {
-        readItems.markRead(ITEM.key)
-        coEvery { loadFeedTimeline(any()) } returns
-            Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-        val viewModel = createViewModel()
-        advanceUntilIdle()
+  fun `a choice to show read items made on another screen applies without a reload`() = runTest {
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
 
-        readItemVisibility.setShowsReadItems(true)
-        viewModel.reloadAfterOutsideChange()
-        advanceUntilIdle()
+    readItemVisibility.setShowsReadItems(true)
+    advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.showsReadItems)
-        assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-      }
+    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    coVerify(exactly = 1) { loadFeedTimeline(any()) }
+  }
 
   @Test
-  fun `a choice to hide read items made on another screen applies once the timeline reloads`() =
-      runTest {
-        readItemVisibility.setShowsReadItems(true)
-        readItems.markRead(ITEM.key)
-        coEvery { loadFeedTimeline(any()) } returns
-            Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-        val viewModel = createViewModel()
-        advanceUntilIdle()
+  fun `a choice to hide read items made on another screen applies without a reload`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    readItems.markRead(ITEM.key)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
 
-        readItemVisibility.setShowsReadItems(false)
-        viewModel.reloadAfterOutsideChange()
-        advanceUntilIdle()
+    readItemVisibility.setShowsReadItems(false)
+    advanceUntilIdle()
 
-        assertFalse(viewModel.uiState.value.showsReadItems)
-        assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-      }
+    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    coVerify(exactly = 1) { loadFeedTimeline(any()) }
+  }
 
   @Test
   fun `read items are hidden when the user never chose to see them`() = runTest {
@@ -206,7 +204,7 @@ class FeedViewModelReadItemsTest {
 
     assertTrue(viewModel.uiState.value.showsReadItems)
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertTrue(readItemVisibility.showsReadItems(), "the choice outlives the screen")
+    assertTrue(readItemVisibility.showsReadItems.value, "the choice outlives the screen")
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
 
@@ -222,7 +220,7 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
 
     assertFalse(viewModel.uiState.value.showsReadItems)
-    assertFalse(readItemVisibility.showsReadItems())
+    assertFalse(readItemVisibility.showsReadItems.value)
   }
 
   @Test

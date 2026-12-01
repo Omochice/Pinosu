@@ -32,12 +32,12 @@ constructor(
     loadFeedTimeline: LoadFeedTimelineUseCase,
     loadedItems: LoadedFeedItems,
     readItems: ReadItemRepository,
-    private val readItemVisibility: ReadItemVisibilityRepository,
+    readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
   private val _uiState =
-      MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems()))
+      MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems.value))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
   private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
@@ -60,6 +60,9 @@ constructor(
     observeDisplayMode()
         .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
         .launchIn(viewModelScope)
+    readItemVisibility.showsReadItems
+        .onEach(readActions::followShowsReadItems)
+        .launchIn(viewModelScope)
     timelineLoads.start(FeedFetchMode.Normal)
   }
 
@@ -77,17 +80,11 @@ constructor(
    * Reload the timeline because something it shows was changed from another screen
    *
    * Unlike [refresh], a load already running is restarted, because it may have read what was there
-   * before the change. The remembered choice of whether to show read items is followed again,
-   * because that screen may have changed it.
+   * before the change.
    */
   fun reloadAfterOutsideChange() {
     timelineLoads.cancel()
-    _uiState.update {
-      it.copy(
-          isRefreshing = it.content != FeedUiState.Content.Loading,
-          showsReadItems = readItemVisibility.showsReadItems(),
-      )
-    }
+    _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
     timelineLoads.start(FeedFetchMode.Normal)
   }
 

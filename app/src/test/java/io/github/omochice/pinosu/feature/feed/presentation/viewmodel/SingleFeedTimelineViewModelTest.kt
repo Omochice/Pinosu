@@ -163,7 +163,7 @@ class SingleFeedTimelineViewModelTest {
 
     viewModel.readActions.toggleReadItems()
 
-    assertTrue(readItemVisibility.showsReadItems())
+    assertTrue(readItemVisibility.showsReadItems.value)
     assertTrue(viewModel.uiState.value.showsReadItems)
   }
 

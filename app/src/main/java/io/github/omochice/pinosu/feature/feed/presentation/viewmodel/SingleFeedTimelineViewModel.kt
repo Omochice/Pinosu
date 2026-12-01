@@ -47,7 +47,7 @@ constructor(
 ) : ViewModel() {
 
   private val _uiState =
-      MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems()))
+      MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems.value))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
   private val _hasChangedReadItems = MutableStateFlow(false)
@@ -80,6 +80,9 @@ constructor(
   init {
     observeDisplayMode()
         .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
+        .launchIn(viewModelScope)
+    readItemVisibility.showsReadItems
+        .onEach(readActions::followShowsReadItems)
         .launchIn(viewModelScope)
     timelineLoads.start(FeedFetchMode.Normal)
   }

@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.update
  * @param uiState UI state the changes are shown in at once
  * @param readItemWrites Store of the read items, shared with the loads of the timeline so that a
  *   load reads back every change handed over before it
- * @param readItemVisibility Repository remembering whether timelines show read items
+ * @param readItemVisibility Repository remembering whether timelines show read items, whose choice
+ *   the screen follows through [followShowsReadItems]
  * @param onChanged Called after each change to the read items or to the choice of showing them,
  *   which other screens showing a timeline have not seen
  */
@@ -139,6 +140,26 @@ internal class FeedReadActions(
     readItemVisibility.setShowsReadItems(shows)
     uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
     onChanged()
+  }
+
+  /**
+   * Follow the remembered choice of whether timelines show read items, which another screen may
+   * have changed
+   *
+   * Items read since the timeline loaded stop being kept in place, as when the user chooses here.
+   * Nothing changes while the choice is the one in effect, so the choice made on this screen is not
+   * applied twice.
+   *
+   * @param shows Whether timelines show read items
+   */
+  fun followShowsReadItems(shows: Boolean) {
+    uiState.update {
+      if (it.showsReadItems == shows) {
+        it
+      } else {
+        it.copy(showsReadItems = shows, hiddenItems = it.readItems)
+      }
+    }
   }
 
   /**
