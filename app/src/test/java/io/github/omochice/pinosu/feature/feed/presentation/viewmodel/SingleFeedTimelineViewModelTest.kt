@@ -60,8 +60,7 @@ class SingleFeedTimelineViewModelTest {
           SingleFeedTimeline(feedUrl = FEED_URL, title = "A"),
           loadFeedItems,
           loadedItems,
-          readItems,
-          readItemVisibility,
+          ReadItemStores(readItems, readItemVisibility),
           observeDisplayMode,
       )
 

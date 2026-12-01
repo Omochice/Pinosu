@@ -55,8 +55,7 @@ class FeedViewModelReadItemsTest {
       FeedViewModel(
           loadFeedTimeline,
           loadedItems,
-          readItems,
-          readItemVisibility,
+          ReadItemStores(readItems, readItemVisibility),
           observeDisplayMode,
       )
 

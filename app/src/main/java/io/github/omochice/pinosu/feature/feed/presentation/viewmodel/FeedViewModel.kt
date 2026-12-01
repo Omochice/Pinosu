@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
-import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
-import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import javax.inject.Inject
@@ -21,8 +19,7 @@ import kotlinx.coroutines.flow.update
  *
  * @param loadFeedTimeline UseCase that builds the timeline from the user's subscriptions
  * @param loadedItems Holder the shown items are handed to, so the reader can open them
- * @param readItems Repository keeping which items the user has read
- * @param readItemVisibility Repository remembering whether the timeline shows read items
+ * @param readItemStores What the device keeps about the items the user has read
  * @param observeDisplayMode UseCase observing whether to lay the timeline out as a list or a grid
  */
 @HiltViewModel
@@ -31,19 +28,18 @@ class FeedViewModel
 constructor(
     loadFeedTimeline: LoadFeedTimelineUseCase,
     loadedItems: LoadedFeedItems,
-    readItems: ReadItemRepository,
-    readItemVisibility: ReadItemVisibilityRepository,
+    readItemStores: ReadItemStores,
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
   private val _uiState =
-      MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems.value))
+      MutableStateFlow(FeedUiState(showsReadItems = readItemStores.visibility.showsReadItems.value))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
-  private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
+  private val readItemWrites = OrderedReadItemWrites(readItemStores.readItems, viewModelScope)
 
   /** What the user does about read items on this timeline */
-  internal val readActions = FeedReadActions(_uiState, readItemWrites, readItemVisibility)
+  internal val readActions = FeedReadActions(_uiState, readItemWrites, readItemStores.visibility)
 
   private val timelineLoads =
       FeedTimelineLoads(
@@ -60,7 +56,7 @@ constructor(
     observeDisplayMode()
         .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
         .launchIn(viewModelScope)
-    readItemVisibility.showsReadItems
+    readItemStores.visibility.showsReadItems
         .onEach(readActions::followShowsReadItems)
         .launchIn(viewModelScope)
     timelineLoads.start(FeedFetchMode.Normal)

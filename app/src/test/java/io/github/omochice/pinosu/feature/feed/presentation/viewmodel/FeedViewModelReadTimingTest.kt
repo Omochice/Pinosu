@@ -58,8 +58,7 @@ class FeedViewModelReadTimingTest {
         FeedViewModel(
             loadFeedTimeline,
             loadedItems,
-            readItems,
-            readItemVisibility,
+            ReadItemStores(readItems, readItemVisibility),
             observeDisplayMode,
         )
     advanceUntilIdle()
