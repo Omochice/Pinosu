@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -88,8 +89,9 @@ fun FeedScreen(
           FeedTopBar(
               onOpenDrawer = onOpenDrawer,
               onManageSubscriptions = manageSubscriptions,
-              showsReadItems = uiState.showsReadItems,
-              onToggleReadItems = readCallbacks.onToggleReadItems,
+              uiState = uiState,
+              pagerState = pagerState,
+              readCallbacks = readCallbacks,
           )
           FeedCategoryTabs(uiState, pagerState, onSelectCategory)
         }
@@ -205,9 +207,11 @@ private fun FeedContent(
 private fun FeedTopBar(
     onOpenDrawer: () -> Unit,
     onManageSubscriptions: (() -> Unit)?,
-    showsReadItems: Boolean,
-    onToggleReadItems: () -> Unit,
+    uiState: FeedUiState,
+    pagerState: PagerState?,
+    readCallbacks: FeedReadCallbacks,
 ) {
+  val hasUnreadOnTab = uiState.unreadIn(uiState.selectedCategory).isNotEmpty()
   TopAppBar(
       title = { Text(stringResource(R.string.title_feeds)) },
       navigationIcon = {
@@ -219,8 +223,24 @@ private fun FeedTopBar(
         }
       },
       actions = {
-        IconButton(onClick = onToggleReadItems) {
-          if (showsReadItems) {
+        IconButton(
+            onClick = {
+              if (
+                  pagerState == null ||
+                      pagerState.restsOn(uiState.categories, uiState.selectedCategory)
+              ) {
+                readCallbacks.onMarkTabRead()
+              }
+            },
+            enabled = hasUnreadOnTab,
+        ) {
+          Icon(
+              imageVector = Icons.Outlined.DoneAll,
+              contentDescription = stringResource(R.string.cd_mark_feed_tab_read),
+          )
+        }
+        IconButton(onClick = readCallbacks.onToggleReadItems) {
+          if (uiState.showsReadItems) {
             Icon(
                 imageVector = Icons.Outlined.Visibility,
                 contentDescription = stringResource(R.string.cd_hide_read_feed_items),

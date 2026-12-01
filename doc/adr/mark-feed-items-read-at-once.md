@@ -6,6 +6,8 @@ Date: 2026-11-29
 
 Accepted
 
+Amended by [Marking the Tab on Screen Read at Once](mark-tab-read-at-once.md)
+
 ## Context
 
 [Hiding Read Feed Items](hide-read-feed-items.md) starts every item of a feed unread, so that a new subscription does not open empty, and left marking every item read at once undecided until a backlog proved tedious.

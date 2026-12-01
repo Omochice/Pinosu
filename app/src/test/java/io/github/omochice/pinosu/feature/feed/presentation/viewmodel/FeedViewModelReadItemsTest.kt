@@ -18,7 +18,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -389,12 +388,16 @@ class FeedViewModelReadItemsTest {
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val viewModel = createViewModel()
     advanceUntilIdle()
-    assertNull(viewModel.uiState.value.undoableRead, "nothing to undo before any marking")
+    assertEquals(
+        emptySet(),
+        viewModel.uiState.value.undoableRead,
+        "nothing to undo before any marking",
+    )
 
     viewModel.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
   }
 
   @Test
@@ -406,13 +409,17 @@ class FeedViewModelReadItemsTest {
     viewModel.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM, ITEM), shownIn(viewModel))
     assertEquals(emptySet(), viewModel.uiState.value.readItems)
     assertEquals(emptySet(), readItems.readItems(), "the item is unread after a restart too")
-    assertNull(viewModel.uiState.value.undoableRead, "an undone marking cannot be undone again")
+    assertEquals(
+        emptySet(),
+        viewModel.uiState.value.undoableRead,
+        "an undone marking cannot be undone again",
+    )
   }
 
   @Test
@@ -425,7 +432,7 @@ class FeedViewModelReadItemsTest {
     viewModel.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(emptySet(), viewModel.uiState.value.readItems)
@@ -443,7 +450,7 @@ class FeedViewModelReadItemsTest {
     viewModel.refresh()
     advanceUntilIdle()
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -459,16 +466,16 @@ class FeedViewModelReadItemsTest {
     viewModel.markRead(ITEM)
     viewModel.markRead(OTHER_ITEM)
     advanceUntilIdle()
-    assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
-    assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead, "still on offer")
+    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead, "still on offer")
 
-    viewModel.undoMarkRead(OTHER_ITEM.key)
+    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
@@ -484,12 +491,12 @@ class FeedViewModelReadItemsTest {
     viewModel.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.dismissUndo(ITEM.key)
+    viewModel.dismissUndo(setOf(ITEM.key))
 
-    assertNull(viewModel.uiState.value.undoableRead)
+    assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
 
-    viewModel.undoMarkRead(ITEM.key)
+    viewModel.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), readItems.readItems(), "too late to undo")
@@ -505,9 +512,9 @@ class FeedViewModelReadItemsTest {
     viewModel.markRead(OTHER_ITEM)
     advanceUntilIdle()
 
-    viewModel.dismissUndo(ITEM.key)
+    viewModel.dismissUndo(setOf(ITEM.key))
 
-    assertEquals(OTHER_ITEM.key, viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
   }
 
   @Test
@@ -520,7 +527,7 @@ class FeedViewModelReadItemsTest {
     viewModel.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertNull(viewModel.uiState.value.undoableRead)
+    assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
   }
 
   @Test
@@ -537,7 +544,7 @@ class FeedViewModelReadItemsTest {
         runCurrent()
 
         assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-        assertEquals(ITEM.key, viewModel.uiState.value.undoableRead)
+        assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
         assertEquals(emptySet(), readItems.readItems(), "the marking is not stored yet")
 
         stored.complete(Unit)
@@ -579,7 +586,7 @@ class FeedViewModelReadItemsTest {
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.undoMarkRead(ITEM.key)
+        viewModel.undoMarkRead(setOf(ITEM.key))
         runCurrent()
 
         assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
@@ -642,6 +649,92 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
 
     assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `marking the tab of every feed read hides all its items and keeps them read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(FeedUiState.Content.AllRead(emptyList()), state.contentIn(null))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.readItems)
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.undoableRead)
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems(), "kept after a restart")
+  }
+
+  @Test
+  fun `marking a category tab read leaves the items of the other tabs unread`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.selectCategory("Tech")
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(FeedUiState.Content.AllRead(listOf(TECH_FAILURE)), state.contentIn("Tech"))
+    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(viewModel))
+    assertEquals(setOf(TECH_ITEM.key), readItems.readItems())
+  }
+
+  @Test
+  fun `a tab marked read while read items are shown keeps its items in the timeline`() = runTest {
+    readItemVisibility.setShowsReadItems(true)
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+  }
+
+  @Test
+  fun `undoing a tab marking leaves the items read before it read`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markOpened(ITEM)
+    viewModel.markTabRead()
+    advanceUntilIdle()
+    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
+
+    viewModel.undoMarkRead(setOf(OTHER_ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), readItems.readItems(), "the opened item stays read")
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+  }
+
+  @Test
+  fun `marking a tab with nothing unread changes nothing and keeps the last offer`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    viewModel.markRead(ITEM)
+    viewModel.markOpened(OTHER_ITEM)
+    advanceUntilIdle()
+
+    viewModel.markTabRead()
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertEquals(setOf(ITEM.key), state.undoableRead, "the marking of the item is still on offer")
+    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel), "the opened item stays in place")
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
   }
 
   private companion object {

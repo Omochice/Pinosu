@@ -6,20 +6,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemRepository
 import io.github.omochice.pinosu.feature.feed.domain.repository.ReadItemVisibilityRepository
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import javax.inject.Inject
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
  * ViewModel for the feed timeline screen
@@ -34,8 +31,8 @@ import kotlinx.coroutines.launch
 class FeedViewModel
 @Inject
 constructor(
-    private val loadFeedTimeline: LoadFeedTimelineUseCase,
-    private val loadedItems: LoadedFeedItems,
+    loadFeedTimeline: LoadFeedTimelineUseCase,
+    loadedItems: LoadedFeedItems,
     readItems: ReadItemRepository,
     private val readItemVisibility: ReadItemVisibilityRepository,
     observeDisplayMode: ObserveDisplayModeUseCase,
@@ -45,15 +42,18 @@ constructor(
       MutableStateFlow(FeedUiState(showsReadItems = readItemVisibility.showsReadItems()))
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
-  private var loadJob: Job? = null
-
   private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
+
+  private var markingOnOffer: OrderedReadItemWrites.Marking? = null
+
+  private val timelineLoads =
+      FeedTimelineLoads(loadFeedTimeline, loadedItems, readItemWrites, _uiState, viewModelScope)
 
   init {
     observeDisplayMode()
         .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
         .launchIn(viewModelScope)
-    load(FeedFetchMode.Normal)
+    timelineLoads.start(FeedFetchMode.Normal)
   }
 
   /**
@@ -63,9 +63,9 @@ constructor(
    * because the user pulled to refresh to see what is new now.
    */
   fun refresh() {
-    if (loadJob?.isActive == true) return
+    if (timelineLoads.isRunning) return
     _uiState.update { it.copy(isRefreshing = true) }
-    load(FeedFetchMode.Revalidate)
+    timelineLoads.start(FeedFetchMode.Revalidate)
   }
 
   /**
@@ -75,9 +75,9 @@ constructor(
    * before the change.
    */
   fun reloadAfterOutsideChange() {
-    loadJob?.cancel()
+    timelineLoads.cancel()
     _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
-    load(FeedFetchMode.Normal)
+    timelineLoads.start(FeedFetchMode.Normal)
   }
 
   /**
@@ -92,8 +92,8 @@ constructor(
   /**
    * Mark an item read because the user opened it
    *
-   * An offer to undo the marking of that same item ends, because undoing it afterwards would turn
-   * an item the user has just read unread.
+   * The item leaves an offer to undo a marking that holds it, because undoing it afterwards would
+   * turn an item the user has just read unread; the rest of that marking stays on offer.
    *
    * @param item Item the user opened
    */
@@ -101,10 +101,10 @@ constructor(
     _uiState.update {
       it.copy(
           readItems = it.readItems + item.key,
-          undoableRead = it.undoableRead.takeUnless { offered -> offered == item.key },
+          undoableRead = it.undoableRead - item.key,
       )
     }
-    readItemWrites.markRead(item.key)
+    readItemWrites.markRead(setOf(item.key))
   }
 
   /**
@@ -120,37 +120,72 @@ constructor(
       it.copy(
           readItems = it.readItems + item.key,
           hiddenItems = it.hiddenItems + item.key,
-          undoableRead = item.key,
+          undoableRead = setOf(item.key),
       )
     }
-    readItemWrites.markRead(item.key)
+    markingOnOffer =
+        readItemWrites.markRead(setOf(item.key)) { found ->
+          _uiState.update { it.foundRead(found) }
+        }
   }
 
   /**
-   * Take back the marking of an item as read, if it is still the one on offer to be undone
+   * Mark every unread item the selected tab shows read, which takes them out of a timeline hiding
+   * read items at once, and offer to undo it
    *
-   * @param item Item whose marking to undo
+   * The items are those the tab shows when this is called, not the ones the screen last drew, as
+   * for [toggleReadItems]. Only the items this marks are on offer, so an item read earlier stays
+   * read when it is undone. Nothing happens when the tab shows nothing unread, and an earlier offer
+   * then stays.
    */
-  fun undoMarkRead(item: FeedItemKey) {
-    if (_uiState.value.undoableRead == item) {
+  fun markTabRead() {
+    val items = _uiState.value.let { it.unreadIn(it.selectedCategory) }
+    if (items.isEmpty()) return
+    _uiState.update {
+      it.copy(
+          readItems = it.readItems + items,
+          hiddenItems = it.hiddenItems + items,
+          undoableRead = items,
+      )
+    }
+    markingOnOffer =
+        readItemWrites.markRead(items) { found -> _uiState.update { it.foundRead(found) } }
+  }
+
+  /**
+   * Take back a marking as read, if it is still the one on offer to be undone
+   *
+   * What is taken back is what is on offer now, which leaves out the items opened since the
+   * marking. An item the device held as read before the marking stays read, even when the undo
+   * comes before the marking is stored.
+   *
+   * @param items Items of the marking, as offered when the user was asked
+   */
+  fun undoMarkRead(items: Set<FeedItemKey>) {
+    val offered = _uiState.value.undoableRead
+    val marking = markingOnOffer
+    if (marking != null && offered.isNotEmpty() && items.containsAll(offered)) {
       _uiState.update {
         it.copy(
-            readItems = it.readItems - item,
-            hiddenItems = it.hiddenItems - item,
-            undoableRead = null,
+            readItems = it.readItems - offered,
+            hiddenItems = it.hiddenItems - offered,
+            undoableRead = emptySet(),
         )
       }
-      readItemWrites.markUnread(item)
+      readItemWrites.markUnread(marking, offered)
+      markingOnOffer = null
     }
   }
 
   /**
-   * Stop offering to undo the marking of an item, if it is still the one on offer
+   * Stop offering to undo a marking, if it is still the one on offer
    *
-   * @param item Item whose marking was on offer
+   * @param items Items of the marking, as offered when the user was asked
    */
-  fun dismissUndo(item: FeedItemKey) {
-    _uiState.update { if (it.undoableRead == item) it.copy(undoableRead = null) else it }
+  fun dismissUndo(items: Set<FeedItemKey>) {
+    _uiState.update {
+      if (items.containsAll(it.undoableRead)) it.copy(undoableRead = emptySet()) else it
+    }
   }
 
   /**
@@ -175,37 +210,4 @@ constructor(
   fun toggleReadItems() {
     showReadItems(!_uiState.value.showsReadItems)
   }
-
-  private fun load(mode: FeedFetchMode) {
-    loadJob = viewModelScope.launch {
-      val timeline = loadFeedTimeline(mode)
-      val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
-      val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
-      timeline.onSuccess { readItemWrites.forgetDeparted(it) }
-      readItemWrites.whenStored { read ->
-        loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
-        _uiState.update { current ->
-          val selected = current.selectedCategory?.takeIf { it in categories }
-          current.copy(
-              content = content,
-              isRefreshing = false,
-              categories = categories,
-              selectedCategory = selected,
-              readItems = read,
-              hiddenItems = read,
-          )
-        }
-      }
-    }
-  }
 }
-
-private fun toContent(timeline: FeedTimeline): FeedUiState.Content =
-    if (timeline.items.isEmpty() && timeline.failedFeeds.isEmpty()) {
-      FeedUiState.Content.Empty
-    } else {
-      FeedUiState.Content.Loaded(timeline.items.distinctBy(FeedItem::key), timeline.failedFeeds)
-    }
-
-private fun toError(error: Throwable): FeedUiState.Content =
-    FeedUiState.Content.Error(feedLoadErrorOf(error))

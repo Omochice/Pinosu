@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
@@ -52,6 +54,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
+import io.github.omochice.pinosu.getTestQuantityString
 import io.github.omochice.pinosu.getTestString
 import java.io.IOException
 import java.time.Instant
@@ -118,6 +121,7 @@ class FeedScreenTest {
       onRefresh: () -> Unit = {},
       onLoadArticleImage: suspend (String) -> Unit = {},
       displayMode: BookmarkDisplayMode = BookmarkDisplayMode.List,
+      readCallbacks: FeedReadCallbacks = FeedReadCallbacks(),
   ) {
     var selectedCategory by remember { mutableStateOf(initialCategory) }
     FeedScreen(
@@ -125,6 +129,7 @@ class FeedScreenTest {
         onRefresh = onRefresh,
         onSelectCategory = { selectedCategory = it },
         onLoadArticleImage = onLoadArticleImage,
+        readCallbacks = readCallbacks,
     )
   }
 
@@ -200,6 +205,9 @@ class FeedScreenTest {
 
   private fun onMarkReadAction() =
       composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_item_read))
+
+  private fun onMarkTabReadAction() =
+      composeTestRule.onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_tab_read))
 
   private fun onReadCard(title: String) =
       composeTestRule.onNode(
@@ -566,6 +574,85 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `the top bar marks the articles on screen read`() {
+    var taps = 0
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onMarkTabRead = { taps++ }),
+      )
+    }
+
+    onMarkTabReadAction().assertIsEnabled().performClick()
+
+    assertEquals(1, taps)
+  }
+
+  @Test
+  fun `the articles on screen can be marked read in read-only mode`() {
+    composeTestRule.setContent {
+      FeedScreen(uiState = loaded(item), onRefresh = {}, isReadOnly = true)
+    }
+
+    onMarkTabReadAction().assertIsEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read is disabled when every one of them is read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).copy(showsReadItems = true).hiding(item, secondItem),
+          onRefresh = {},
+      )
+    }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read is disabled on a tab whose every article is read`() {
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = categorized.copy(selectedCategory = "Tech").hiding(techItem),
+          onRefresh = {},
+      )
+    }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read is disabled while the timeline loads`() {
+    composeTestRule.setContent { FeedScreen(uiState = FeedUiState(), onRefresh = {}) }
+
+    onMarkTabReadAction().assertIsNotEnabled()
+  }
+
+  @Test
+  fun `marking the articles on screen read ignores taps until the pager reaches a tapped tab`() {
+    var taps = 0
+    composeTestRule.setContent {
+      CategorizedFeedScreen(readCallbacks = FeedReadCallbacks(onMarkTabRead = { taps++ }))
+    }
+    val techTab = onTab("Tech")
+
+    composeTestRule.mainClock.autoAdvance = false
+    techTab.performClick()
+    repeat(3) { composeTestRule.mainClock.advanceTimeByFrame() }
+
+    onMarkTabReadAction().assertIsEnabled().performClick()
+    assertEquals(0, taps)
+
+    composeTestRule.mainClock.autoAdvance = true
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithText("Kotlin release").assertIsDisplayed()
+    onMarkTabReadAction().assertIsEnabled().performClick()
+    assertEquals(1, taps)
+  }
+
+  @Test
   fun `a timeline whose every item is read says so and offers to show all articles`() {
     val chosen = mutableListOf<Boolean>()
     composeTestRule.setContent {
@@ -830,11 +917,11 @@ class FeedScreenTest {
 
   @Test
   fun `a marking that can be undone is announced with an offer to undo it`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)),
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
@@ -850,19 +937,19 @@ class FeedScreenTest {
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
     composeTestRule.waitForIdle()
 
-    assertEquals(listOf(item.key), undone)
+    assertEquals(listOf(setOf(item.key)), undone)
     assertTrue(dismissed.isEmpty(), "an undone marking is not also reported as run out")
   }
 
   @Test
   fun `an offer to undo ends when its snackbar leaves the screen`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     var isShown by mutableStateOf(true)
     composeTestRule.setContent {
       if (isShown) {
         FeedScreen(
-            uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+            uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)),
             onRefresh = {},
             readCallbacks =
                 FeedReadCallbacks(
@@ -877,13 +964,13 @@ class FeedScreenTest {
     isShown = false
     composeTestRule.waitForIdle()
 
-    assertEquals(listOf(item.key), dismissed)
+    assertEquals(listOf(setOf(item.key)), dismissed)
     assertTrue(undone.isEmpty(), "leaving the screen undoes nothing")
   }
 
   @Test
   fun `leaving the screen with nothing to undo reports nothing`() {
-    val dismissed = mutableListOf<FeedItemKey>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     var isShown by mutableStateOf(true)
     composeTestRule.setContent {
       if (isShown) {
@@ -902,6 +989,27 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `a marking of several articles is announced with their number and undone together`() {
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val marked = setOf(item.key, secondItem.key)
+    composeTestRule.setContent {
+      FeedScreen(
+          uiState = loaded(item, secondItem).hiding(item, secondItem).copy(undoableRead = marked),
+          onRefresh = {},
+          readCallbacks = FeedReadCallbacks(onUndoMarkRead = { undone.add(it) }),
+      )
+    }
+
+    composeTestRule
+        .onNodeWithText(getTestQuantityString(R.plurals.message_feed_marked_read, 2))
+        .assertIsDisplayed()
+    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
+    composeTestRule.waitForIdle()
+
+    assertEquals(listOf(marked), undone)
+  }
+
+  @Test
   fun `nothing is announced when no marking can be undone`() {
     composeTestRule.setContent { FeedScreen(uiState = loaded(item), onRefresh = {}) }
 
@@ -913,11 +1021,11 @@ class FeedScreenTest {
 
   @Test
   fun `the offer to undo goes away by itself and is reported as run out`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = item.key),
+          uiState = loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)),
           onRefresh = {},
           readCallbacks =
               FeedReadCallbacks(
@@ -930,17 +1038,17 @@ class FeedScreenTest {
 
     composeTestRule.waitUntil(UNDO_OFFER_TIMEOUT_MILLIS) { dismissed.isNotEmpty() }
 
-    assertEquals(listOf(item.key), dismissed)
+    assertEquals(listOf(setOf(item.key)), dismissed)
     assertTrue(undone.isEmpty(), "nothing is undone without the user asking")
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertDoesNotExist()
   }
 
   @Test
   fun `undo after a second marking undoes the second one only`() {
-    val undone = mutableListOf<FeedItemKey>()
-    val dismissed = mutableListOf<FeedItemKey>()
+    val undone = mutableListOf<Set<FeedItemKey>>()
+    val dismissed = mutableListOf<Set<FeedItemKey>>()
     var uiState by
-        mutableStateOf(loaded(item, secondItem).hiding(item).copy(undoableRead = item.key))
+        mutableStateOf(loaded(item, secondItem).hiding(item).copy(undoableRead = setOf(item.key)))
     composeTestRule.setContent {
       FeedScreen(
           uiState = uiState,
@@ -954,12 +1062,12 @@ class FeedScreenTest {
     }
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).assertIsDisplayed()
 
-    uiState = uiState.hiding(item, secondItem).copy(undoableRead = secondItem.key)
+    uiState = uiState.hiding(item, secondItem).copy(undoableRead = setOf(secondItem.key))
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
     composeTestRule.waitForIdle()
 
-    assertEquals(listOf(secondItem.key), undone)
+    assertEquals(listOf(setOf(secondItem.key)), undone)
     assertTrue(dismissed.isEmpty(), "the replaced offer is not reported as run out: ")
   }
 

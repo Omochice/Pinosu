@@ -118,6 +118,7 @@
     <string name="state_feed_item_read">既読</string>
     <string name="cd_show_read_feed_items">既読の記事を表示</string>
     <string name="cd_hide_read_feed_items">既読の記事を隠す</string>
+    <string name="cd_mark_feed_tab_read">表示中の記事をすべて既読にする</string>
     <string name="message_feed_all_read">ここにある記事はすべて読みました</string>
     <string name="button_show_all_feed_items">すべての記事を表示</string>
     <string name="title_feed_subscriptions">購読中のフィード</string>

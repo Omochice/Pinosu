@@ -19,6 +19,9 @@ import kotlinx.coroutines.sync.withLock
  * therefore only safe once every change handed over is in it, which [whenStored] waits for; a read
  * taken earlier would show a change the user already sees as not made.
  *
+ * A change the device fails to store is not reported, because the caller has shown it already and
+ * can do nothing about it: the next load shows what the store holds.
+ *
  * @param repository Repository the changes are stored in
  * @param scope Scope the changes are stored in
  */
@@ -37,18 +40,39 @@ internal class OrderedReadItemWrites(
   private val changesNotStored = MutableStateFlow(0)
 
   /**
-   * Store that an item is read
+   * Store that items are read
    *
-   * @param item Item the user has read
+   * @param items Items the user has read
+   * @param onFoundRead Called once the marking is stored with the items among [items] the store
+   *   held as read already, when there are any; not called when the device fails to store it
+   * @return The marking, for [markUnread] to take back
    */
-  fun markRead(item: FeedItemKey) = store { repository.markRead(item) }
+  fun markRead(
+      items: Set<FeedItemKey>,
+      onFoundRead: (Set<FeedItemKey>) -> Unit = {},
+  ): Marking {
+    val marking = Marking()
+    store {
+      repository.markRead(items).onSuccess { newlyRead ->
+        marking.stored(newlyRead)
+        (items - newlyRead).takeIf { it.isNotEmpty() }?.let(onFoundRead)
+      }
+    }
+    return marking
+  }
 
   /**
-   * Store that an item is unread again
+   * Store that items a marking stored as read are unread again
    *
-   * @param item Item to take back from the read items
+   * An item the store held as read before [marking] stays read, even when [marking] is not stored
+   * yet, because the changes are stored in the order they were handed over.
+   *
+   * @param marking Marking to take back
+   * @param items Items of [marking] to take back
    */
-  fun markUnread(item: FeedItemKey) = store { repository.markUnread(item) }
+  fun markUnread(marking: Marking, items: Set<FeedItemKey>) = store {
+    repository.markUnread(marking.newlyReadAmong(items))
+  }
 
   /**
    * Forget the read items that left their feeds long ago
@@ -77,6 +101,30 @@ internal class OrderedReadItemWrites(
         }
       }
     }
+  }
+
+  /** A marking of items as read handed over to [markRead] */
+  class Marking internal constructor() {
+
+    private var newlyRead = emptySet<FeedItemKey>()
+
+    /**
+     * Remember what the marking turned read, once it is stored
+     *
+     * @param newlyRead Items the marking stored as read that were not read before
+     */
+    internal fun stored(newlyRead: Set<FeedItemKey>) {
+      this.newlyRead = newlyRead
+    }
+
+    /**
+     * Items among [items] the marking turned read: none until it is stored, and none when the
+     * device failed to store it
+     *
+     * @param items Items of the marking
+     */
+    internal fun newlyReadAmong(items: Set<FeedItemKey>): Set<FeedItemKey> =
+        items intersect newlyRead
   }
 
   private fun store(change: suspend () -> Unit) {

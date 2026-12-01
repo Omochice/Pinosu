@@ -122,6 +122,7 @@
     <string name="state_feed_item_read">Read</string>
     <string name="cd_show_read_feed_items">Show read articles</string>
     <string name="cd_hide_read_feed_items">Hide read articles</string>
+    <string name="cd_mark_feed_tab_read">Mark every article shown as read</string>
     <string name="message_feed_all_read">You have read every article here.</string>
     <string name="button_show_all_feed_items">Show all articles</string>
     <string name="title_feed_subscriptions">Subscribed feeds</string>

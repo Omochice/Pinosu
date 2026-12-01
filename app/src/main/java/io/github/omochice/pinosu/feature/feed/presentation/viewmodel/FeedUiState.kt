@@ -21,8 +21,8 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  * @property hiddenItems Items the tabs leave out unless [showsReadItems]: the items that were read
  *   when the timeline last loaded or [showsReadItems] last changed, so that an item read since
  *   stays where the user left it
- * @property undoableRead Item the user marked read last, while that marking can still be undone, or
- *   null
+ * @property undoableRead Items the user marked read last, while that marking can still be undone,
+ *   or empty
  */
 data class FeedUiState(
     val content: Content = Content.Loading,
@@ -33,7 +33,7 @@ data class FeedUiState(
     val readItems: Set<FeedItemKey> = emptySet(),
     val showsReadItems: Boolean = false,
     val hiddenItems: Set<FeedItemKey> = emptySet(),
-    val undoableRead: FeedItemKey? = null,
+    val undoableRead: Set<FeedItemKey> = emptySet(),
 ) {
 
   /**
@@ -55,6 +55,35 @@ data class FeedUiState(
           Content.Loaded(shown, failedFeeds)
         }
       }
+
+  /**
+   * Items the tab of a category shows that the user has not read
+   *
+   * @param category Category of the tab, or null for the tab showing every feed
+   */
+  fun unreadIn(category: String?): Set<FeedItemKey> =
+      (contentIn(category) as? Content.Loaded)
+          ?.items
+          ?.map(FeedItem::key)
+          ?.filterNot { it in readItems }
+          ?.toSet()
+          .orEmpty()
+
+  /**
+   * This state once a marking found items the device held as read already, such as items marked
+   * read on another screen before the timeline loaded again
+   *
+   * They stay read and hidden, and leave the offer to undo, because undoing the marking leaves them
+   * read.
+   *
+   * @param items Items the marking found read
+   */
+  internal fun foundRead(items: Set<FeedItemKey>): FeedUiState =
+      copy(
+          readItems = readItems + items,
+          hiddenItems = hiddenItems + items,
+          undoableRead = undoableRead - items,
+      )
 
   /** What the timeline shows */
   sealed interface Content {
