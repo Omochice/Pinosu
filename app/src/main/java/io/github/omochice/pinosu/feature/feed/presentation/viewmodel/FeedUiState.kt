@@ -69,6 +69,22 @@ data class FeedUiState(
           ?.toSet()
           .orEmpty()
 
+  /**
+   * This state once a marking found items the device held as read already, such as items marked
+   * read on another screen before the timeline loaded again
+   *
+   * They stay read and hidden, and leave the offer to undo, because undoing the marking leaves them
+   * read.
+   *
+   * @param items Items the marking found read
+   */
+  internal fun foundRead(items: Set<FeedItemKey>): FeedUiState =
+      copy(
+          readItems = readItems + items,
+          hiddenItems = hiddenItems + items,
+          undoableRead = undoableRead - items,
+      )
+
   /** What the timeline shows */
   sealed interface Content {
 

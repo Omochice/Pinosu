@@ -43,15 +43,36 @@ internal class OrderedReadItemWrites(
    * Store that items are read
    *
    * @param items Items the user has read
+   * @param onFoundRead Called once the marking is stored with the items among [items] the store
+   *   held as read already, when there are any; not called when the device fails to store it
+   * @return The marking, for [markUnread] to take back
    */
-  fun markRead(items: Set<FeedItemKey>) = store { repository.markRead(items) }
+  fun markRead(
+      items: Set<FeedItemKey>,
+      onFoundRead: (Set<FeedItemKey>) -> Unit = {},
+  ): Marking {
+    val marking = Marking()
+    store {
+      repository.markRead(items).onSuccess { newlyRead ->
+        marking.stored(newlyRead)
+        (items - newlyRead).takeIf { it.isNotEmpty() }?.let(onFoundRead)
+      }
+    }
+    return marking
+  }
 
   /**
-   * Store that items are unread again
+   * Store that items a marking stored as read are unread again
    *
-   * @param items Items to take back from the read items
+   * An item the store held as read before [marking] stays read, even when [marking] is not stored
+   * yet, because the changes are stored in the order they were handed over.
+   *
+   * @param marking Marking to take back
+   * @param items Items of [marking] to take back
    */
-  fun markUnread(items: Set<FeedItemKey>) = store { repository.markUnread(items) }
+  fun markUnread(marking: Marking, items: Set<FeedItemKey>) = store {
+    repository.markUnread(marking.newlyReadAmong(items))
+  }
 
   /**
    * Forget the read items that left their feeds long ago
@@ -80,6 +101,30 @@ internal class OrderedReadItemWrites(
         }
       }
     }
+  }
+
+  /** A marking of items as read handed over to [markRead] */
+  class Marking internal constructor() {
+
+    private var newlyRead = emptySet<FeedItemKey>()
+
+    /**
+     * Remember what the marking turned read, once it is stored
+     *
+     * @param newlyRead Items the marking stored as read that were not read before
+     */
+    internal fun stored(newlyRead: Set<FeedItemKey>) {
+      this.newlyRead = newlyRead
+    }
+
+    /**
+     * Items among [items] the marking turned read: none until it is stored, and none when the
+     * device failed to store it
+     *
+     * @param items Items of the marking
+     */
+    internal fun newlyReadAmong(items: Set<FeedItemKey>): Set<FeedItemKey> =
+        items intersect newlyRead
   }
 
   private fun store(change: suspend () -> Unit) {

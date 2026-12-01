@@ -44,6 +44,8 @@ constructor(
 
   private val readItemWrites = OrderedReadItemWrites(readItems, viewModelScope)
 
+  private var markingOnOffer: OrderedReadItemWrites.Marking? = null
+
   private val timelineLoads =
       FeedTimelineLoads(loadFeedTimeline, loadedItems, readItemWrites, _uiState, viewModelScope)
 
@@ -121,7 +123,10 @@ constructor(
           undoableRead = setOf(item.key),
       )
     }
-    readItemWrites.markRead(setOf(item.key))
+    markingOnOffer =
+        readItemWrites.markRead(setOf(item.key)) { found ->
+          _uiState.update { it.foundRead(found) }
+        }
   }
 
   /**
@@ -143,20 +148,23 @@ constructor(
           undoableRead = items,
       )
     }
-    readItemWrites.markRead(items)
+    markingOnOffer =
+        readItemWrites.markRead(items) { found -> _uiState.update { it.foundRead(found) } }
   }
 
   /**
    * Take back a marking as read, if it is still the one on offer to be undone
    *
    * What is taken back is what is on offer now, which leaves out the items opened since the
-   * marking.
+   * marking. An item the device held as read before the marking stays read, even when the undo
+   * comes before the marking is stored.
    *
    * @param items Items of the marking, as offered when the user was asked
    */
   fun undoMarkRead(items: Set<FeedItemKey>) {
     val offered = _uiState.value.undoableRead
-    if (offered.isNotEmpty() && items.containsAll(offered)) {
+    val marking = markingOnOffer
+    if (marking != null && offered.isNotEmpty() && items.containsAll(offered)) {
       _uiState.update {
         it.copy(
             readItems = it.readItems - offered,
@@ -164,7 +172,8 @@ constructor(
             undoableRead = emptySet(),
         )
       }
-      readItemWrites.markUnread(offered)
+      readItemWrites.markUnread(marking, offered)
+      markingOnOffer = null
     }
   }
 
