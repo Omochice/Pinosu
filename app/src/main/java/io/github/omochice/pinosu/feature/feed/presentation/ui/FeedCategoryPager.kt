@@ -42,6 +42,20 @@ internal fun rememberFeedCategoryPagerState(
     }
 
 /**
+ * Whether the pager rests on the page of [selectedCategory], so that the page on screen is the
+ * selected tab
+ *
+ * They differ while the pager moves, because the selected tab changes before the pager moves to a
+ * tapped tab, and only once a swipe settles.
+ *
+ * @param categories Category names in the order to show their tabs
+ * @param selectedCategory Category whose tab is selected, or null for the tab showing every feed
+ */
+internal fun PagerState.restsOn(categories: List<String>, selectedCategory: String?): Boolean =
+    !isScrollInProgress &&
+        currentPage == feedCategoryTabIndex(feedCategoryTabs(categories), selectedCategory)
+
+/**
  * Pager showing one page per category tab, kept in step with the selected tab both ways
  *
  * The pager composes pages that are not on screen, such as the next page ahead of a swipe, so each

@@ -90,6 +90,7 @@ fun FeedScreen(
               onOpenDrawer = onOpenDrawer,
               onManageSubscriptions = manageSubscriptions,
               uiState = uiState,
+              pagerState = pagerState,
               readCallbacks = readCallbacks,
           )
           FeedCategoryTabs(uiState, pagerState, onSelectCategory)
@@ -207,9 +208,12 @@ private fun FeedTopBar(
     onOpenDrawer: () -> Unit,
     onManageSubscriptions: (() -> Unit)?,
     uiState: FeedUiState,
+    pagerState: PagerState?,
     readCallbacks: FeedReadCallbacks,
 ) {
   val hasUnreadOnTab = uiState.unreadIn(uiState.selectedCategory).isNotEmpty()
+  val isTabOnScreen =
+      pagerState == null || pagerState.restsOn(uiState.categories, uiState.selectedCategory)
   TopAppBar(
       title = { Text(stringResource(R.string.title_feeds)) },
       navigationIcon = {
@@ -221,7 +225,10 @@ private fun FeedTopBar(
         }
       },
       actions = {
-        IconButton(onClick = readCallbacks.onMarkTabRead, enabled = hasUnreadOnTab) {
+        IconButton(
+            onClick = readCallbacks.onMarkTabRead,
+            enabled = hasUnreadOnTab && isTabOnScreen,
+        ) {
           Icon(
               imageVector = Icons.Outlined.DoneAll,
               contentDescription = stringResource(R.string.cd_mark_feed_tab_read),
