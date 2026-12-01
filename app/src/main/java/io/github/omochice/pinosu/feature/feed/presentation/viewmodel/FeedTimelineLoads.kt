@@ -7,16 +7,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 /**
  * Loads a timeline into the UI state of a screen showing it, one load at a time
  *
  * @param load Builds the timeline, asking for its feeds as told
- * @param loadedItems Holder the shown items are handed to, so the reader can open them
+ * @param loadedItems Holder the shown items are handed to, so the reader can open them while
+ *   [scope] lives
  * @param readItemWrites Store of the read items, read back once it holds every change handed over
  * @param uiState UI state the loaded timeline is published to
- * @param scope Scope the loads run in
+ * @param scope Scope the loads run in, which ends with the screen
  */
 internal class FeedTimelineLoads(
     private val load: suspend (FeedFetchMode) -> Result<FeedTimeline>,
@@ -27,6 +29,10 @@ internal class FeedTimelineLoads(
 ) {
 
   private var job: Job? = null
+
+  init {
+    scope.coroutineContext.job.invokeOnCompletion { loadedItems.forget(this@FeedTimelineLoads) }
+  }
 
   /** Whether a load is running */
   val isRunning: Boolean
@@ -56,7 +62,10 @@ internal class FeedTimelineLoads(
       val content = timeline.fold(onSuccess = ::toContent, onFailure = ::toError)
       val categories = orderedCategories(timeline.getOrNull()?.categories.orEmpty())
       readItemWrites.whenStored { read ->
-        loadedItems.replace((content as? FeedUiState.Content.Loaded)?.items.orEmpty())
+        loadedItems.replace(
+            this@FeedTimelineLoads,
+            (content as? FeedUiState.Content.Loaded)?.items.orEmpty(),
+        )
         uiState.update { current ->
           val selected = current.selectedCategory?.takeIf { it in categories }
           current.copy(
