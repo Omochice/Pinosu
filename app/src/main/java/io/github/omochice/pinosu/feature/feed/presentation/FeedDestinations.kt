@@ -169,12 +169,7 @@ private fun FeedTimelineDestination(
         navController.navigate(FeedSubscriptions) { launchSingleTop = true }
       },
       isReadOnly = isReadOnly,
-      onOpenItem = { item ->
-        feedViewModel.readActions.markOpened(item)
-        navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
-          launchSingleTop = true
-        }
-      },
+      onOpenItem = { item -> navController.openInReader(item, feedViewModel.readActions) },
       onSelectCategory = feedViewModel::selectCategory,
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
@@ -284,12 +279,7 @@ private fun SingleFeedTimelineDestination(
       onNavigateUp = { navController.navigateUp() },
       onBookmarkItem = navController::navigateToPostBookmark,
       isReadOnly = isReadOnly,
-      onOpenItem = { item ->
-        viewModel.readActions.markOpened(item)
-        navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
-          launchSingleTop = true
-        }
-      },
+      onOpenItem = { item -> navController.openInReader(item, viewModel.readActions) },
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
       readCallbacks = readCallbacks,
