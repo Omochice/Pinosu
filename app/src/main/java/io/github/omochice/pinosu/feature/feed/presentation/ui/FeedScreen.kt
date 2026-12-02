@@ -2,9 +2,7 @@ package io.github.omochice.pinosu.feature.feed.presentation.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -14,10 +12,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,7 +72,10 @@ fun FeedScreen(
 
   val pagerState = rememberFeedCategoryPagerState(uiState.categories, uiState.selectedCategory)
 
-  Scaffold(
+  TimelineScaffold(
+      uiState = uiState,
+      onRefresh = onRefresh,
+      readCallbacks = readCallbacks,
       topBar = {
         Column {
           FeedTopBar(
@@ -89,34 +88,27 @@ fun FeedScreen(
           FeedCategoryTabs(uiState, pagerState, onSelectCategory)
         }
       },
-      snackbarHost = { MarkedReadSnackbarHost(uiState.undoableRead, readCallbacks) },
-  ) { paddingValues ->
-    PullToRefreshBox(
-        isRefreshing = uiState.isRefreshing,
-        onRefresh = onRefresh,
-        modifier = Modifier.padding(paddingValues).fillMaxSize(),
-    ) {
-      FeedPages(
-          uiState = uiState,
-          pagerState = pagerState,
-          onSelectCategory = onSelectCategory,
-      ) { content, isShown ->
-        FeedContent(
-            content = content,
-            onShowAllItems = { readCallbacks.onShowReadItems(true) },
-            empty = { FeedEmpty(onAddFeed = manageSubscriptions) },
-            error = { reason ->
-              FeedError(message = stringResource(reason.messageRes()), onRetry = onRefresh)
-            },
-        ) { loaded ->
-          FeedItems(
-              loaded = loaded,
-              displayMode = uiState.displayMode,
-              articleImages = articleImages,
-              readItems = uiState.readItems,
-              callbacks = callbacks.forPage(isShown),
-          )
-        }
+  ) {
+    FeedPages(
+        uiState = uiState,
+        pagerState = pagerState,
+        onSelectCategory = onSelectCategory,
+    ) { content, isShown ->
+      FeedContent(
+          content = content,
+          onShowAllItems = { readCallbacks.onShowReadItems(true) },
+          empty = { FeedEmpty(onAddFeed = manageSubscriptions) },
+          error = { reason ->
+            FeedError(message = stringResource(reason.messageRes()), onRetry = onRefresh)
+          },
+      ) { loaded ->
+        FeedItems(
+            loaded = loaded,
+            displayMode = uiState.displayMode,
+            articleImages = articleImages,
+            readItems = uiState.readItems,
+            callbacks = callbacks.forPage(isShown),
+        )
       }
     }
   }
