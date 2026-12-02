@@ -7,7 +7,6 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.omochice.pinosu.core.navigation.SingleFeedTimeline
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedTimeline
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedItemsUseCase
 import io.github.omochice.pinosu.feature.feed.domain.usecase.ObserveFeedTitlesUseCase
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.update
 
 /**
  * ViewModel for the timeline of one subscribed feed
@@ -45,10 +43,6 @@ constructor(
     observeFeedTitles: ObserveFeedTitlesUseCase,
 ) : ViewModel() {
 
-  private val _uiState =
-      MutableStateFlow(FeedUiState(showsReadItems = readItemStores.visibility.showsReadItems.value))
-  val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
-
   private val _title = MutableStateFlow(route.feedUrl)
 
   /** Name of the feed, as the subscription list shows it: its recorded title, or else its URL */
@@ -62,45 +56,34 @@ constructor(
    */
   val hasChangedReadItems: StateFlow<Boolean> = _hasChangedReadItems.asStateFlow()
 
-  private val readItemWrites = OrderedReadItemWrites(readItemStores.readItems, viewModelScope)
-
-  /** What the user does about read items on this timeline */
-  internal val readActions =
-      FeedReadActions(_uiState, readItemWrites, readItemStores.visibility) {
-        _hasChangedReadItems.value = true
-      }
-
-  private val timelineLoads =
-      FeedTimelineLoads(
+  private val timeline =
+      ScreenTimeline(
           load = { mode ->
             loadFeedItems(route.feedUrl, mode).map { FeedTimeline(it, emptyList()) }
           },
           loadedItems = loadedItems,
-          readItemWrites = readItemWrites,
-          uiState = _uiState,
+          readItemStores = readItemStores,
+          displayModes = observeDisplayMode(),
           scope = viewModelScope,
+          onReadItemsChanged = { _hasChangedReadItems.value = true },
       )
 
+  val uiState: StateFlow<FeedUiState> = timeline.uiState
+
+  /** What the user does about read items on this timeline */
+  internal val readActions: FeedReadActions = timeline.readActions
+
   init {
-    observeDisplayMode()
-        .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
-        .launchIn(viewModelScope)
-    readItemStores.visibility.showsReadItems
-        .onEach(readActions::followShowsReadItems)
-        .launchIn(viewModelScope)
     observeFeedTitles()
         .onEach { titles ->
           _title.value = titles.firstOrNull { it.feedUrl == route.feedUrl }?.title ?: route.feedUrl
         }
         .launchIn(viewModelScope)
-    timelineLoads.start(FeedFetchMode.Normal)
   }
 
-  /**
-   * Fetch the feed again because the user pulled to refresh, as [FeedTimelineLoads.refresh] does
-   */
+  /** Fetch the feed again because the user pulled to refresh, as [ScreenTimeline.refresh] does */
   fun refresh() {
-    timelineLoads.refresh()
+    timeline.refresh()
   }
 
   /** Creates the ViewModel for one route */

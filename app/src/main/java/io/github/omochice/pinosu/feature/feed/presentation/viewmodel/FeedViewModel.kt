@@ -3,17 +3,10 @@ package io.github.omochice.pinosu.feature.feed.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.usecase.LoadFeedTimelineUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveDisplayModeUseCase
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /**
  * ViewModel for the feed timeline screen
@@ -33,35 +26,20 @@ constructor(
     observeDisplayMode: ObserveDisplayModeUseCase,
 ) : ViewModel() {
 
-  private val _uiState =
-      MutableStateFlow(FeedUiState(showsReadItems = readItemStores.visibility.showsReadItems.value))
-  val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
-
-  private val readItemWrites = OrderedReadItemWrites(readItemStores.readItems, viewModelScope)
-
-  /** What the user does about read items on this timeline */
-  internal val readActions = FeedReadActions(_uiState, readItemWrites, readItemStores.visibility)
-
-  private val timelineLoads =
-      FeedTimelineLoads(
-          load = { mode ->
-            loadFeedTimeline(mode).onSuccess { readItemWrites.forgetDeparted(it) }
-          },
+  private val timeline =
+      ScreenTimeline(
+          load = { mode -> loadFeedTimeline(mode) },
           loadedItems = loadedItems,
-          readItemWrites = readItemWrites,
-          uiState = _uiState,
+          readItemStores = readItemStores,
+          displayModes = observeDisplayMode(),
           scope = viewModelScope,
+          afterLoad = OrderedReadItemWrites::forgetDeparted,
       )
 
-  init {
-    observeDisplayMode()
-        .onEach { mode -> _uiState.update { it.copy(displayMode = mode) } }
-        .launchIn(viewModelScope)
-    readItemStores.visibility.showsReadItems
-        .onEach(readActions::followShowsReadItems)
-        .launchIn(viewModelScope)
-    timelineLoads.start(FeedFetchMode.Normal)
-  }
+  val uiState: StateFlow<FeedUiState> = timeline.uiState
+
+  /** What the user does about read items on this timeline */
+  internal val readActions: FeedReadActions = timeline.readActions
 
   /**
    * Reload the timeline, keeping the current content visible until the reload finishes
@@ -70,34 +48,17 @@ constructor(
    * because the user pulled to refresh to see what is new now.
    */
   fun refresh() {
-    timelineLoads.refresh()
+    timeline.refresh()
   }
 
-  /**
-   * Reload the timeline because the feeds it shows were changed from another screen
-   *
-   * Unlike [refresh], a load already running is restarted, because it may have read what was there
-   * before the change.
-   */
+  /** Reload the timeline because the feeds it shows were changed from another screen */
   fun reloadAfterOutsideChange() {
-    timelineLoads.cancel()
-    _uiState.update { it.copy(isRefreshing = it.content != FeedUiState.Content.Loading) }
-    timelineLoads.start(FeedFetchMode.Normal)
+    timeline.reloadAfterOutsideChange()
   }
 
-  /**
-   * Show the read items the device keeps, because another screen changed them and nothing else
-   *
-   * Unlike [reloadAfterOutsideChange], no feed is fetched, because the change leaves what the feeds
-   * carry as it was. Items read since the timeline loaded stop being kept in place, as after a
-   * load.
-   */
+  /** Show the read items the device keeps, because another screen changed them and nothing else */
   fun rereadReadItems() {
-    viewModelScope.launch {
-      readItemWrites.whenStored { read ->
-        _uiState.update { it.copy(readItems = read, hiddenItems = read) }
-      }
-    }
+    timeline.rereadReadItems()
   }
 
   /**
@@ -106,6 +67,6 @@ constructor(
    * @param category Category whose tab the user selected, or null for the tab showing every feed
    */
   fun selectCategory(category: String?) {
-    _uiState.update { it.copy(selectedCategory = category) }
+    timeline.selectCategory(category)
   }
 }
