@@ -27,14 +27,12 @@ import io.github.omochice.pinosu.core.navigation.defaultExitTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedItemReaderScreen
-import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedReadCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedScreen
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsScreen
 import io.github.omochice.pinosu.feature.feed.presentation.ui.SingleFeedTimelineScreen
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.ArticleImageViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedItemReaderViewModel
-import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedReadActions
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadViewModel
@@ -217,17 +215,6 @@ private fun FeedItemReaderDestination(
       imageUrl = item?.imageUrl ?: articleLink?.let(articleImages::get),
   )
 }
-
-/** Callbacks handing what the user does about read items on a screen to these actions */
-private fun FeedReadActions.callbacks(): FeedReadCallbacks =
-    FeedReadCallbacks(
-        onShowReadItems = ::showReadItems,
-        onToggleReadItems = ::toggleReadItems,
-        onMarkRead = ::markRead,
-        onMarkTabRead = ::markTabRead,
-        onUndoMarkRead = ::undoMarkRead,
-        onUndoDismissed = ::dismissUndo,
-    )
 
 private fun NavController.navigateToPostBookmark(link: String, title: String) {
   navigate(PostBookmark(sharedUrl = link, sharedTitle = title))
