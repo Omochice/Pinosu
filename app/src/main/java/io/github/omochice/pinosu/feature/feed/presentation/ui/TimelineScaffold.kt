@@ -12,12 +12,6 @@ import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
 /**
  * Frame of a screen showing a timeline: its top bar, the offer to undo a marking as read, and pull
  * to refresh around what it shows
- *
- * @param uiState UI state of the timeline
- * @param onRefresh Callback when pull-to-refresh is triggered
- * @param readCallbacks Callbacks for what the user does about read items
- * @param topBar Top bar of the screen
- * @param content What the timeline shows
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

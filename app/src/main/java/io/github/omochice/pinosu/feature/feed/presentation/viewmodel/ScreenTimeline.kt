@@ -17,17 +17,9 @@ import kotlinx.coroutines.launch
  * The timeline a screen shows, loaded as the screen opens and kept in step with the read items, the
  * choice of showing them, and the display mode
  *
- * @param load Builds the timeline, asking for its feeds as told
- * @param loadedItems Holder the shown items are handed to, so the reader can open them while
- *   [scope] lives
- * @param readItemStores What the device keeps about the items the user has read
- * @param displayModes Whether to lay the timeline out as a list or a grid, as it changes
- * @param scope Scope the timeline is kept in, which ends with the screen
- * @param afterLoad Called with the store of the read items and each timeline loaded, before the
- *   read items are read back for it; only a timeline holding every feed may make the store forget
- *   the read items that left their feeds, because one holding fewer cannot tell
- * @param onReadItemsChanged Called after each change the user makes to the read items here, as
- *   [FeedReadActions] tells it
+ * `afterLoad` runs with each timeline loaded, before the read items are read back for it. Only a
+ * timeline holding every feed may use it to make the store forget the read items that left their
+ * feeds, because one holding fewer cannot tell.
  */
 internal class ScreenTimeline(
     load: suspend (FeedFetchMode) -> Result<FeedTimeline>,
@@ -42,7 +34,6 @@ internal class ScreenTimeline(
   private val _uiState =
       MutableStateFlow(FeedUiState(showsReadItems = readItemStores.visibility.showsReadItems.value))
 
-  /** UI state of the timeline */
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 
   private val readItemWrites = OrderedReadItemWrites(readItemStores.readItems, scope)
@@ -68,7 +59,6 @@ internal class ScreenTimeline(
     loads.start(FeedFetchMode.Normal)
   }
 
-  /** Reload the timeline because the user pulled to refresh, as [FeedTimelineLoads.refresh] does */
   fun refresh() {
     loads.refresh()
   }
@@ -100,11 +90,6 @@ internal class ScreenTimeline(
     }
   }
 
-  /**
-   * Select the tab of a category
-   *
-   * @param category Category whose tab the user selected, or null for the tab showing every feed
-   */
   fun selectCategory(category: String?) {
     _uiState.update { it.copy(selectedCategory = category) }
   }

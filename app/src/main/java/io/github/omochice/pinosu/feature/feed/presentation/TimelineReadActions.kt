@@ -17,12 +17,7 @@ internal fun FeedReadActions.callbacks(): FeedReadCallbacks =
         onUndoDismissed = ::dismissUndo,
     )
 
-/**
- * Open an item in the reader, marking it read because the user opened it
- *
- * @param item Item the user opened
- * @param readActions Read actions of the timeline the item was opened from
- */
+/** Open an item in the reader, marking it read on the timeline it was opened from */
 internal fun NavController.openInReader(item: FeedItem, readActions: FeedReadActions) {
   readActions.markOpened(item)
   navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) { launchSingleTop = true }

@@ -32,14 +32,6 @@ data class FeedItemCallbacks(
 
 /**
  * Callbacks for the items of a timeline screen, which hides the bookmark action in read-only login
- *
- * @param onOpenItem Callback with the item whose card is tapped
- * @param onBookmarkItem Callback with the link and title of the item whose bookmark action is
- *   tapped
- * @param isReadOnly Whether the user logged in read-only
- * @param readCallbacks Callbacks for what the user does about read items
- * @param onLoadArticleImage Called with the link of a shown item whose feed gives it no image;
- *   cancelled when the item leaves the screen
  */
 internal fun timelineItemCallbacks(
     onOpenItem: (FeedItem) -> Unit,
