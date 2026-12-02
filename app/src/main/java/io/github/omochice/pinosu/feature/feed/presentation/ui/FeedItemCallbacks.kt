@@ -29,20 +29,3 @@ data class FeedItemCallbacks(
   fun forPage(isShown: Boolean): FeedItemCallbacks =
       if (isShown) this else copy(onLoadArticleImage = null)
 }
-
-/**
- * Callbacks for the items of a timeline screen, which hides the bookmark action in read-only login
- */
-internal fun timelineItemCallbacks(
-    onOpenItem: (FeedItem) -> Unit,
-    onBookmarkItem: (link: String, title: String) -> Unit,
-    isReadOnly: Boolean,
-    readCallbacks: FeedReadCallbacks,
-    onLoadArticleImage: suspend (link: String) -> Unit,
-): FeedItemCallbacks =
-    FeedItemCallbacks(
-        onOpen = onOpenItem,
-        onBookmark = if (isReadOnly) null else onBookmarkItem,
-        onMarkRead = readCallbacks.onMarkRead,
-        onLoadArticleImage = onLoadArticleImage,
-    )
