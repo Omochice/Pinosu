@@ -63,10 +63,11 @@ fun FeedScreen(
   val manageSubscriptions = if (isReadOnly) null else onManageSubscriptions
 
   val callbacks =
-      FeedItemCallbacks(
-          onOpen = onOpenItem,
-          onBookmark = if (isReadOnly) null else onBookmarkItem,
-          onMarkRead = readCallbacks.onMarkRead,
+      timelineItemCallbacks(
+          onOpenItem = onOpenItem,
+          onBookmarkItem = onBookmarkItem,
+          isReadOnly = isReadOnly,
+          readCallbacks = readCallbacks,
           onLoadArticleImage = onLoadArticleImage,
       )
 
