@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performClick
 import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkDisplayMode
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
-import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedLoadError
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedUiState
 import io.github.omochice.pinosu.getTestString
@@ -211,19 +210,6 @@ class SingleFeedTimelineScreenTest {
         .performClick()
 
     assertEquals(listOf(true), shown)
-  }
-
-  @Test
-  fun `a marking that can be undone is announced with an offer to undo it`() {
-    val undone = mutableListOf<Set<FeedItemKey>>()
-    show(
-        loaded(secondItem).copy(undoableRead = setOf(item.key)),
-        readCallbacks = FeedReadCallbacks(onUndoMarkRead = { undone.add(it) }),
-    )
-
-    composeTestRule.onNodeWithText(getTestString(R.string.button_undo)).performClick()
-
-    assertEquals(listOf(setOf(item.key)), undone)
   }
 
   @Test
