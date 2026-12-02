@@ -128,7 +128,7 @@ private fun FeedTimelineDestination(
     onOpenDrawer: () -> Unit,
 ) {
   val feedViewModel: FeedViewModel = hiltViewModel()
-  val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
+  val feedUiState by feedViewModel.timeline.uiState.collectAsStateWithLifecycle()
   val articleImageViewModel: ArticleImageViewModel = hiltViewModel()
   val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
   val isTimelineOutdated by
@@ -151,26 +151,26 @@ private fun FeedTimelineDestination(
     if (isTimelineOutdated) {
       handle[KEY_TIMELINE_OUTDATED] = false
       handle[KEY_READ_ITEMS_OUTDATED] = false
-      feedViewModel.reloadAfterOutsideChange()
+      feedViewModel.timeline.reloadAfterOutsideChange()
     } else if (areReadItemsOutdated) {
       handle[KEY_READ_ITEMS_OUTDATED] = false
-      feedViewModel.rereadReadItems()
+      feedViewModel.timeline.rereadReadItems()
     }
   }
 
-  val readCallbacks = remember(feedViewModel) { feedViewModel.readActions.callbacks() }
+  val readCallbacks = remember(feedViewModel) { feedViewModel.timeline.readActions.callbacks() }
 
   FeedScreen(
       uiState = feedUiState,
-      onRefresh = feedViewModel::refresh,
+      onRefresh = feedViewModel.timeline::refresh,
       onOpenDrawer = onOpenDrawer,
       onBookmarkItem = navController::navigateToPostBookmark,
       onManageSubscriptions = {
         navController.navigate(FeedSubscriptions) { launchSingleTop = true }
       },
       isReadOnly = isReadOnly,
-      onOpenItem = { item -> navController.openInReader(item, feedViewModel.readActions) },
-      onSelectCategory = feedViewModel::selectCategory,
+      onOpenItem = { item -> navController.openInReader(item, feedViewModel.timeline.readActions) },
+      onSelectCategory = feedViewModel.timeline::selectCategory,
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
       readCallbacks = readCallbacks,
@@ -254,7 +254,7 @@ private fun SingleFeedTimelineDestination(
       hiltViewModel<SingleFeedTimelineViewModel, SingleFeedTimelineViewModel.Factory> { factory ->
         factory.create(route)
       }
-  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val uiState by viewModel.timeline.uiState.collectAsStateWithLifecycle()
   val title by viewModel.title.collectAsStateWithLifecycle()
   val hasChangedReadItems by viewModel.hasChangedReadItems.collectAsStateWithLifecycle()
   val articleImageViewModel = timelineArticleImages(navController, backStackEntry)
@@ -270,16 +270,16 @@ private fun SingleFeedTimelineDestination(
     if (hasChangedReadItems) navController.markTimelineOutdated(KEY_READ_ITEMS_OUTDATED)
   }
 
-  val readCallbacks = remember(viewModel) { viewModel.readActions.callbacks() }
+  val readCallbacks = remember(viewModel) { viewModel.timeline.readActions.callbacks() }
 
   SingleFeedTimelineScreen(
       title = title,
       uiState = uiState,
-      onRefresh = viewModel::refresh,
+      onRefresh = viewModel.timeline::refresh,
       onNavigateUp = { navController.navigateUp() },
       onBookmarkItem = navController::navigateToPostBookmark,
       isReadOnly = isReadOnly,
-      onOpenItem = { item -> navController.openInReader(item, viewModel.readActions) },
+      onOpenItem = { item -> navController.openInReader(item, viewModel.timeline.readActions) },
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
       readCallbacks = readCallbacks,

@@ -61,24 +61,25 @@ class FeedViewModelTest {
     Dispatchers.resetMain()
   }
 
-  private fun createViewModel() =
+  private fun createTimeline() =
       FeedViewModel(
-          loadFeedTimeline,
-          loadedItems,
-          ReadItemStores(readItems, readItemVisibility),
-          observeDisplayMode,
-      )
+              loadFeedTimeline,
+              loadedItems,
+              ReadItemStores(readItems, readItemVisibility),
+              observeDisplayMode,
+          )
+          .timeline
 
   @Test
   fun `shows loading until the first load completes`() = runTest {
     val pending = CompletableDeferred<Result<FeedTimeline>>()
     coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     runCurrent()
 
-    assertEquals(FeedUiState.Content.Loading, viewModel.uiState.value.content)
-    assertFalse(viewModel.uiState.value.isRefreshing, "the first load is not a refresh")
+    assertEquals(FeedUiState.Content.Loading, timeline.uiState.value.content)
+    assertFalse(timeline.uiState.value.isRefreshing, "the first load is not a refresh")
   }
 
   @Test
@@ -86,13 +87,13 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
@@ -100,28 +101,28 @@ class FeedViewModelTest {
   fun `refresh reloads the timeline and reports refreshing while it runs`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     val pending = CompletableDeferred<Result<FeedTimeline>>()
     coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
 
-    viewModel.refresh()
+    timeline.refresh()
     runCurrent()
 
-    assertTrue(viewModel.uiState.value.isRefreshing, "refreshing while the reload runs")
+    assertTrue(timeline.uiState.value.isRefreshing, "refreshing while the reload runs")
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
         "the previous items stay visible while refreshing",
     )
 
     pending.complete(Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList())))
     advanceUntilIdle()
 
-    assertFalse(viewModel.uiState.value.isRefreshing, "refreshing ends with the reload")
+    assertFalse(timeline.uiState.value.isRefreshing, "refreshing ends with the reload")
     assertEquals(
         FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
     coVerify(exactly = 2) { loadFeedTimeline(any()) }
   }
@@ -132,7 +133,7 @@ class FeedViewModelTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM), emptyList()))
 
-        createViewModel()
+        createTimeline()
         advanceUntilIdle()
 
         coVerify(exactly = 1) { loadFeedTimeline(FeedFetchMode.Normal) }
@@ -142,10 +143,10 @@ class FeedViewModelTest {
   fun `refresh asks every feed server again`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
     coVerify(exactly = 1) { loadFeedTimeline(FeedFetchMode.Revalidate) }
@@ -155,10 +156,10 @@ class FeedViewModelTest {
   fun `reloading after the subscriptions changed trusts feeds that are still current`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.reloadAfterOutsideChange()
+    timeline.reloadAfterOutsideChange()
     advanceUntilIdle()
 
     coVerify(exactly = 2) { loadFeedTimeline(FeedFetchMode.Normal) }
@@ -169,14 +170,14 @@ class FeedViewModelTest {
   fun `refresh is ignored while a load is still running`() = runTest {
     val pending = CompletableDeferred<Result<FeedTimeline>>()
     coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     runCurrent()
 
-    viewModel.refresh()
+    timeline.refresh()
     runCurrent()
 
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
-    assertFalse(viewModel.uiState.value.isRefreshing, "an ignored refresh does not show progress")
+    assertFalse(timeline.uiState.value.isRefreshing, "an ignored refresh does not show progress")
   }
 
   @Test
@@ -184,12 +185,12 @@ class FeedViewModelTest {
       runTest {
         val stale = CompletableDeferred<Result<FeedTimeline>>()
         coEvery { loadFeedTimeline(any()) } coAnswers { stale.await() }
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         runCurrent()
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList()))
 
-        viewModel.reloadAfterOutsideChange()
+        timeline.reloadAfterOutsideChange()
         advanceUntilIdle()
         stale.complete(Result.success(FeedTimeline(listOf(ITEM), emptyList())))
         advanceUntilIdle()
@@ -197,10 +198,10 @@ class FeedViewModelTest {
         coVerify(exactly = 2) { loadFeedTimeline(any()) }
         assertEquals(
             FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
-            viewModel.uiState.value.content,
+            timeline.uiState.value.content,
             "the load started before the change must not overwrite the new timeline",
         )
-        assertFalse(viewModel.uiState.value.isRefreshing)
+        assertFalse(timeline.uiState.value.isRefreshing)
       }
 
   @Test
@@ -208,10 +209,10 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(emptyList(), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(FeedUiState.Content.Empty, viewModel.uiState.value.content)
+    assertEquals(FeedUiState.Content.Empty, timeline.uiState.value.content)
   }
 
   @Test
@@ -226,12 +227,12 @@ class FeedViewModelTest {
       coEvery { loadFeedTimeline(any()) } returns
           Result.failure(FeedSubscriptionListUnavailableException(reason))
 
-      val viewModel = createViewModel()
+      val timeline = createTimeline()
       advanceUntilIdle()
 
       assertEquals(
           FeedUiState.Content.Error(expected.getValue(reason)),
-          viewModel.uiState.value.content,
+          timeline.uiState.value.content,
           "reason $reason",
       )
     }
@@ -243,12 +244,12 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), listOf(failure)))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM), listOf(failure)),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
@@ -258,12 +259,12 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(emptyList(), listOf(failure)))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Loaded(emptyList(), listOf(failure)),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
@@ -274,12 +275,12 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, repeated, sameIdOtherFeed), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM, sameIdOtherFeed), emptyList()),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
@@ -289,7 +290,7 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, repeated, OTHER_ITEM), emptyList()))
 
-    createViewModel()
+    createTimeline()
     advanceUntilIdle()
 
     assertEquals(ITEM, loadedItems.find(ITEM.feedUrl, ITEM.id), "the card shown is the one opened")
@@ -300,12 +301,12 @@ class FeedViewModelTest {
   fun `a refresh shares the reloaded items in place of the previous ones`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(OTHER_ITEM), emptyList()))
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
     assertNull(loadedItems.find(ITEM.feedUrl, ITEM.id))
@@ -317,31 +318,31 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.failure(IllegalStateException("User not logged in"))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(FeedUiState.Content.Error(FeedLoadError.Unknown), viewModel.uiState.value.content)
+    assertEquals(FeedUiState.Content.Error(FeedLoadError.Unknown), timeline.uiState.value.content)
   }
 
   @Test
   fun `a failed refresh replaces the items with the error`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     coEvery { loadFeedTimeline(any()) } returns
         Result.failure(
             FeedSubscriptionListUnavailableException(FeedSubscriptionLoadResult.Reason.UNREACHABLE)
         )
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Error(FeedLoadError.Unreachable),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
-    assertFalse(viewModel.uiState.value.isRefreshing)
+    assertFalse(timeline.uiState.value.isRefreshing)
   }
 
   @Test
@@ -355,39 +356,39 @@ class FeedViewModelTest {
             )
         )
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(listOf("art", "News", "tech", "Tech"), viewModel.uiState.value.categories)
+    assertEquals(listOf("art", "News", "tech", "Tech"), timeline.uiState.value.categories)
   }
 
   @Test
   fun `a timeline opens on All with every item`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertNull(viewModel.uiState.value.selectedCategory)
+    assertNull(timeline.uiState.value.selectedCategory)
     assertEquals(
         FeedUiState.Content.Loaded(CATEGORIZED.items, CATEGORIZED.failedFeeds),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
   @Test
   fun `selecting a category shows only its items and failures without loading again`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.selectCategory("Tech")
+    timeline.selectCategory("Tech")
     advanceUntilIdle()
 
-    assertEquals("Tech", viewModel.uiState.value.selectedCategory)
+    assertEquals("Tech", timeline.uiState.value.selectedCategory)
     assertEquals(
         FeedUiState.Content.Loaded(listOf(TECH_ITEM), listOf(TECH_FAILURE)),
-        viewModel.uiState.value.contentIn("Tech"),
+        timeline.uiState.value.contentIn("Tech"),
     )
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
@@ -395,12 +396,12 @@ class FeedViewModelTest {
   @Test
   fun `selecting a category keeps the whole timeline for the pages of the other tabs`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.selectCategory("Tech")
+    timeline.selectCategory("Tech")
 
-    val state = viewModel.uiState.value
+    val state = timeline.uiState.value
     assertEquals(
         FeedUiState.Content.Loaded(CATEGORIZED.items, CATEGORIZED.failedFeeds),
         state.content,
@@ -414,10 +415,10 @@ class FeedViewModelTest {
   @Test
   fun `uncategorized items are shown only under All`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    val state = viewModel.uiState.value
+    val state = timeline.uiState.value
     val shownPerTab =
         (listOf(null) + state.categories).associateWith { category ->
           (state.contentIn(category) as FeedUiState.Content.Loaded).items
@@ -438,63 +439,63 @@ class FeedViewModelTest {
       runTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM), emptyList(), categories = listOf("Quiet")))
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         advanceUntilIdle()
 
         assertEquals(
             FeedUiState.Content.Loaded(emptyList(), emptyList()),
-            viewModel.uiState.value.contentIn("Quiet"),
+            timeline.uiState.value.contentIn("Quiet"),
         )
       }
 
   @Test
   fun `the selected category stays selected across a refresh while it still exists`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.selectCategory("News")
+    timeline.selectCategory("News")
     val newer = NEWS_ITEM.copy(id = "n2", title = "Newer news")
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(CATEGORIZED.copy(items = listOf(newer) + CATEGORIZED.items))
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
-    assertEquals("News", viewModel.uiState.value.selectedCategory)
+    assertEquals("News", timeline.uiState.value.selectedCategory)
     assertEquals(
         FeedUiState.Content.Loaded(listOf(newer, NEWS_ITEM), emptyList()),
-        viewModel.uiState.value.contentIn("News"),
+        timeline.uiState.value.contentIn("News"),
     )
   }
 
   @Test
   fun `the selected category falls back to All when a reload no longer has it`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.selectCategory("News")
+    timeline.selectCategory("News")
     val withoutNews =
         FeedTimeline(listOf(TECH_ITEM, ITEM), listOf(TECH_FAILURE), categories = listOf("Tech"))
     coEvery { loadFeedTimeline(any()) } returns Result.success(withoutNews)
 
-    viewModel.reloadAfterOutsideChange()
+    timeline.reloadAfterOutsideChange()
     advanceUntilIdle()
 
-    assertNull(viewModel.uiState.value.selectedCategory)
-    assertEquals(listOf("Tech"), viewModel.uiState.value.categories)
+    assertNull(timeline.uiState.value.selectedCategory)
+    assertEquals(listOf("Tech"), timeline.uiState.value.categories)
     assertEquals(
         FeedUiState.Content.Loaded(withoutNews.items, withoutNews.failedFeeds),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
   @Test
   fun `the reader can open items of every category whatever tab is selected`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.selectCategory("Tech")
+    timeline.selectCategory("Tech")
 
     assertEquals(NEWS_ITEM, loadedItems.find(NEWS_ITEM.feedUrl, NEWS_ITEM.id))
     assertEquals(ITEM, loadedItems.find(ITEM.feedUrl, ITEM.id))
@@ -503,31 +504,31 @@ class FeedViewModelTest {
   @Test
   fun `a failed load drops the tabs and returns to All`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.selectCategory("Tech")
+    timeline.selectCategory("Tech")
     coEvery { loadFeedTimeline(any()) } returns Result.failure(IOException("offline"))
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
-    assertEquals(emptyList(), viewModel.uiState.value.categories)
-    assertNull(viewModel.uiState.value.selectedCategory)
-    assertEquals(FeedUiState.Content.Error(FeedLoadError.Unknown), viewModel.uiState.value.content)
+    assertEquals(emptyList(), timeline.uiState.value.categories)
+    assertNull(timeline.uiState.value.selectedCategory)
+    assertEquals(FeedUiState.Content.Error(FeedLoadError.Unknown), timeline.uiState.value.content)
   }
 
   @Test
   fun `shows the timeline in the display mode the settings choose`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    assertEquals(BookmarkDisplayMode.List, viewModel.uiState.value.displayMode)
+    assertEquals(BookmarkDisplayMode.List, timeline.uiState.value.displayMode)
 
     displayMode.value = BookmarkDisplayMode.Grid
     runCurrent()
 
-    assertEquals(BookmarkDisplayMode.Grid, viewModel.uiState.value.displayMode)
+    assertEquals(BookmarkDisplayMode.Grid, timeline.uiState.value.displayMode)
   }
 
   @Test
@@ -535,16 +536,16 @@ class FeedViewModelTest {
     displayMode.value = BookmarkDisplayMode.Grid
     val pending = CompletableDeferred<Result<FeedTimeline>>()
     coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     runCurrent()
 
     pending.complete(Result.success(FeedTimeline(listOf(ITEM), emptyList())))
     advanceUntilIdle()
-    assertEquals(BookmarkDisplayMode.Grid, viewModel.uiState.value.displayMode, "after the load")
+    assertEquals(BookmarkDisplayMode.Grid, timeline.uiState.value.displayMode, "after the load")
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
-    assertEquals(BookmarkDisplayMode.Grid, viewModel.uiState.value.displayMode, "after refresh")
+    assertEquals(BookmarkDisplayMode.Grid, timeline.uiState.value.displayMode, "after refresh")
   }
 
   @Test
@@ -552,10 +553,10 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    assertEquals(emptySet(), timeline.uiState.value.readItems)
   }
 
   @Test
@@ -564,27 +565,27 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
   }
 
   @Test
   fun `opening an item marks it read and keeps it in the timeline`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
     assertEquals(setOf(ITEM.key), readItems.readItems(), "the item stays read after a restart")
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM, OTHER_ITEM), emptyList()),
-        viewModel.uiState.value.content,
+        timeline.uiState.value.content,
     )
   }
 
@@ -593,28 +594,28 @@ class FeedViewModelTest {
     val sameIdOtherFeed = ITEM.copy(feedUrl = "https://b.example/feed")
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, sameIdOtherFeed), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
   }
 
   @Test
   fun `an opened item is still read after a refresh`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markOpened(ITEM)
-    advanceUntilIdle()
-
-    viewModel.refresh()
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    timeline.refresh()
+    advanceUntilIdle()
+
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
   }
 
   @Test
@@ -622,19 +623,19 @@ class FeedViewModelTest {
       runTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         advanceUntilIdle()
         val beforeOpening = CompletableDeferred<Unit>()
         readItems.beforeAnswering = beforeOpening
 
-        viewModel.refresh()
+        timeline.refresh()
         runCurrent()
-        viewModel.readActions.markOpened(ITEM)
+        timeline.readActions.markOpened(ITEM)
         runCurrent()
         beforeOpening.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+        assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
       }
 
   @Test
@@ -642,14 +643,14 @@ class FeedViewModelTest {
     readItems.markRead(ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     readItems.forgetEverything()
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
-    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    assertEquals(emptySet(), timeline.uiState.value.readItems)
   }
 
   @Test
@@ -658,7 +659,7 @@ class FeedViewModelTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), listOf(failure)))
 
-    createViewModel()
+    createTimeline()
     advanceUntilIdle()
 
     assertEquals(
@@ -676,17 +677,17 @@ class FeedViewModelTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM), emptyList()))
 
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         advanceUntilIdle()
 
-        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+        assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
       }
 
   @Test
   fun `a timeline that could not be loaded tells nothing about which items feeds hold`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.failure(IOException("offline"))
 
-    createViewModel()
+    createTimeline()
     advanceUntilIdle()
 
     assertEquals(emptyList(), readItems.timelines)

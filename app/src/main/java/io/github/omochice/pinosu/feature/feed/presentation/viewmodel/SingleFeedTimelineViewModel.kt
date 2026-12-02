@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.onEach
 /**
  * ViewModel for the timeline of one subscribed feed
  *
- * The timeline has no category tabs, so the tab of every feed in its [uiState] is the whole of it.
+ * The timeline has no category tabs, so the tab of every feed in its timeline is the whole of it.
  * Read items are forgotten only by the timeline of every feed, because a timeline holding one feed
  * cannot tell which read items of the other feeds left them.
  *
@@ -56,7 +56,8 @@ constructor(
    */
   val hasChangedReadItems: StateFlow<Boolean> = _hasChangedReadItems.asStateFlow()
 
-  private val timeline =
+  /** The timeline of the feed, which the screen shows and acts on */
+  internal val timeline =
       ScreenTimeline(
           load = { mode ->
             loadFeedItems(route.feedUrl, mode).map { FeedTimeline(it, emptyList()) }
@@ -68,22 +69,12 @@ constructor(
           onReadItemsChanged = { _hasChangedReadItems.value = true },
       )
 
-  val uiState: StateFlow<FeedUiState> = timeline.uiState
-
-  /** What the user does about read items on this timeline */
-  internal val readActions: FeedReadActions = timeline.readActions
-
   init {
     observeFeedTitles()
         .onEach { titles ->
           _title.value = titles.firstOrNull { it.feedUrl == route.feedUrl }?.title ?: route.feedUrl
         }
         .launchIn(viewModelScope)
-  }
-
-  /** Fetch the feed again because the user pulled to refresh, as [ScreenTimeline.refresh] does */
-  fun refresh() {
-    timeline.refresh()
   }
 
   /** Creates the ViewModel for one route */

@@ -51,16 +51,17 @@ class FeedViewModelReadItemsTest {
     Dispatchers.resetMain()
   }
 
-  private fun createViewModel() =
+  private fun createTimeline() =
       FeedViewModel(
-          loadFeedTimeline,
-          loadedItems,
-          ReadItemStores(readItems, readItemVisibility),
-          observeDisplayMode,
-      )
+              loadFeedTimeline,
+              loadedItems,
+              ReadItemStores(readItems, readItemVisibility),
+              observeDisplayMode,
+          )
+          .timeline
 
-  private fun shownIn(viewModel: FeedViewModel, category: String? = null): List<FeedItem> =
-      (viewModel.uiState.value.contentIn(category) as FeedUiState.Content.Loaded).items
+  private fun shownIn(timeline: ScreenTimeline, category: String? = null): List<FeedItem> =
+      (timeline.uiState.value.contentIn(category) as FeedUiState.Content.Loaded).items
 
   @Test
   fun `items read before the timeline loads are hidden`() = runTest {
@@ -68,10 +69,10 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -80,7 +81,7 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
 
-    createViewModel()
+    createTimeline()
     advanceUntilIdle()
 
     assertEquals(ITEM, loadedItems.find(ITEM.feedUrl, ITEM.id))
@@ -90,34 +91,34 @@ class FeedViewModelReadItemsTest {
   fun `an item opened after the load stays shown until the timeline loads again`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems, "shown, but as read")
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems, "shown, but as read")
 
-    viewModel.refresh()
+    timeline.refresh()
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `an opened item is hidden once the timeline reloads after a subscription change`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markOpened(ITEM)
-    advanceUntilIdle()
-
-    viewModel.reloadAfterOutsideChange()
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    timeline.reloadAfterOutsideChange()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -125,14 +126,14 @@ class FeedViewModelReadItemsTest {
     readItems.markRead(ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     readItemVisibility.setShowsReadItems(true)
     advanceUntilIdle()
 
-    assertTrue(viewModel.uiState.value.showsReadItems)
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertTrue(timeline.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
 
@@ -142,14 +143,14 @@ class FeedViewModelReadItemsTest {
     readItems.markRead(ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     readItemVisibility.setShowsReadItems(false)
     advanceUntilIdle()
 
-    assertFalse(viewModel.uiState.value.showsReadItems)
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertFalse(timeline.uiState.value.showsReadItems)
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
 
@@ -158,10 +159,10 @@ class FeedViewModelReadItemsTest {
     val pending = CompletableDeferred<Result<FeedTimeline>>()
     coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     runCurrent()
 
-    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.showsReadItems)
   }
 
   @Test
@@ -170,10 +171,10 @@ class FeedViewModelReadItemsTest {
     val pending = CompletableDeferred<Result<FeedTimeline>>()
     coEvery { loadFeedTimeline(any()) } coAnswers { pending.await() }
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     runCurrent()
 
-    assertTrue(viewModel.uiState.value.showsReadItems, "known while still loading")
+    assertTrue(timeline.uiState.value.showsReadItems, "known while still loading")
   }
 
   @Test
@@ -183,11 +184,11 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
   }
 
   @Test
@@ -195,14 +196,14 @@ class FeedViewModelReadItemsTest {
     readItems.markRead(ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.showReadItems(true)
+    timeline.readActions.showReadItems(true)
     advanceUntilIdle()
 
-    assertTrue(viewModel.uiState.value.showsReadItems)
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertTrue(timeline.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
     assertTrue(readItemVisibility.showsReadItems.value, "the choice outlives the screen")
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
@@ -212,13 +213,13 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.showReadItems(false)
+    timeline.readActions.showReadItems(false)
     advanceUntilIdle()
 
-    assertFalse(viewModel.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.showsReadItems)
     assertFalse(readItemVisibility.showsReadItems.value)
   }
 
@@ -227,32 +228,32 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markOpened(ITEM)
-    advanceUntilIdle()
-
-    viewModel.readActions.showReadItems(false)
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    timeline.readActions.showReadItems(false)
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `showing and hiding read items hides the items opened since the load`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markOpened(ITEM)
-    advanceUntilIdle()
-
-    viewModel.readActions.showReadItems(true)
-    viewModel.readActions.showReadItems(false)
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertFalse(viewModel.uiState.value.showsReadItems)
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    timeline.readActions.showReadItems(true)
+    timeline.readActions.showReadItems(false)
+    advanceUntilIdle()
+
+    assertFalse(timeline.uiState.value.showsReadItems)
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -260,16 +261,16 @@ class FeedViewModelReadItemsTest {
     readItems.markRead(ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.showReadItems(true)
-    advanceUntilIdle()
-
-    viewModel.refresh()
+    timeline.readActions.showReadItems(true)
     advanceUntilIdle()
 
-    assertTrue(viewModel.uiState.value.showsReadItems)
-    assertEquals(listOf(ITEM), shownIn(viewModel))
+    timeline.refresh()
+    advanceUntilIdle()
+
+    assertTrue(timeline.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM), shownIn(timeline))
   }
 
   @Test
@@ -278,10 +279,10 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    assertEquals(FeedUiState.Content.AllRead(emptyList()), viewModel.uiState.value.contentIn(null))
+    assertEquals(FeedUiState.Content.AllRead(emptyList()), timeline.uiState.value.contentIn(null))
   }
 
   @Test
@@ -290,12 +291,12 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(OTHER_ITEM), emptyList()),
-        viewModel.uiState.value.contentIn(null),
+        timeline.uiState.value.contentIn(null),
     )
   }
 
@@ -306,12 +307,12 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Loaded(listOf(ITEM), emptyList()),
-        viewModel.uiState.value.contentIn(null),
+        timeline.uiState.value.contentIn(null),
     )
   }
 
@@ -320,10 +321,10 @@ class FeedViewModelReadItemsTest {
     readItems.markRead(TECH_ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    val state = viewModel.uiState.value
+    val state = timeline.uiState.value
     assertEquals(
         FeedUiState.Content.AllRead(listOf(TECH_FAILURE)),
         state.contentIn("Tech"),
@@ -345,12 +346,12 @@ class FeedViewModelReadItemsTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList(), categories = listOf("Quiet")))
 
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
     assertEquals(
         FeedUiState.Content.Loaded(emptyList(), emptyList()),
-        viewModel.uiState.value.contentIn("Quiet"),
+        timeline.uiState.value.contentIn("Quiet"),
     )
   }
 
@@ -358,14 +359,14 @@ class FeedViewModelReadItemsTest {
   fun `marking an item read hides it at once and keeps it read`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markRead(ITEM)
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
     assertEquals(setOf(ITEM.key), readItems.readItems(), "the item stays read after a restart")
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
@@ -375,81 +376,81 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markRead(ITEM)
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
   }
 
   @Test
   fun `marking the last unread item of a tab read leaves the tab all read`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markRead(TECH_ITEM)
+    timeline.readActions.markRead(TECH_ITEM)
     advanceUntilIdle()
 
-    val state = viewModel.uiState.value
+    val state = timeline.uiState.value
     assertEquals(FeedUiState.Content.AllRead(listOf(TECH_FAILURE)), state.contentIn("Tech"))
-    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(viewModel))
+    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(timeline))
   }
 
   @Test
   fun `an item marked read is still hidden after a refresh`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
-    advanceUntilIdle()
-
-    viewModel.refresh()
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    timeline.refresh()
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `marking an item read offers to undo it`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     assertEquals(
         emptySet(),
-        viewModel.uiState.value.undoableRead,
+        timeline.uiState.value.undoableRead,
         "nothing to undo before any marking",
     )
 
-    viewModel.readActions.markRead(ITEM)
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.undoableRead)
   }
 
   @Test
   fun `undoing a marking brings the item back where it was, unread`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(OTHER_ITEM, ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
-    advanceUntilIdle()
-
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM, ITEM), shownIn(viewModel))
-    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    timeline.readActions.undoMarkRead(setOf(ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(listOf(OTHER_ITEM, ITEM), shownIn(timeline))
+    assertEquals(emptySet(), timeline.uiState.value.readItems)
     assertEquals(emptySet(), readItems.readItems(), "the item is unread after a restart too")
     assertEquals(
         emptySet(),
-        viewModel.uiState.value.undoableRead,
+        timeline.uiState.value.undoableRead,
         "an undone marking cannot be undone again",
     )
   }
@@ -459,58 +460,58 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
-    advanceUntilIdle()
-
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    assertEquals(emptySet(), viewModel.uiState.value.readItems)
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    timeline.readActions.undoMarkRead(setOf(ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(emptySet(), timeline.uiState.value.readItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `a marking can still be undone after the timeline loaded again`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
-    viewModel.refresh()
-    advanceUntilIdle()
-
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+    timeline.refresh()
     advanceUntilIdle()
 
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertEquals(emptySet(), viewModel.uiState.value.readItems)
+    timeline.readActions.undoMarkRead(setOf(ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+    assertEquals(emptySet(), timeline.uiState.value.readItems)
   }
 
   @Test
   fun `only the most recent marking can be undone`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
-    viewModel.readActions.markRead(OTHER_ITEM)
+    timeline.readActions.markRead(ITEM)
+    timeline.readActions.markRead(OTHER_ITEM)
     advanceUntilIdle()
-    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(OTHER_ITEM.key), timeline.uiState.value.undoableRead)
 
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), timeline.uiState.value.readItems)
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
-    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead, "still on offer")
+    assertEquals(setOf(OTHER_ITEM.key), timeline.uiState.value.undoableRead, "still on offer")
 
-    viewModel.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
     assertEquals(setOf(ITEM.key), readItems.readItems(), "the earlier item stays read")
   }
 
@@ -518,17 +519,17 @@ class FeedViewModelReadItemsTest {
   fun `an offer to undo that ran out leaves the item read`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
 
-    viewModel.readActions.dismissUndo(setOf(ITEM.key))
+    timeline.readActions.dismissUndo(setOf(ITEM.key))
 
-    assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(emptySet(), timeline.uiState.value.undoableRead)
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
 
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), readItems.readItems(), "too late to undo")
@@ -538,28 +539,28 @@ class FeedViewModelReadItemsTest {
   fun `the offer of an earlier marking running out keeps the offer of the latest one`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
-    viewModel.readActions.markRead(OTHER_ITEM)
+    timeline.readActions.markRead(ITEM)
+    timeline.readActions.markRead(OTHER_ITEM)
     advanceUntilIdle()
 
-    viewModel.readActions.dismissUndo(setOf(ITEM.key))
+    timeline.readActions.dismissUndo(setOf(ITEM.key))
 
-    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(OTHER_ITEM.key), timeline.uiState.value.undoableRead)
   }
 
   @Test
   fun `opening an item offers nothing to undo`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
+    timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
-    assertEquals(emptySet(), viewModel.uiState.value.undoableRead)
+    assertEquals(emptySet(), timeline.uiState.value.undoableRead)
   }
 
   @Test
@@ -567,16 +568,16 @@ class FeedViewModelReadItemsTest {
       runTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         advanceUntilIdle()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.readActions.markRead(ITEM)
+        timeline.readActions.markRead(ITEM)
         runCurrent()
 
-        assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-        assertEquals(setOf(ITEM.key), viewModel.uiState.value.undoableRead)
+        assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
+        assertEquals(setOf(ITEM.key), timeline.uiState.value.undoableRead)
         assertEquals(emptySet(), readItems.readItems(), "the marking is not stored yet")
 
         stored.complete(Unit)
@@ -589,15 +590,15 @@ class FeedViewModelReadItemsTest {
   fun `an opened item is shown as read before the device has stored it`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
 
-    viewModel.readActions.markOpened(ITEM)
+    timeline.readActions.markOpened(ITEM)
     runCurrent()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
     assertEquals(emptySet(), readItems.readItems(), "the opening is not stored yet")
 
     stored.complete(Unit)
@@ -611,18 +612,18 @@ class FeedViewModelReadItemsTest {
       runTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         advanceUntilIdle()
-        viewModel.readActions.markRead(ITEM)
+        timeline.readActions.markRead(ITEM)
         advanceUntilIdle()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.readActions.undoMarkRead(setOf(ITEM.key))
+        timeline.readActions.undoMarkRead(setOf(ITEM.key))
         runCurrent()
 
-        assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-        assertEquals(emptySet(), viewModel.uiState.value.readItems)
+        assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+        assertEquals(emptySet(), timeline.uiState.value.readItems)
         assertEquals(setOf(ITEM.key), readItems.readItems(), "the undoing is not stored yet")
 
         stored.complete(Unit)
@@ -636,20 +637,20 @@ class FeedViewModelReadItemsTest {
       runTest {
         coEvery { loadFeedTimeline(any()) } returns
             Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-        val viewModel = createViewModel()
+        val timeline = createTimeline()
         advanceUntilIdle()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
 
-        viewModel.readActions.markRead(ITEM)
+        timeline.readActions.markRead(ITEM)
         runCurrent()
-        viewModel.refresh()
+        timeline.refresh()
         runCurrent()
         stored.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-        assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+        assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
+        assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
       }
 
   @Test
@@ -657,15 +658,15 @@ class FeedViewModelReadItemsTest {
     readItems.markRead(ITEM.key)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
     readItems.beforeAnswering = CompletableDeferred()
 
-    viewModel.readActions.showReadItems(true)
+    timeline.readActions.showReadItems(true)
     runCurrent()
 
-    assertTrue(viewModel.uiState.value.showsReadItems)
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertTrue(timeline.uiState.value.showsReadItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -673,27 +674,27 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
-    viewModel.readActions.showReadItems(false)
+    timeline.readActions.markOpened(ITEM)
+    timeline.readActions.showReadItems(false)
     advanceUntilIdle()
 
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `marking the tab of every feed read hides all its items and keeps them read`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markTabRead()
+    timeline.readActions.markTabRead()
     advanceUntilIdle()
 
-    val state = viewModel.uiState.value
+    val state = timeline.uiState.value
     assertEquals(FeedUiState.Content.AllRead(emptyList()), state.contentIn(null))
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.readItems)
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.undoableRead)
@@ -703,16 +704,16 @@ class FeedViewModelReadItemsTest {
   @Test
   fun `marking a category tab read leaves the items of the other tabs unread`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.selectCategory("Tech")
+    timeline.selectCategory("Tech")
 
-    viewModel.readActions.markTabRead()
+    timeline.readActions.markTabRead()
     advanceUntilIdle()
 
-    val state = viewModel.uiState.value
+    val state = timeline.uiState.value
     assertEquals(FeedUiState.Content.AllRead(listOf(TECH_FAILURE)), state.contentIn("Tech"))
-    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(viewModel))
+    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(timeline))
     assertEquals(setOf(TECH_ITEM.key), readItems.readItems())
   }
 
@@ -721,51 +722,51 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
 
-    viewModel.readActions.markTabRead()
+    timeline.readActions.markTabRead()
     advanceUntilIdle()
 
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), timeline.uiState.value.readItems)
   }
 
   @Test
   fun `undoing a tab marking leaves the items read before it read`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markOpened(ITEM)
-    viewModel.readActions.markTabRead()
+    timeline.readActions.markOpened(ITEM)
+    timeline.readActions.markTabRead()
     advanceUntilIdle()
-    assertEquals(setOf(OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
+    assertEquals(setOf(OTHER_ITEM.key), timeline.uiState.value.undoableRead)
 
-    viewModel.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(OTHER_ITEM.key))
     advanceUntilIdle()
 
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
     assertEquals(setOf(ITEM.key), readItems.readItems(), "the opened item stays read")
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `marking a tab with nothing unread changes nothing and keeps the last offer`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
-    val viewModel = createViewModel()
+    val timeline = createTimeline()
     advanceUntilIdle()
-    viewModel.readActions.markRead(ITEM)
-    viewModel.readActions.markOpened(OTHER_ITEM)
-    advanceUntilIdle()
-
-    viewModel.readActions.markTabRead()
+    timeline.readActions.markRead(ITEM)
+    timeline.readActions.markOpened(OTHER_ITEM)
     advanceUntilIdle()
 
-    val state = viewModel.uiState.value
+    timeline.readActions.markTabRead()
+    advanceUntilIdle()
+
+    val state = timeline.uiState.value
     assertEquals(setOf(ITEM.key), state.undoableRead, "the marking of the item is still on offer")
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel), "the opened item stays in place")
+    assertEquals(listOf(OTHER_ITEM), shownIn(timeline), "the opened item stays in place")
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
   }
 

@@ -71,7 +71,7 @@ class SingleFeedTimelineViewModelTest {
       )
 
   private fun shownIn(viewModel: SingleFeedTimelineViewModel): List<FeedItem> =
-      (viewModel.uiState.value.contentIn(null) as FeedUiState.Content.Loaded).items
+      (viewModel.timeline.uiState.value.contentIn(null) as FeedUiState.Content.Loaded).items
 
   @Test
   fun `shows the items of the feed`() = runTest {
@@ -99,11 +99,11 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.refresh()
+    viewModel.timeline.refresh()
     advanceUntilIdle()
 
     coVerify { loadFeedItems(FEED_URL, FeedFetchMode.Revalidate) }
-    assertFalse(viewModel.uiState.value.isRefreshing)
+    assertFalse(viewModel.timeline.uiState.value.isRefreshing)
   }
 
   @Test
@@ -113,7 +113,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    assertIs<FeedUiState.Content.Error>(viewModel.uiState.value.content)
+    assertIs<FeedUiState.Content.Error>(viewModel.timeline.uiState.value.content)
   }
 
   @Test
@@ -123,7 +123,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    assertEquals(FeedUiState.Content.Empty, viewModel.uiState.value.content)
+    assertEquals(FeedUiState.Content.Empty, viewModel.timeline.uiState.value.content)
   }
 
   @Test
@@ -134,7 +134,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    assertEquals(BookmarkDisplayMode.Grid, viewModel.uiState.value.displayMode)
+    assertEquals(BookmarkDisplayMode.Grid, viewModel.timeline.uiState.value.displayMode)
   }
 
   @Test
@@ -143,10 +143,10 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.toggleReadItems()
+    viewModel.timeline.readActions.toggleReadItems()
 
     assertTrue(readItemVisibility.showsReadItems.value)
-    assertTrue(viewModel.uiState.value.showsReadItems)
+    assertTrue(viewModel.timeline.uiState.value.showsReadItems)
   }
 
   @Test
@@ -209,7 +209,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
+    viewModel.timeline.readActions.markOpened(ITEM)
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key), readItems.readItems())
@@ -222,12 +222,12 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.markTabRead()
+    viewModel.timeline.readActions.markTabRead()
     advanceUntilIdle()
 
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
-    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
-    assertIs<FeedUiState.Content.AllRead>(viewModel.uiState.value.contentIn(null))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.timeline.uiState.value.undoableRead)
+    assertIs<FeedUiState.Content.AllRead>(viewModel.timeline.uiState.value.contentIn(null))
   }
 
   @Test
@@ -236,7 +236,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.refresh()
+    viewModel.timeline.refresh()
     advanceUntilIdle()
 
     assertFalse(viewModel.hasChangedReadItems.value)
@@ -248,7 +248,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.markOpened(ITEM)
+    viewModel.timeline.readActions.markOpened(ITEM)
 
     assertTrue(viewModel.hasChangedReadItems.value)
   }
@@ -259,7 +259,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.markRead(ITEM)
+    viewModel.timeline.readActions.markRead(ITEM)
 
     assertTrue(viewModel.hasChangedReadItems.value)
   }
@@ -270,7 +270,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.markTabRead()
+    viewModel.timeline.readActions.markTabRead()
 
     assertTrue(viewModel.hasChangedReadItems.value)
   }
@@ -281,7 +281,7 @@ class SingleFeedTimelineViewModelTest {
     val viewModel = createViewModel()
     advanceUntilIdle()
 
-    viewModel.readActions.toggleReadItems()
+    viewModel.timeline.readActions.toggleReadItems()
 
     assertFalse(viewModel.hasChangedReadItems.value)
   }
