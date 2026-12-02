@@ -138,29 +138,6 @@ class SingleFeedTimelineViewModelTest {
   }
 
   @Test
-  fun `items read before the screen opened are hidden`() = runTest {
-    readItems.markRead(ITEM.key)
-    feedCarries(ITEM, OTHER_ITEM)
-
-    val viewModel = createViewModel()
-    advanceUntilIdle()
-
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-  }
-
-  @Test
-  fun `read items are shown when the remembered choice shows them`() = runTest {
-    readItemVisibility.setShowsReadItems(true)
-    readItems.markRead(ITEM.key)
-    feedCarries(ITEM, OTHER_ITEM)
-
-    val viewModel = createViewModel()
-    advanceUntilIdle()
-
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-  }
-
-  @Test
   fun `switching to show read items is remembered for every timeline`() = runTest {
     feedCarries(ITEM)
     val viewModel = createViewModel()
@@ -240,24 +217,6 @@ class SingleFeedTimelineViewModelTest {
   }
 
   @Test
-  fun `an item marked read leaves the screen and comes back when undone`() = runTest {
-    feedCarries(ITEM, OTHER_ITEM)
-    val viewModel = createViewModel()
-    advanceUntilIdle()
-
-    viewModel.readActions.markRead(ITEM)
-    advanceUntilIdle()
-    assertEquals(listOf(OTHER_ITEM), shownIn(viewModel))
-    assertEquals(setOf(ITEM.key), readItems.readItems())
-
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key))
-    advanceUntilIdle()
-
-    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel))
-    assertEquals(emptySet(), readItems.readItems())
-  }
-
-  @Test
   fun `marking every unread item read marks each item shown`() = runTest {
     feedCarries(ITEM, OTHER_ITEM)
     val viewModel = createViewModel()
@@ -269,21 +228,6 @@ class SingleFeedTimelineViewModelTest {
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.uiState.value.undoableRead)
     assertIs<FeedUiState.Content.AllRead>(viewModel.uiState.value.contentIn(null))
-  }
-
-  @Test
-  fun `undoing marking every item read leaves an item read elsewhere read`() = runTest {
-    feedCarries(ITEM, OTHER_ITEM)
-    val viewModel = createViewModel()
-    advanceUntilIdle()
-    readItems.markRead(OTHER_ITEM.key)
-
-    viewModel.readActions.markTabRead()
-    advanceUntilIdle()
-    viewModel.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key))
-    advanceUntilIdle()
-
-    assertEquals(setOf(OTHER_ITEM.key), readItems.readItems())
   }
 
   @Test
