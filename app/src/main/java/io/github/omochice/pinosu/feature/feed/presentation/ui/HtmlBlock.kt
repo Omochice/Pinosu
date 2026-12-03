@@ -48,9 +48,9 @@ internal data class PreformattedBlock(val text: String) : HtmlBlock<Nothing> {
 private const val DIV = "div"
 private const val TABLE = "table"
 private const val IMAGE = "img"
+private const val PRE = "pre"
 private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
-private val BLOCK_TAGS =
-    HEADING_TAGS + setOf("p", "ul", "ol", "dl", "blockquote", "pre", DIV, TABLE)
+private val BLOCK_TAGS = HEADING_TAGS + setOf("p", "ul", "ol", "dl", "blockquote", PRE, DIV, TABLE)
 
 /**
  * Split HTML into its block-level parts
@@ -95,6 +95,7 @@ private fun addBlock(
     element.normalName() == IMAGE -> blocks += ImageBlock(element.attr("src"), element.attr("alt"))
     element.normalName() == TABLE -> addTable(element, blocks)
     holdsImage -> collectBlocks(element, blocks)
+    element.normalName() == PRE -> addPreformatted(element, blocks)
     element.normalName() == DIV && element.children().any { it.normalName() in BLOCK_TAGS } ->
         collectBlocks(element, blocks)
     element.hasText() ->
@@ -108,6 +109,17 @@ private fun addTable(table: Element, blocks: MutableList<HtmlBlock<String>>) {
   when {
     soleCell != null -> collectBlocks(soleCell, blocks)
     table.hasText() -> blocks += TableBlock(parseHtmlTable(table))
+  }
+}
+
+/**
+ * Blank lines that `<pre>` is often written with around its text are dropped line by line rather
+ * than trimmed off, because trimming would also take the indentation of the first line.
+ */
+private fun addPreformatted(pre: Element, blocks: MutableList<HtmlBlock<String>>) {
+  val lines = pre.wholeText().lines().dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
+  if (lines.isNotEmpty()) {
+    blocks += PreformattedBlock(lines.joinToString("\n"))
   }
 }
 
