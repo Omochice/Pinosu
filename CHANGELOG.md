@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0](https://github.com/Omochice/Pinosu/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+
+### Features
+
+* mark every unread article of the tab on screen read at once ([#1004](https://github.com/Omochice/Pinosu/issues/1004)) ([55346bc](https://github.com/Omochice/Pinosu/commit/55346bc80131592c11370c913319236b0b673fec))
+* open the timeline of one feed from the subscription list ([#1007](https://github.com/Omochice/Pinosu/issues/1007)) ([60563c5](https://github.com/Omochice/Pinosu/commit/60563c52d6011ab355a8d9987e6ccfa52278dea2))
+
+
+### Bug Fixes
+
+* **deps:** update dependency androidx.compose:compose-bom to v2026.12.00 ([#1010](https://github.com/Omochice/Pinosu/issues/1010)) ([5db14b6](https://github.com/Omochice/Pinosu/commit/5db14b6d822a15918573bcb15ff908aa7e00313a))
+* **deps:** update hilt to v2.61 ([#1014](https://github.com/Omochice/Pinosu/issues/1014)) ([4efc2a9](https://github.com/Omochice/Pinosu/commit/4efc2a9facfc100005dfc9cfe23bf1146ba54b75))
+* **deps:** update kotlin monorepo to v2.5.0 ([#1011](https://github.com/Omochice/Pinosu/issues/1011)) ([2764766](https://github.com/Omochice/Pinosu/commit/27647666e77b33e08f9cdc6d041d6853924c39cd))
+* **deps:** update mockk to v1.14.13 ([#1008](https://github.com/Omochice/Pinosu/issues/1008)) ([7d1503e](https://github.com/Omochice/Pinosu/commit/7d1503e1a5ffdf28b4a9ae76b87f5de08e81ebaa))
+* keep line breaks and indentation of code blocks in feed articles ([#1015](https://github.com/Omochice/Pinosu/issues/1015)) ([48f5d91](https://github.com/Omochice/Pinosu/commit/48f5d91c10925b8c1495b066a37613bdc683a508))
+
 ## [1.2.0](https://github.com/Omochice/Pinosu/compare/v1.1.1...v1.2.0) (2026-11-30)
 
 
