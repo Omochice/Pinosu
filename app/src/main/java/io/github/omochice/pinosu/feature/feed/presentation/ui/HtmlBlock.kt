@@ -36,6 +36,15 @@ internal data class ImageBlock(val url: String, val alt: String) : HtmlBlock<Not
   override fun <R> map(transform: (Nothing) -> R): ImageBlock = this
 }
 
+/**
+ * Block of an HTML body that is laid out as preformatted text, such as code
+ *
+ * @property text Plain text with its line breaks and indentation as written
+ */
+internal data class PreformattedBlock(val text: String) : HtmlBlock<Nothing> {
+  override fun <R> map(transform: (Nothing) -> R): PreformattedBlock = this
+}
+
 private const val DIV = "div"
 private const val TABLE = "table"
 private const val IMAGE = "img"

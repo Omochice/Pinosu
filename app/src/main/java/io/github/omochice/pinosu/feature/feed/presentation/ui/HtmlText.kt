@@ -86,6 +86,7 @@ fun HtmlText(
             Text(text = block.content, style = if (block.isHeading) headingStyle else style)
         is TableBlock -> ArticleTable(table = block.table, style = style)
         is ImageBlock -> ArticleImage(image = block)
+        is PreformattedBlock -> Text(text = block.text, style = style)
       }
     }
   }
