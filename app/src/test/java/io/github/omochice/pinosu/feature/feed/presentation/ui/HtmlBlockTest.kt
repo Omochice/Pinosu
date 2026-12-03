@@ -102,6 +102,34 @@ class HtmlBlockTest {
   }
 
   @Test
+  fun `inline code outside preformatted text is written as teletype text to be set in monospace`() {
+    val blocks =
+        splitHtmlBlocks(
+            "<p>Call <code>main()</code></p><table><tr><td><code>a</code></td><td>b</td></tr></table>"
+        )
+
+    assertEquals(
+        listOf(
+            TextBlock("<p>Call <tt>main()</tt></p>", false),
+            TableBlock(
+                Table(
+                    caption = null,
+                    rows = listOf(listOf(TableCell("<tt>a</tt>", false), TableCell("b", false))),
+                )
+            ),
+        ),
+        blocks,
+    )
+  }
+
+  @Test
+  fun `code in preformatted text left inside a list is kept as written`() {
+    val blocks = splitHtmlBlocks("<ul><li><pre><code>a</code></pre></li></ul>")
+
+    assertEquals(listOf(TextBlock("<ul><li><pre><code>a</code></pre></li></ul>", false)), blocks)
+  }
+
+  @Test
   fun `blank preformatted text is dropped`() {
     val blocks = splitHtmlBlocks("<pre> \n\t </pre><pre><code></code></pre><p>Kept</p>")
 

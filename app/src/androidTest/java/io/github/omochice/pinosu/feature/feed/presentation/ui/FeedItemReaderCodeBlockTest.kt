@@ -103,6 +103,22 @@ class FeedItemReaderCodeBlockTest {
   }
 
   @Test
+  fun `inline code in a paragraph is set in a monospace font`() {
+    setReader("<p>Call <code>main()</code> first</p>")
+
+    val text = layoutOf("Call main() first").layoutInput.text
+    val codeStart = text.text.indexOf("main()")
+    assertTrue(
+        text.spanStyles.any {
+          it.item.fontFamily == FontFamily.Monospace &&
+              it.start <= codeStart &&
+              it.end >= codeStart + "main()".length
+        },
+        "spans were ${text.spanStyles}",
+    )
+  }
+
+  @Test
   fun `a narrow code block still fills the width of the article`() {
     setReader(codeBlockOf("x = 1"))
 
