@@ -1,34 +1,23 @@
 package io.github.omochice.pinosu.feature.feed.presentation.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.RssFeed
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.omochice.pinosu.R
@@ -83,7 +72,10 @@ fun FeedScreen(
 
   val pagerState = rememberFeedCategoryPagerState(uiState.categories, uiState.selectedCategory)
 
-  Scaffold(
+  TimelineScaffold(
+      uiState = uiState,
+      onRefresh = onRefresh,
+      readCallbacks = readCallbacks,
       topBar = {
         Column {
           FeedTopBar(
@@ -96,32 +88,27 @@ fun FeedScreen(
           FeedCategoryTabs(uiState, pagerState, onSelectCategory)
         }
       },
-      snackbarHost = { MarkedReadSnackbarHost(uiState.undoableRead, readCallbacks) },
-  ) { paddingValues ->
-    PullToRefreshBox(
-        isRefreshing = uiState.isRefreshing,
-        onRefresh = onRefresh,
-        modifier = Modifier.padding(paddingValues).fillMaxSize(),
-    ) {
-      FeedPages(
-          uiState = uiState,
-          pagerState = pagerState,
-          onSelectCategory = onSelectCategory,
-      ) { content, isShown ->
-        FeedContent(
-            content = content,
-            onRetry = onRefresh,
-            onAddFeed = manageSubscriptions,
-            onShowAllItems = { readCallbacks.onShowReadItems(true) },
-        ) { loaded ->
-          FeedItems(
-              loaded = loaded,
-              displayMode = uiState.displayMode,
-              articleImages = articleImages,
-              readItems = uiState.readItems,
-              callbacks = callbacks.forPage(isShown),
-          )
-        }
+  ) {
+    FeedPages(
+        uiState = uiState,
+        pagerState = pagerState,
+        onSelectCategory = onSelectCategory,
+    ) { content, isShown ->
+      FeedContent(
+          content = content,
+          onShowAllItems = { readCallbacks.onShowReadItems(true) },
+          empty = { FeedEmpty(onAddFeed = manageSubscriptions) },
+          error = { reason ->
+            FeedError(message = stringResource(reason.messageRes()), onRetry = onRefresh)
+          },
+      ) { loaded ->
+        FeedItems(
+            loaded = loaded,
+            displayMode = uiState.displayMode,
+            articleImages = articleImages,
+            readItems = uiState.readItems,
+            callbacks = callbacks.forPage(isShown),
+        )
       }
     }
   }
@@ -173,35 +160,6 @@ private fun FeedPages(
   }
 }
 
-/** What the tab of [category] shows, worked out again only when something it depends on changes */
-@Composable
-private fun rememberContent(uiState: FeedUiState, category: String?): FeedUiState.Content =
-    remember(uiState.content, uiState.hiddenItems, uiState.showsReadItems, category) {
-      uiState.contentIn(category)
-    }
-
-@Composable
-private fun FeedContent(
-    content: FeedUiState.Content,
-    onRetry: () -> Unit,
-    onAddFeed: (() -> Unit)?,
-    onShowAllItems: () -> Unit,
-    loaded: @Composable (FeedUiState.Content.Loaded) -> Unit,
-) {
-  when (content) {
-    FeedUiState.Content.Loading ->
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-          CircularProgressIndicator()
-        }
-    FeedUiState.Content.Empty -> ScrollableCenteredBox { FeedEmpty(onAddFeed = onAddFeed) }
-    is FeedUiState.Content.Error ->
-        ScrollableCenteredBox { FeedError(reason = content.reason, onRetry = onRetry) }
-    is FeedUiState.Content.Loaded -> loaded(content)
-    is FeedUiState.Content.AllRead ->
-        FeedAllRead(failedFeeds = content.failedFeeds, onShowAllItems = onShowAllItems)
-  }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FeedTopBar(
@@ -223,8 +181,10 @@ private fun FeedTopBar(
         }
       },
       actions = {
-        IconButton(
-            onClick = {
+        ReadItemsTopBarActions(
+            hasUnreadShown = hasUnreadOnTab,
+            showsReadItems = uiState.showsReadItems,
+            onMarkShownRead = {
               if (
                   pagerState == null ||
                       pagerState.restsOn(uiState.categories, uiState.selectedCategory)
@@ -232,26 +192,8 @@ private fun FeedTopBar(
                 readCallbacks.onMarkTabRead()
               }
             },
-            enabled = hasUnreadOnTab,
-        ) {
-          Icon(
-              imageVector = Icons.Outlined.DoneAll,
-              contentDescription = stringResource(R.string.cd_mark_feed_tab_read),
-          )
-        }
-        IconButton(onClick = readCallbacks.onToggleReadItems) {
-          if (uiState.showsReadItems) {
-            Icon(
-                imageVector = Icons.Outlined.Visibility,
-                contentDescription = stringResource(R.string.cd_hide_read_feed_items),
-            )
-          } else {
-            Icon(
-                imageVector = Icons.Outlined.VisibilityOff,
-                contentDescription = stringResource(R.string.cd_show_read_feed_items),
-            )
-          }
-        }
+            onToggleReadItems = readCallbacks.onToggleReadItems,
+        )
         onManageSubscriptions?.let { manage ->
           IconButton(onClick = manage) {
             Icon(
@@ -275,20 +217,6 @@ private fun FeedEmpty(onAddFeed: (() -> Unit)?) {
       Spacer(modifier = Modifier.height(16.dp))
       Button(onClick = add) { Text(stringResource(R.string.button_add_first_feed)) }
     }
-  }
-}
-
-@Composable
-private fun FeedError(reason: FeedLoadError, onRetry: () -> Unit) {
-  Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    Text(
-        text = stringResource(reason.messageRes()),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.error,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(modifier = Modifier.height(16.dp))
-    Button(onClick = onRetry) { Text(stringResource(R.string.button_retry)) }
   }
 }
 

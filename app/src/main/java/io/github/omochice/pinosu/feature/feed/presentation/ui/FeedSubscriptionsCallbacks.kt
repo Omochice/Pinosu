@@ -19,6 +19,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  *   ended
  * @property onUndoMarkAllRead Callback with the items a marking reported when the user asks to undo
  *   it
+ * @property onOpenFeed Callback with the URL of the feed the user taps, to show its timeline
  */
 data class FeedSubscriptionsCallbacks(
     val onNavigateUp: () -> Unit,
@@ -32,4 +33,5 @@ data class FeedSubscriptionsCallbacks(
     val onMarkAllRead: (feedUrl: String) -> Unit,
     val onMarkReadOutcomeShown: () -> Unit,
     val onUndoMarkAllRead: (Set<FeedItemKey>) -> Unit,
+    val onOpenFeed: (feedUrl: String) -> Unit,
 )

@@ -121,6 +121,8 @@
     <string name="cd_mark_feed_tab_read">表示中の記事をすべて既読にする</string>
     <string name="message_feed_all_read">ここにある記事はすべて読みました</string>
     <string name="button_show_all_feed_items">すべての記事を表示</string>
+    <string name="message_single_feed_empty">このフィードにはまだ記事がありません</string>
+    <string name="error_single_feed_load_failed">このフィードを読み込めませんでした</string>
     <string name="title_feed_subscriptions">購読中のフィード</string>
     <string name="cd_manage_feed_subscriptions">購読中のフィードを管理</string>
     <string name="button_add_first_feed">フィードを追加</string>

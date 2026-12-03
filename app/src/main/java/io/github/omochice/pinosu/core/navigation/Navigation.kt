@@ -29,6 +29,15 @@ sealed interface Route
  */
 @Serializable data class FeedItemReader(val feedUrl: String, val itemId: String) : Route
 
+/**
+ * Route of the timeline of one subscribed feed
+ *
+ * The title is not carried because the device keeps it, and a copy would stop following it.
+ *
+ * @property feedUrl URL of the feed, as subscribed
+ */
+@Serializable data class SingleFeedTimeline(val feedUrl: String) : Route
+
 /** License screen route */
 @Serializable object License : Route
 

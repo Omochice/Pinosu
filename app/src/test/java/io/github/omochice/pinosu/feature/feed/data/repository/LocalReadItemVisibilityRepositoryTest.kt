@@ -20,14 +20,14 @@ class LocalReadItemVisibilityRepositoryTest {
 
   @Test
   fun `read items are hidden until the user chooses otherwise`() {
-    assertFalse(repository().showsReadItems())
+    assertFalse(repository().showsReadItems.value)
   }
 
   @Test
   fun `the choice to show read items is remembered by a later run of the app`() {
     repository().setShowsReadItems(true)
 
-    assertTrue(repository().showsReadItems())
+    assertTrue(repository().showsReadItems.value)
   }
 
   @Test
@@ -35,6 +35,6 @@ class LocalReadItemVisibilityRepositoryTest {
     repository().setShowsReadItems(true)
     repository().setShowsReadItems(false)
 
-    assertFalse(repository().showsReadItems())
+    assertFalse(repository().showsReadItems.value)
   }
 }

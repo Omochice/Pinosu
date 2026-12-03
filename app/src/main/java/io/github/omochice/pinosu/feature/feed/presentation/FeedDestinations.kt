@@ -21,26 +21,30 @@ import io.github.omochice.pinosu.core.navigation.FeedItemReader
 import io.github.omochice.pinosu.core.navigation.FeedSubscriptions
 import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.PostBookmark
+import io.github.omochice.pinosu.core.navigation.SingleFeedTimeline
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultExitTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedItemReaderScreen
-import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedReadCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedScreen
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsCallbacks
 import io.github.omochice.pinosu.feature.feed.presentation.ui.FeedSubscriptionsScreen
+import io.github.omochice.pinosu.feature.feed.presentation.ui.SingleFeedTimelineScreen
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.ArticleImageViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedItemReaderViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedSubscriptionsViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.FeedViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.MarkFeedReadViewModel
+import io.github.omochice.pinosu.feature.feed.presentation.viewmodel.SingleFeedTimelineViewModel
 
 private const val KEY_TIMELINE_OUTDATED = "feed_timeline_outdated"
 
+private const val KEY_READ_ITEMS_OUTDATED = "feed_read_items_outdated"
+
 /**
- * Add the feed timeline destination and the subscribed feeds and item reader destinations opened
- * from it
+ * Add the feed timeline destination and the subscribed feeds, single feed timeline, and item reader
+ * destinations opened from it
  *
  * The login state is passed as functions because the navigation graph outlives a single
  * composition, so a plain value would go stale.
@@ -84,6 +88,21 @@ fun NavGraphBuilder.feedDestinations(
     )
   }
 
+  composable<SingleFeedTimeline>(
+      enterTransition = { defaultEnterTransition },
+      exitTransition = { defaultExitTransition },
+      popEnterTransition = { defaultPopEnterTransition },
+      popExitTransition = { defaultPopExitTransition },
+  ) { backStackEntry ->
+    SingleFeedTimelineDestination(
+        navController = navController,
+        backStackEntry = backStackEntry,
+        route = backStackEntry.toRoute<SingleFeedTimeline>(),
+        isLoggedIn = isLoggedIn(),
+        isReadOnly = isReadOnly(),
+    )
+  }
+
   composable<FeedItemReader>(
       enterTransition = { defaultEnterTransition },
       exitTransition = { defaultExitTransition },
@@ -109,12 +128,16 @@ private fun FeedTimelineDestination(
     onOpenDrawer: () -> Unit,
 ) {
   val feedViewModel: FeedViewModel = hiltViewModel()
-  val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
+  val feedUiState by feedViewModel.timeline.uiState.collectAsStateWithLifecycle()
   val articleImageViewModel: ArticleImageViewModel = hiltViewModel()
   val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
   val isTimelineOutdated by
       backStackEntry.savedStateHandle
           .getStateFlow(KEY_TIMELINE_OUTDATED, false)
+          .collectAsStateWithLifecycle()
+  val areReadItemsOutdated by
+      backStackEntry.savedStateHandle
+          .getStateFlow(KEY_READ_ITEMS_OUTDATED, false)
           .collectAsStateWithLifecycle()
 
   LaunchedEffect(isLoggedIn) {
@@ -123,41 +146,31 @@ private fun FeedTimelineDestination(
     }
   }
 
-  LaunchedEffect(isTimelineOutdated) {
+  LaunchedEffect(isTimelineOutdated, areReadItemsOutdated) {
+    val handle = backStackEntry.savedStateHandle
     if (isTimelineOutdated) {
-      backStackEntry.savedStateHandle[KEY_TIMELINE_OUTDATED] = false
-      feedViewModel.reloadAfterOutsideChange()
+      handle[KEY_TIMELINE_OUTDATED] = false
+      handle[KEY_READ_ITEMS_OUTDATED] = false
+      feedViewModel.timeline.reloadAfterOutsideChange()
+    } else if (areReadItemsOutdated) {
+      handle[KEY_READ_ITEMS_OUTDATED] = false
+      feedViewModel.timeline.rereadReadItems()
     }
   }
 
-  val readCallbacks =
-      remember(feedViewModel) {
-        FeedReadCallbacks(
-            onShowReadItems = feedViewModel::showReadItems,
-            onToggleReadItems = feedViewModel::toggleReadItems,
-            onMarkRead = feedViewModel::markRead,
-            onMarkTabRead = feedViewModel::markTabRead,
-            onUndoMarkRead = feedViewModel::undoMarkRead,
-            onUndoDismissed = feedViewModel::dismissUndo,
-        )
-      }
+  val readCallbacks = remember(feedViewModel) { feedViewModel.timeline.readActions.callbacks() }
 
   FeedScreen(
       uiState = feedUiState,
-      onRefresh = feedViewModel::refresh,
+      onRefresh = feedViewModel.timeline::refresh,
       onOpenDrawer = onOpenDrawer,
       onBookmarkItem = navController::navigateToPostBookmark,
       onManageSubscriptions = {
         navController.navigate(FeedSubscriptions) { launchSingleTop = true }
       },
       isReadOnly = isReadOnly,
-      onOpenItem = { item ->
-        feedViewModel.markOpened(item)
-        navController.navigate(FeedItemReader(feedUrl = item.feedUrl, itemId = item.id)) {
-          launchSingleTop = true
-        }
-      },
-      onSelectCategory = feedViewModel::selectCategory,
+      onOpenItem = { item -> navController.openInReader(item, feedViewModel.timeline.readActions) },
+      onSelectCategory = feedViewModel.timeline::selectCategory,
       articleImages = articleImages,
       onLoadArticleImage = articleImageViewModel::load,
       readCallbacks = readCallbacks,
@@ -203,17 +216,74 @@ private fun NavController.navigateToPostBookmark(link: String, title: String) {
 }
 
 /**
- * Article images of the timeline the reader was opened from, so the reader shows the image its card
- * showed without fetching the article page again
+ * Article images kept with the feed timeline, shared by the screens opened over it so that a card
+ * or the reader shows an image looked up already without fetching the article page again
  */
 @Composable
 private fun timelineArticleImages(
     navController: NavController,
-    readerEntry: NavBackStackEntry,
+    entry: NavBackStackEntry,
 ): ArticleImageViewModel {
-  val timelineEntry =
-      remember(readerEntry) { runCatching { navController.getBackStackEntry<Feed>() }.getOrNull() }
+  val timelineEntry = remember(entry) { navController.timelineEntry() }
   return if (timelineEntry != null) hiltViewModel(timelineEntry) else hiltViewModel()
+}
+
+/** Back stack entry of the feed timeline, or null when it is not on the back stack */
+private fun NavController.timelineEntry(): NavBackStackEntry? =
+    runCatching { getBackStackEntry<Feed>() }.getOrNull()
+
+/**
+ * Tell the feed timeline, if it is on the back stack, what another screen changed
+ *
+ * @param key [KEY_TIMELINE_OUTDATED] when the feeds it shows changed, which it fetches again, or
+ *   [KEY_READ_ITEMS_OUTDATED] when only the read items changed, which it reads again
+ */
+private fun NavController.markTimelineOutdated(key: String) {
+  timelineEntry()?.savedStateHandle?.set(key, true)
+}
+
+@Composable
+private fun SingleFeedTimelineDestination(
+    navController: NavController,
+    backStackEntry: NavBackStackEntry,
+    route: SingleFeedTimeline,
+    isLoggedIn: Boolean,
+    isReadOnly: Boolean,
+) {
+  val viewModel =
+      hiltViewModel<SingleFeedTimelineViewModel, SingleFeedTimelineViewModel.Factory> { factory ->
+        factory.create(route)
+      }
+  val uiState by viewModel.timeline.uiState.collectAsStateWithLifecycle()
+  val title by viewModel.title.collectAsStateWithLifecycle()
+  val hasChangedReadItems by viewModel.hasChangedReadItems.collectAsStateWithLifecycle()
+  val articleImageViewModel = timelineArticleImages(navController, backStackEntry)
+  val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
+
+  LaunchedEffect(isLoggedIn) {
+    if (!isLoggedIn) {
+      navController.navigate(Login) { popUpTo<SingleFeedTimeline> { inclusive = true } }
+    }
+  }
+
+  LaunchedEffect(hasChangedReadItems) {
+    if (hasChangedReadItems) navController.markTimelineOutdated(KEY_READ_ITEMS_OUTDATED)
+  }
+
+  val readCallbacks = remember(viewModel) { viewModel.timeline.readActions.callbacks() }
+
+  SingleFeedTimelineScreen(
+      title = title,
+      uiState = uiState,
+      onRefresh = viewModel.timeline::refresh,
+      onNavigateUp = { navController.navigateUp() },
+      onBookmarkItem = navController::navigateToPostBookmark,
+      isReadOnly = isReadOnly,
+      onOpenItem = { item -> navController.openInReader(item, viewModel.timeline.readActions) },
+      articleImages = articleImages,
+      onLoadArticleImage = articleImageViewModel::load,
+      readCallbacks = readCallbacks,
+  )
 }
 
 @Composable
@@ -246,6 +316,11 @@ private fun FeedSubscriptionsDestination(
             onMarkAllRead = markFeedReadViewModel::markAllRead,
             onMarkReadOutcomeShown = markFeedReadViewModel::dismissOutcome,
             onUndoMarkAllRead = markFeedReadViewModel::undo,
+            onOpenFeed = { feedUrl ->
+              navController.navigate(SingleFeedTimeline(feedUrl = feedUrl)) {
+                launchSingleTop = true
+              }
+            },
         )
       }
 
@@ -261,10 +336,12 @@ private fun FeedSubscriptionsDestination(
     }
   }
 
-  val isTimelineOutdated = uiState.hasPublished || markReadState.hasChangedReadItems
-  LaunchedEffect(isTimelineOutdated) {
-    if (isTimelineOutdated) {
-      navController.previousBackStackEntry?.savedStateHandle?.set(KEY_TIMELINE_OUTDATED, true)
+  LaunchedEffect(uiState.hasPublished) {
+    if (uiState.hasPublished) navController.markTimelineOutdated(KEY_TIMELINE_OUTDATED)
+  }
+  LaunchedEffect(markReadState.hasChangedReadItems) {
+    if (markReadState.hasChangedReadItems) {
+      navController.markTimelineOutdated(KEY_READ_ITEMS_OUTDATED)
     }
   }
 

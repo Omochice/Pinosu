@@ -53,82 +53,82 @@ class FeedViewModelReadElsewhereTest {
   }
 
   /** A view model whose timeline of three unread items has loaded, after which [ITEM] was read */
-  private suspend fun TestScope.viewModelUnawareOfItemRead(): FeedViewModel {
-    val viewModel =
+  private suspend fun TestScope.timelineUnawareOfItemRead(): ScreenTimeline {
+    val timeline =
         FeedViewModel(
-            loadFeedTimeline,
-            loadedItems,
-            readItems,
-            readItemVisibility,
-            observeDisplayMode,
-        )
+                loadFeedTimeline,
+                loadedItems,
+                ReadItemStores(readItems, readItemVisibility),
+                observeDisplayMode,
+            )
+            .timeline
     advanceUntilIdle()
     readItems.markRead(setOf(ITEM.key))
-    return viewModel
+    return timeline
   }
 
-  private fun shownIn(viewModel: FeedViewModel): List<FeedItem> =
-      (viewModel.uiState.value.contentIn(null) as FeedUiState.Content.Loaded).items
+  private fun shownIn(timeline: ScreenTimeline): List<FeedItem> =
+      (timeline.uiState.value.contentIn(null) as FeedUiState.Content.Loaded).items
 
-  private suspend fun assertItemStaysRead(viewModel: FeedViewModel) {
+  private suspend fun assertItemStaysRead(timeline: ScreenTimeline) {
     assertEquals(setOf(ITEM.key), readItems.readItems(), "read before the marking")
-    assertEquals(setOf(ITEM.key), viewModel.uiState.value.readItems)
-    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(viewModel))
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
+    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test
   fun `undoing a tab marking leaves the item read and hidden`() = runTest {
-    val viewModel = viewModelUnawareOfItemRead()
+    val timeline = timelineUnawareOfItemRead()
 
-    viewModel.markTabRead()
+    timeline.readActions.markTabRead()
     advanceUntilIdle()
-    viewModel.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
     advanceUntilIdle()
 
-    assertItemStaysRead(viewModel)
+    assertItemStaysRead(timeline)
   }
 
   @Test
   fun `undoing the marking of the item leaves it read and hidden`() = runTest {
-    val viewModel = viewModelUnawareOfItemRead()
+    val timeline = timelineUnawareOfItemRead()
 
-    viewModel.markRead(ITEM)
+    timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
-    viewModel.undoMarkRead(setOf(ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(ITEM.key))
     advanceUntilIdle()
 
-    assertItemStaysRead(viewModel)
+    assertItemStaysRead(timeline)
   }
 
   @Test
   fun `an undo tapped before a tab marking is stored leaves the item read and hidden`() = runTest {
-    val viewModel = viewModelUnawareOfItemRead()
+    val timeline = timelineUnawareOfItemRead()
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
-    viewModel.markTabRead()
+    timeline.readActions.markTabRead()
     runCurrent()
 
-    viewModel.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
+    timeline.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key))
     stored.complete(Unit)
     advanceUntilIdle()
 
-    assertItemStaysRead(viewModel)
+    assertItemStaysRead(timeline)
   }
 
   @Test
   fun `an undo tapped before the marking of the item is stored leaves it read and hidden`() =
       runTest {
-        val viewModel = viewModelUnawareOfItemRead()
+        val timeline = timelineUnawareOfItemRead()
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
-        viewModel.markRead(ITEM)
+        timeline.readActions.markRead(ITEM)
         runCurrent()
 
-        viewModel.undoMarkRead(setOf(ITEM.key))
+        timeline.readActions.undoMarkRead(setOf(ITEM.key))
         stored.complete(Unit)
         advanceUntilIdle()
 
-        assertItemStaysRead(viewModel)
+        assertItemStaysRead(timeline)
       }
 
   private companion object {
