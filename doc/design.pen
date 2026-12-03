@@ -3701,6 +3701,27 @@
             },
             {
               "type": "frame",
+              "id": "N7pUlB",
+              "name": "MarkAllReadButton",
+              "width": 48,
+              "height": 48,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "o3YF7W",
+                  "name": "markAllReadIcon",
+                  "width": 24,
+                  "height": 24,
+                  "icon": "check-check",
+                  "library": "lucide",
+                  "fill": "$OnSurfaceVariant"
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "kKUu7",
               "name": "ReadToggleButton",
               "width": 48,
@@ -4250,6 +4271,9 @@
           "x": 0,
           "y": 0,
           "descendants": {
+            "o3YF7W": {
+              "fill": "#1C1B1F61"
+            },
             "WUCjw": {
               "icon": "eye-off"
             }
@@ -4330,6 +4354,9 @@
           "x": 0,
           "y": 0,
           "descendants": {
+            "o3YF7W": {
+              "fill": "#1C1B1F61"
+            },
             "WUCjw": {
               "icon": "eye-off"
             },
