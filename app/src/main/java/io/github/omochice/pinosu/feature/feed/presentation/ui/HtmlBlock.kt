@@ -39,7 +39,8 @@ internal data class ImageBlock(val url: String, val alt: String) : HtmlBlock<Not
 /**
  * Block of an HTML body that is laid out as preformatted text, such as code
  *
- * @property text Plain text with its line breaks and indentation as written
+ * @property text Plain text with its line breaks and indentation as written, and tabs expanded to
+ *   spaces
  */
 internal data class PreformattedBlock(val text: String) : HtmlBlock<Nothing> {
   override fun <R> map(transform: (Nothing) -> R): PreformattedBlock = this
@@ -49,6 +50,7 @@ private const val DIV = "div"
 private const val TABLE = "table"
 private const val IMAGE = "img"
 private const val PRE = "pre"
+private const val TAB_WIDTH = 4
 private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 private val BLOCK_TAGS = HEADING_TAGS + setOf("p", "ul", "ol", "dl", "blockquote", PRE, DIV, TABLE)
 
@@ -119,7 +121,24 @@ private fun addTable(table: Element, blocks: MutableList<HtmlBlock<String>>) {
 private fun addPreformatted(pre: Element, blocks: MutableList<HtmlBlock<String>>) {
   val lines = pre.wholeText().lines().dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
   if (lines.isNotEmpty()) {
-    blocks += PreformattedBlock(lines.joinToString("\n"))
+    blocks += PreformattedBlock(lines.joinToString("\n") { it.expandTabs() })
+  }
+}
+
+/**
+ * Tabs are expanded here because Android lays out a tab as a fixed 20 pixels, narrower than one
+ * character of a monospace font.
+ *
+ * Stops of four columns are used rather than the eight of browsers, so that indented code fits more
+ * of a phone screen.
+ */
+private fun String.expandTabs(): String = buildString {
+  this@expandTabs.forEach { char ->
+    if (char == '\t') {
+      repeat(TAB_WIDTH - length % TAB_WIDTH) { append(' ') }
+    } else {
+      append(char)
+    }
   }
 }
 
