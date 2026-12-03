@@ -45,7 +45,8 @@ internal val ArticleBlockShape = RoundedCornerShape(8.dp)
  * @param html HTML to render, already reduced to text formatting, tables, and images
  * @param onOpenLink Callback with the URL of a link that is tapped
  * @param modifier Modifier for the blocks
- * @param style Style of the text outside headings, including table captions and cells
+ * @param style Style of the text outside headings, including table captions and cells, and of code
+ *   blocks in a monospace font instead of its own
  * @param headingStyle Style of headings, which are additionally enlarged and bolded by the HTML
  * @param omittedImageUrl URL of an image already shown next to the blocks, left out of them so that
  *   it is not shown twice unless nothing else would be left, or null to leave out none
@@ -86,7 +87,7 @@ fun HtmlText(
             Text(text = block.content, style = if (block.isHeading) headingStyle else style)
         is TableBlock -> ArticleTable(table = block.table, style = style)
         is ImageBlock -> ArticleImage(image = block)
-        is PreformattedBlock -> Text(text = block.text, style = style)
+        is PreformattedBlock -> ArticleCodeBlock(text = block.text, style = style)
       }
     }
   }
