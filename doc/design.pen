@@ -4893,11 +4893,11 @@
                     {
                       "type": "text",
                       "id": "e6OcL",
-                      "name": "url",
+                      "name": "headline",
                       "fill": "$OnSurface",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "https://blog.example/feed",
+                      "content": "Nostr Blog",
                       "fontFamily": "Inter",
                       "fontSize": 16,
                       "fontWeight": "normal"
@@ -5011,11 +5011,11 @@
                     {
                       "type": "text",
                       "id": "fC672",
-                      "name": "url",
+                      "name": "headline",
                       "fill": "$OnSurface",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "https://kotlinlang.org/feed.xml",
+                      "content": "Kotlin Blog",
                       "fontFamily": "Inter",
                       "fontSize": 16,
                       "fontWeight": "normal"
@@ -5129,11 +5129,11 @@
                     {
                       "type": "text",
                       "id": "dJ5Su",
-                      "name": "url",
+                      "name": "headline",
                       "fill": "$OnSurface",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "https://news.example/atom.xml",
+                      "content": "Example News",
                       "fontFamily": "Inter",
                       "fontSize": 16,
                       "fontWeight": "normal"
@@ -5250,11 +5250,11 @@
                     {
                       "type": "text",
                       "id": "epiGm",
-                      "name": "url",
+                      "name": "headline",
                       "fill": "$OnSurface",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "https://relay-news.example/rss",
+                      "content": "Relay News",
                       "fontFamily": "Inter",
                       "fontSize": 16,
                       "fontWeight": "normal"
@@ -5346,7 +5346,7 @@
             {
               "type": "frame",
               "id": "No28N",
-              "name": "FeedRow 5 (long URL)",
+              "name": "FeedRow 5 (name not yet known)",
               "width": "fill_container",
               "gap": 8,
               "padding": [
@@ -5368,7 +5368,7 @@
                     {
                       "type": "text",
                       "id": "IfAAT",
-                      "name": "url",
+                      "name": "headline",
                       "fill": "$OnSurface",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
