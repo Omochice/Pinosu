@@ -36,13 +36,17 @@ import coil3.compose.AsyncImage
 private val GapBeforeHeading = 28.dp
 private val GapBetweenBlocks = 16.dp
 
+/** Shape of the blocks of an article that stand out from its text, such as images */
+internal val ArticleBlockShape = RoundedCornerShape(8.dp)
+
 /**
  * Text and images rendered from HTML as spaced blocks, with tappable links
  *
  * @param html HTML to render, already reduced to text formatting, tables, and images
  * @param onOpenLink Callback with the URL of a link that is tapped
  * @param modifier Modifier for the blocks
- * @param style Style of the text outside headings, including table captions and cells
+ * @param style Style of the text outside headings, including table captions and cells, and of code
+ *   blocks in a monospace font instead of its own
  * @param headingStyle Style of headings, which are additionally enlarged and bolded by the HTML
  * @param omittedImageUrl URL of an image already shown next to the blocks, left out of them so that
  *   it is not shown twice unless nothing else would be left, or null to leave out none
@@ -83,6 +87,7 @@ fun HtmlText(
             Text(text = block.content, style = if (block.isHeading) headingStyle else style)
         is TableBlock -> ArticleTable(table = block.table, style = style)
         is ImageBlock -> ArticleImage(image = block)
+        is PreformattedBlock -> ArticleCodeBlock(text = block.text, style = style)
       }
     }
   }
@@ -100,7 +105,7 @@ private fun ArticleImage(image: ImageBlock) {
       modifier =
           Modifier.fillMaxWidth()
               .then(if (ratio == null) Modifier else Modifier.aspectRatio(ratio))
-              .clip(RoundedCornerShape(8.dp)),
+              .clip(ArticleBlockShape),
       alignment = Alignment.CenterStart,
       contentScale = if (ratio == null) ContentScale.Inside else ContentScale.Fit,
       onSuccess = { aspectRatio = articleImageAspectRatio(it.painter.intrinsicSize) },

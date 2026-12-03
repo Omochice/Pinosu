@@ -36,12 +36,23 @@ internal data class ImageBlock(val url: String, val alt: String) : HtmlBlock<Not
   override fun <R> map(transform: (Nothing) -> R): ImageBlock = this
 }
 
+/**
+ * Block of an HTML body that is laid out as preformatted text, such as code
+ *
+ * @property text Plain text with its line breaks and indentation as written, and tabs expanded to
+ *   spaces
+ */
+internal data class PreformattedBlock(val text: String) : HtmlBlock<Nothing> {
+  override fun <R> map(transform: (Nothing) -> R): PreformattedBlock = this
+}
+
 private const val DIV = "div"
 private const val TABLE = "table"
 private const val IMAGE = "img"
+private const val PRE = "pre"
+private const val TAB_WIDTH = 4
 private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
-private val BLOCK_TAGS =
-    HEADING_TAGS + setOf("p", "ul", "ol", "dl", "blockquote", "pre", DIV, TABLE)
+private val BLOCK_TAGS = HEADING_TAGS + setOf("p", "ul", "ol", "dl", "blockquote", PRE, DIV, TABLE)
 
 /**
  * Split HTML into its block-level parts
@@ -49,11 +60,15 @@ private val BLOCK_TAGS =
  * An image outside a table cell becomes a block of its own, which splits the text around it out of
  * the element that held both, at the cost of that element, such as a heading or a link.
  *
+ * Inline `code` outside `pre` is handed on as `tt`, because `AnnotatedString.fromHtml` sets only
+ * the latter in a monospace font.
+ *
  * @return The blocks with text or an image, in document order
  */
 internal fun splitHtmlBlocks(html: String): List<HtmlBlock<String>> {
   val document = Jsoup.parseBodyFragment(html)
   document.outputSettings().prettyPrint(false)
+  document.select("code").filter { it.closest(PRE) == null }.forEach { it.tagName("tt") }
   return buildList { collectBlocks(document.body(), this) }
 }
 
@@ -86,6 +101,7 @@ private fun addBlock(
     element.normalName() == IMAGE -> blocks += ImageBlock(element.attr("src"), element.attr("alt"))
     element.normalName() == TABLE -> addTable(element, blocks)
     holdsImage -> collectBlocks(element, blocks)
+    element.normalName() == PRE -> addPreformatted(element, blocks)
     element.normalName() == DIV && element.children().any { it.normalName() in BLOCK_TAGS } ->
         collectBlocks(element, blocks)
     element.hasText() ->
@@ -99,6 +115,34 @@ private fun addTable(table: Element, blocks: MutableList<HtmlBlock<String>>) {
   when {
     soleCell != null -> collectBlocks(soleCell, blocks)
     table.hasText() -> blocks += TableBlock(parseHtmlTable(table))
+  }
+}
+
+/**
+ * Blank lines that `<pre>` is often written with around its text are dropped line by line rather
+ * than trimmed off, because trimming would also take the indentation of the first line.
+ */
+private fun addPreformatted(pre: Element, blocks: MutableList<HtmlBlock<String>>) {
+  val lines = pre.wholeText().lines().dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
+  if (lines.isNotEmpty()) {
+    blocks += PreformattedBlock(lines.joinToString("\n") { it.expandTabs() })
+  }
+}
+
+/**
+ * Tabs are expanded here because Android lays out a tab as a fixed 20 pixels, narrower than one
+ * character of a monospace font.
+ *
+ * Stops of four columns are used rather than the eight of browsers, so that indented code fits more
+ * of a phone screen.
+ */
+private fun String.expandTabs(): String = buildString {
+  this@expandTabs.forEach { char ->
+    if (char == '\t') {
+      repeat(TAB_WIDTH - length % TAB_WIDTH) { append(' ') }
+    } else {
+      append(char)
+    }
   }
 }
 
