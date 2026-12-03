@@ -91,6 +91,18 @@ class FeedItemReaderCodeBlockTest {
   }
 
   @Test
+  fun `a tab indents code as far as spaces up to the next tab stop`() {
+    setReader(codeBlockOf("\tTabbed\n    Spaced"))
+
+    val layout = layoutOf("Tabbed", substring = true)
+    val text = layout.layoutInput.text.text
+    assertEquals(
+        layout.getHorizontalPosition(text.indexOf("Spaced"), usePrimaryDirection = true),
+        layout.getHorizontalPosition(text.indexOf("Tabbed"), usePrimaryDirection = true),
+    )
+  }
+
+  @Test
   fun `a narrow code block still fills the width of the article`() {
     setReader(codeBlockOf("x = 1"))
 
@@ -146,10 +158,10 @@ class FeedItemReaderCodeBlockTest {
   private fun SemanticsNodeInteraction.scrollRange(): ScrollAxisRange =
       fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange]
 
-  private fun layoutOf(text: String): TextLayoutResult {
+  private fun layoutOf(text: String, substring: Boolean = false): TextLayoutResult {
     val layouts = mutableListOf<TextLayoutResult>()
     composeTestRule
-        .onNodeWithText(text)
+        .onNodeWithText(text, substring = substring)
         .fetchSemanticsNode()
         .config[SemanticsActions.GetTextLayoutResult]
         .action

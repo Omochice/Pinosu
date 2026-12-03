@@ -48,7 +48,7 @@ class HtmlBlockTest {
 
   @Test
   fun `preformatted text keeps its line breaks and indentation`() {
-    val code = listOf("int main(void) {", "    if (1) {", "\treturn 0;", "    }", "}")
+    val code = listOf("int main(void) {", "    if (1) {", "        return 0;", "    }", "}")
 
     val blocks = splitHtmlBlocks("<pre>${code.joinToString("\n")}</pre>")
 
@@ -81,6 +81,22 @@ class HtmlBlockTest {
 
     assertEquals(
         listOf(PreformattedBlock(listOf("    indented", "", "  next").joinToString("\n"))),
+        blocks,
+    )
+  }
+
+  @Test
+  fun `tabs in preformatted text are expanded to spaces up to the next stop of four columns`() {
+    val code = listOf("\tone", "ab\tc", "abcd\te", "\t\tf")
+
+    val blocks = splitHtmlBlocks("<pre>${code.joinToString("\n")}</pre>")
+
+    assertEquals(
+        listOf(
+            PreformattedBlock(
+                listOf("    one", "ab  c", "abcd    e", "        f").joinToString("\n")
+            )
+        ),
         blocks,
     )
   }
