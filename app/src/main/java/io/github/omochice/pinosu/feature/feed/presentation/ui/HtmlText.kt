@@ -36,6 +36,9 @@ import coil3.compose.AsyncImage
 private val GapBeforeHeading = 28.dp
 private val GapBetweenBlocks = 16.dp
 
+/** Shape of the blocks of an article that stand out from its text, such as images */
+internal val ArticleBlockShape = RoundedCornerShape(8.dp)
+
 /**
  * Text and images rendered from HTML as spaced blocks, with tappable links
  *
@@ -100,7 +103,7 @@ private fun ArticleImage(image: ImageBlock) {
       modifier =
           Modifier.fillMaxWidth()
               .then(if (ratio == null) Modifier else Modifier.aspectRatio(ratio))
-              .clip(RoundedCornerShape(8.dp)),
+              .clip(ArticleBlockShape),
       alignment = Alignment.CenterStart,
       contentScale = if (ratio == null) ContentScale.Inside else ContentScale.Fit,
       onSuccess = { aspectRatio = articleImageAspectRatio(it.painter.intrinsicSize) },
