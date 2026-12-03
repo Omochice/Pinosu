@@ -4921,6 +4921,27 @@
                   "children": [
                     {
                       "type": "frame",
+                      "id": "KdkAQ",
+                      "name": "MarkAllReadButton",
+                      "width": 48,
+                      "height": 48,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "V4Xsuw",
+                          "name": "markAllReadIcon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "check-check",
+                          "library": "lucide",
+                          "fill": "$OnSurfaceVariant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "w5FjK",
                       "name": "SetCategoryButton",
                       "width": 48,
@@ -5016,6 +5037,27 @@
                   "id": "nlYxQ",
                   "name": "actions",
                   "children": [
+                    {
+                      "type": "frame",
+                      "id": "rLxNH",
+                      "name": "MarkAllReadButton",
+                      "width": 48,
+                      "height": 48,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "dYiPb",
+                          "name": "markAllReadIcon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "check-check",
+                          "library": "lucide",
+                          "fill": "$OnSurfaceVariant"
+                        }
+                      ]
+                    },
                     {
                       "type": "frame",
                       "id": "94gQR",
@@ -5118,6 +5160,27 @@
                   "children": [
                     {
                       "type": "frame",
+                      "id": "JY3NZ",
+                      "name": "MarkAllReadButton",
+                      "width": 48,
+                      "height": 48,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "l5i35",
+                          "name": "markAllReadIcon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "check-check",
+                          "library": "lucide",
+                          "fill": "$OnSurfaceVariant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "aoblO",
                       "name": "SetCategoryButton",
                       "width": 48,
@@ -5215,6 +5278,27 @@
                   "children": [
                     {
                       "type": "frame",
+                      "id": "Y0RlOW",
+                      "name": "MarkAllReadButton",
+                      "width": 48,
+                      "height": 48,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "EZAgY",
+                          "name": "markAllReadIcon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "check-check",
+                          "library": "lucide",
+                          "fill": "$OnSurfaceVariant"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "Bvxz3",
                       "name": "SetCategoryButton",
                       "width": 48,
@@ -5288,7 +5372,7 @@
                       "fill": "$OnSurface",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "https://developer.android.example/blog/feeds/posts/default?alt=rss",
+                      "content": "https://developer.android.example…",
                       "fontFamily": "Inter",
                       "fontSize": 16,
                       "fontWeight": "normal"
@@ -5313,6 +5397,27 @@
                   "id": "UzpqO",
                   "name": "actions",
                   "children": [
+                    {
+                      "type": "frame",
+                      "id": "X49NW",
+                      "name": "MarkAllReadButton",
+                      "width": 48,
+                      "height": 48,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "JT7La",
+                          "name": "markAllReadIcon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "check-check",
+                          "library": "lucide",
+                          "fill": "$OnSurfaceVariant"
+                        }
+                      ]
+                    },
                     {
                       "type": "frame",
                       "id": "R1NF2",
@@ -5356,6 +5461,71 @@
                       ]
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "HwcW1",
+          "layoutPosition": "absolute",
+          "x": 12,
+          "y": 802,
+          "name": "Snackbar",
+          "width": 378,
+          "height": 48,
+          "fill": "#322F35",
+          "cornerRadius": 4,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#00000033",
+            "offset": {
+              "x": 0,
+              "y": 3
+            },
+            "blur": 6
+          },
+          "padding": [
+            0,
+            8,
+            0,
+            16
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "ZtPez",
+              "name": "message",
+              "fill": "#F5EFF7",
+              "content": "Marked 12 articles as read",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "G00wln",
+              "name": "UndoAction",
+              "height": 40,
+              "padding": [
+                0,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "OARUS",
+                  "name": "undoLabel",
+                  "fill": "#D0BCFF",
+                  "content": "Undo",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "500"
                 }
               ]
             }
