@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontFamily
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
@@ -81,6 +82,22 @@ class FeedItemReaderCodeBlockTest {
     setReader(codeBlockOf(code))
 
     assertEquals(FontFamily.Monospace, layoutOf(code).layoutInput.style.fontFamily)
+  }
+
+  @Test
+  fun `a code block is set smaller than the body text with tighter lines`() {
+    setReader("<p>Before the code</p>${codeBlockOf(code)}")
+
+    val body = layoutOf("Before the code").layoutInput
+    val block = layoutOf(code).layoutInput
+    assertTrue(
+        with(block.density) { block.style.fontSize.toPx() < body.style.fontSize.toPx() },
+        "font size of the code was ${block.style.fontSize}",
+    )
+    assertTrue(
+        lineSpacingOf(block) < lineSpacingOf(body),
+        "line spacing of the code was ${lineSpacingOf(block)}",
+    )
   }
 
   @Test
@@ -173,6 +190,15 @@ class FeedItemReaderCodeBlockTest {
 
   private fun SemanticsNodeInteraction.scrollRange(): ScrollAxisRange =
       fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange]
+
+  private fun lineSpacingOf(input: TextLayoutInput): Float {
+    val lineHeight = input.style.lineHeight
+    return if (lineHeight.isEm) {
+      lineHeight.value
+    } else {
+      with(input.density) { lineHeight.toPx() / input.style.fontSize.toPx() }
+    }
+  }
 
   private fun layoutOf(text: String, substring: Boolean = false): TextLayoutResult {
     val layouts = mutableListOf<TextLayoutResult>()
