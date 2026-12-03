@@ -7144,6 +7144,301 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "LlH1c",
+      "x": 4518,
+      "y": 1074,
+      "name": "SingleFeedTimelineScreen",
+      "clip": true,
+      "width": 402,
+      "height": 874,
+      "fill": "$Background",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "GIFNf",
+          "name": "StatusBar",
+          "width": "fill_container",
+          "height": 62,
+          "fill": "$Background",
+          "padding": [
+            0,
+            24
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "obnwn",
+              "name": "t3",
+              "fill": "$OnSurface",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "wKRK2",
+              "name": "si3",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "m0azCL",
+                  "name": "s3",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "signal_cellular_alt",
+                  "library": "Material Symbols Outlined",
+                  "fill": "$OnSurface"
+                },
+                {
+                  "type": "icon",
+                  "id": "eZVhA",
+                  "name": "w3",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "wifi",
+                  "library": "Material Symbols Outlined",
+                  "fill": "$OnSurface"
+                },
+                {
+                  "type": "icon",
+                  "id": "dUIlx",
+                  "name": "b3",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "battery_full",
+                  "library": "Material Symbols Outlined",
+                  "fill": "$OnSurface"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "QyeeJ",
+          "name": "TopAppBar",
+          "width": "fill_container",
+          "height": 56,
+          "gap": 4,
+          "padding": [
+            0,
+            4
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "VaAT1",
+              "name": "backBtn",
+              "width": 48,
+              "height": 48,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "z7AcUB",
+                  "name": "backIcon",
+                  "width": 24,
+                  "height": 24,
+                  "icon": "arrow-left",
+                  "library": "lucide",
+                  "fill": "$OnSurface"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "hCSTR",
+              "name": "titleText",
+              "fill": "$OnSurface",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Nostr Blog",
+              "fontFamily": "Inter",
+              "fontSize": 20,
+              "fontWeight": "500"
+            },
+            {
+              "type": "frame",
+              "id": "iqkhA",
+              "name": "MarkAllReadButton",
+              "width": 48,
+              "height": 48,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "tarG4",
+                  "name": "markAllReadIcon",
+                  "width": 24,
+                  "height": 24,
+                  "icon": "check-check",
+                  "library": "lucide",
+                  "fill": "$OnSurfaceVariant"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "u612h",
+              "name": "ReadToggleButton",
+              "width": 48,
+              "height": 48,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "rJE1H",
+                  "name": "readToggleIcon",
+                  "width": 24,
+                  "height": 24,
+                  "icon": "eye",
+                  "library": "lucide",
+                  "fill": "$OnSurfaceVariant"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "C5vKX",
+          "name": "FeedList",
+          "clip": true,
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": 8,
+          "padding": 16,
+          "children": [
+            {
+              "id": "j6SLxQ",
+              "type": "ref",
+              "ref": "InTBM",
+              "name": "FeedCard 1 (unread)",
+              "width": "fill_container",
+              "x": 16,
+              "y": 16,
+              "descendants": {
+                "gk9oS": {
+                  "fill": "#D0BCFF"
+                },
+                "CICQS": {
+                  "enabled": false
+                },
+                "pYC2z": {
+                  "content": "Reading feeds on Nostr"
+                },
+                "PtZRs": {
+                  "content": "Nostr Blog · 2026-11-29 14:30"
+                }
+              }
+            },
+            {
+              "id": "st4ql",
+              "type": "ref",
+              "ref": "InTBM",
+              "name": "FeedCard 2 (read)",
+              "width": "fill_container",
+              "x": 16,
+              "y": 152,
+              "descendants": {
+                "gk9oS": {
+                  "fill": "#C8BFD6",
+                  "opacity": 0.5
+                },
+                "CICQS": {
+                  "enabled": false
+                },
+                "yqmL3": {
+                  "opacity": 0.5
+                },
+                "pYC2z": {
+                  "content": "Relays explained in five minutes"
+                },
+                "PtZRs": {
+                  "content": "Nostr Blog · 2026-11-28 11:02"
+                },
+                "K87hF": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "id": "ancfU",
+              "type": "ref",
+              "ref": "InTBM",
+              "name": "FeedCard 3 (unread)",
+              "width": "fill_container",
+              "x": 16,
+              "y": 288,
+              "descendants": {
+                "pYC2z": {
+                  "content": "A short history of NIP-65"
+                },
+                "PtZRs": {
+                  "content": "Nostr Blog · 2026-11-28 08:15"
+                }
+              }
+            },
+            {
+              "id": "m4DKy",
+              "type": "ref",
+              "ref": "InTBM",
+              "name": "FeedCard 4 (read)",
+              "width": "fill_container",
+              "x": 16,
+              "y": 424,
+              "descendants": {
+                "gk9oS": {
+                  "opacity": 0.5
+                },
+                "yqmL3": {
+                  "opacity": 0.5
+                },
+                "pYC2z": {
+                  "content": "What changed in the November release"
+                },
+                "PtZRs": {
+                  "content": "Nostr Blog · 2026-11-27 23:10"
+                },
+                "K87hF": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "id": "h8e9FH",
+              "type": "ref",
+              "ref": "InTBM",
+              "name": "FeedCard 5 (unread)",
+              "width": "fill_container",
+              "x": 16,
+              "y": 560,
+              "descendants": {
+                "pYC2z": {
+                  "content": "Why we moved our blog to Atom"
+                },
+                "PtZRs": {
+                  "content": "Nostr Blog · 2026-11-27 21:40"
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
