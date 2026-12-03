@@ -60,11 +60,15 @@ private val BLOCK_TAGS = HEADING_TAGS + setOf("p", "ul", "ol", "dl", "blockquote
  * An image outside a table cell becomes a block of its own, which splits the text around it out of
  * the element that held both, at the cost of that element, such as a heading or a link.
  *
+ * Inline `code` outside `pre` is handed on as `tt`, because `AnnotatedString.fromHtml` sets only
+ * the latter in a monospace font.
+ *
  * @return The blocks with text or an image, in document order
  */
 internal fun splitHtmlBlocks(html: String): List<HtmlBlock<String>> {
   val document = Jsoup.parseBodyFragment(html)
   document.outputSettings().prettyPrint(false)
+  document.select("code").filter { it.closest(PRE) == null }.forEach { it.tagName("tt") }
   return buildList { collectBlocks(document.body(), this) }
 }
 
