@@ -36,13 +36,74 @@ class HtmlBlockTest {
 
     assertEquals(
         listOf(
-            "<p>One</p>",
-            "<ul><li>A</li><li>B</li></ul>",
-            "<blockquote>Quote</blockquote>",
-            "<pre>code  here</pre>",
-            "<ol><li>C</li></ol>",
+            TextBlock("<p>One</p>", false),
+            TextBlock("<ul><li>A</li><li>B</li></ul>", false),
+            TextBlock("<blockquote>Quote</blockquote>", false),
+            PreformattedBlock("code  here"),
+            TextBlock("<ol><li>C</li></ol>", false),
         ),
-        blocks.map { (it as TextBlock).content },
+        blocks,
+    )
+  }
+
+  @Test
+  fun `preformatted text keeps its line breaks and indentation`() {
+    val code = listOf("int main(void) {", "    if (1) {", "\treturn 0;", "    }", "}")
+
+    val blocks = splitHtmlBlocks("<pre>${code.joinToString("\n")}</pre>")
+
+    assertEquals(listOf(PreformattedBlock(code.joinToString("\n"))), blocks)
+  }
+
+  @Test
+  fun `markup inside preformatted text such as code and highlighting is reduced to its text`() {
+    val blocks =
+        splitHtmlBlocks(
+            """<pre><code><span class="k">int</span> <b>x</b> = <span>1</span>;</code></pre>"""
+        )
+
+    assertEquals(listOf(PreformattedBlock("int x = 1;")), blocks)
+  }
+
+  @Test
+  fun `entities in preformatted text are decoded`() {
+    val blocks =
+        splitHtmlBlocks("<pre><code>#include &lt;windows.h&gt; &amp;&amp; &quot;</code></pre>")
+
+    assertEquals(listOf(PreformattedBlock("#include <windows.h> && \"")), blocks)
+  }
+
+  @Test
+  fun `blank lines around preformatted text are dropped while the indentation of its first line is kept`() {
+    val html = listOf("<pre><code>", "", "    indented", "", "  next", "  </code></pre>")
+
+    val blocks = splitHtmlBlocks(html.joinToString("\n"))
+
+    assertEquals(
+        listOf(PreformattedBlock(listOf("    indented", "", "  next").joinToString("\n"))),
+        blocks,
+    )
+  }
+
+  @Test
+  fun `blank preformatted text is dropped`() {
+    val blocks = splitHtmlBlocks("<pre> \n\t </pre><pre><code></code></pre><p>Kept</p>")
+
+    assertEquals(listOf(TextBlock("<p>Kept</p>", false)), blocks)
+  }
+
+  @Test
+  fun `preformatted text in a div keeps its place among the blocks beside it`() {
+    val blocks = splitHtmlBlocks("<div><p>Before</p><pre>code</pre><h2>After</h2>tail</div>")
+
+    assertEquals(
+        listOf(
+            TextBlock("<p>Before</p>", false),
+            PreformattedBlock("code"),
+            TextBlock("<h2>After</h2>", true),
+            TextBlock("tail", false),
+        ),
+        blocks,
     )
   }
 
