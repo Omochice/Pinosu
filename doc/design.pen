@@ -4735,6 +4735,29 @@
                       "fontWeight": "normal"
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "O9IXx9",
+                  "name": "CodeBlock",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "$SurfaceVariant",
+                  "cornerRadius": 8,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WDVEh",
+                      "name": "code",
+                      "fill": "$OnSurface",
+                      "content": "fun subscribe(url: String) {\n    val feed = discover(url)\n    relay.publish(feed.toEvent(), timeoutMillis = 5_000)\n}",
+                      "lineHeight": 1.45,
+                      "fontFamily": "Roboto Mono",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
                 }
               ]
             }
