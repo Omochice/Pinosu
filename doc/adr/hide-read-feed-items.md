@@ -8,6 +8,8 @@ Accepted
 
 Amends [RSS Feed Subscription Storage and Unread Determination](rss-feed-subscription-and-unread.md)
 
+Amended by [Keeping a Feed Item Marked Read in Place](keep-feed-item-marked-read-in-place.md)
+
 ## Context
 
 The feed timeline shows every item of every subscribed feed each time it loads, whether or not the user has already read it.
