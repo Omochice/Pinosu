@@ -64,7 +64,9 @@ internal class FeedReadActions(
       )
     }
     markingOnOffer =
-        readItemWrites.markRead(setOf(item.key)) { found -> uiState.update { it.foundRead(found) } }
+        readItemWrites.markRead(setOf(item.key)) { found ->
+          uiState.update { it.foundReadHidden(found) }
+        }
     onChanged()
   }
 
@@ -88,7 +90,7 @@ internal class FeedReadActions(
       )
     }
     markingOnOffer =
-        readItemWrites.markRead(items) { found -> uiState.update { it.foundRead(found) } }
+        readItemWrites.markRead(items) { found -> uiState.update { it.foundReadHidden(found) } }
     onChanged()
   }
 
