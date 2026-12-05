@@ -71,12 +71,12 @@ class FeedViewModelReadTimingTest {
       (timeline.uiState.value.contentIn(null) as FeedUiState.Content.Loaded).items
 
   @Test
-  fun `an item marked read leaves the timeline at the tap`() = runTest {
+  fun `an item marked read is shown as read at the tap`() = runTest {
     val timeline = loadedTimeline()
 
     timeline.readActions.markRead(ITEM)
 
-    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
+    assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
     assertEquals(setOf(ITEM.key), timeline.uiState.value.undoableRead)
   }
 
@@ -90,29 +90,28 @@ class FeedViewModelReadTimingTest {
   }
 
   @Test
-  fun `an item marked read leaves the timeline while an earlier marking is being stored`() =
-      runTest {
-        val timeline = loadedTimeline()
-        val stored = CompletableDeferred<Unit>()
-        readItems.beforeStoring = stored
-        timeline.readActions.markRead(ITEM)
-        runCurrent()
+  fun `an item marked read is shown as read while an earlier marking is being stored`() = runTest {
+    val timeline = loadedTimeline()
+    val stored = CompletableDeferred<Unit>()
+    readItems.beforeStoring = stored
+    timeline.readActions.markRead(ITEM)
+    runCurrent()
 
-        timeline.readActions.markRead(OTHER_ITEM)
+    timeline.readActions.markRead(OTHER_ITEM)
 
-        assertEquals(listOf(THIRD_ITEM), shownIn(timeline))
-        assertEquals(setOf(OTHER_ITEM.key), timeline.uiState.value.undoableRead)
-        assertEquals(emptySet(), readItems.readItems(), "nothing is stored yet")
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), timeline.uiState.value.readItems)
+    assertEquals(setOf(OTHER_ITEM.key), timeline.uiState.value.undoableRead)
+    assertEquals(emptySet(), readItems.readItems(), "nothing is stored yet")
 
-        stored.complete(Unit)
-        advanceUntilIdle()
+    stored.complete(Unit)
+    advanceUntilIdle()
 
-        assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
-        assertEquals(listOf(THIRD_ITEM), shownIn(timeline))
-      }
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
+  }
 
   @Test
-  fun `an item marked read while a refresh reads the store leaves at once and stays hidden`() =
+  fun `an item marked read while a refresh reads the store is hidden once the refresh ends`() =
       runTest {
         val timeline = loadedTimeline()
         val answered = CompletableDeferred<Unit>()
@@ -122,7 +121,7 @@ class FeedViewModelReadTimingTest {
 
         timeline.readActions.markRead(ITEM)
 
-        assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
+        assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
 
         answered.complete(Unit)
         advanceUntilIdle()

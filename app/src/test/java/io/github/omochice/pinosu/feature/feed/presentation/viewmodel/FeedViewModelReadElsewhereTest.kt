@@ -73,7 +73,6 @@ class FeedViewModelReadElsewhereTest {
   private suspend fun assertItemStaysRead(timeline: ScreenTimeline) {
     assertEquals(setOf(ITEM.key), readItems.readItems(), "read before the marking")
     assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
-    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -86,10 +85,11 @@ class FeedViewModelReadElsewhereTest {
     advanceUntilIdle()
 
     assertItemStaysRead(timeline)
+    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test
-  fun `undoing the marking of the item leaves it read and hidden`() = runTest {
+  fun `undoing the marking of the item leaves it read in place`() = runTest {
     val timeline = timelineUnawareOfItemRead()
 
     timeline.readActions.markRead(ITEM)
@@ -98,6 +98,7 @@ class FeedViewModelReadElsewhereTest {
     advanceUntilIdle()
 
     assertItemStaysRead(timeline)
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -113,10 +114,11 @@ class FeedViewModelReadElsewhereTest {
     advanceUntilIdle()
 
     assertItemStaysRead(timeline)
+    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test
-  fun `an undo tapped before the marking of the item is stored leaves it read and hidden`() =
+  fun `an undo tapped before the marking of the item is stored leaves it read in place`() =
       runTest {
         val timeline = timelineUnawareOfItemRead()
         val stored = CompletableDeferred<Unit>()
@@ -129,6 +131,7 @@ class FeedViewModelReadElsewhereTest {
         advanceUntilIdle()
 
         assertItemStaysRead(timeline)
+        assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
       }
 
   private companion object {
