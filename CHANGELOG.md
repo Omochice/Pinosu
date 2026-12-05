@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/Omochice/Pinosu/compare/v1.3.0...v1.4.0) (2026-12-05)
+
+
+### Features
+
+* dim a feed item marked read in place instead of hiding it at once ([#1019](https://github.com/Omochice/Pinosu/issues/1019)) ([e5f85be](https://github.com/Omochice/Pinosu/commit/e5f85bef0d061cdf574582947029b02c983d2c3f))
+
 ## [1.3.0](https://github.com/Omochice/Pinosu/compare/v1.2.0...v1.3.0) (2026-12-03)
 
 
