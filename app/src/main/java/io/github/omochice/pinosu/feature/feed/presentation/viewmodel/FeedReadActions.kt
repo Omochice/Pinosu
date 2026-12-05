@@ -48,10 +48,11 @@ internal class FeedReadActions(
   }
 
   /**
-   * Mark an item read because the user asked for it, which takes it out of a timeline hiding read
-   * items at once, and offer to undo it
+   * Mark an item read because the user asked for it, and offer to undo it
    *
-   * Only this marking stays on offer: an earlier one can no longer be undone.
+   * The item stays where it is until the timeline next loads, as an opened item does, so that the
+   * timeline does not move under the user. Only this marking stays on offer: an earlier one can no
+   * longer be undone.
    *
    * @param item Item the user marked
    */
@@ -59,7 +60,6 @@ internal class FeedReadActions(
     uiState.update {
       it.copy(
           readItems = it.readItems + item.key,
-          hiddenItems = it.hiddenItems + item.key,
           undoableRead = setOf(item.key),
       )
     }
@@ -88,7 +88,7 @@ internal class FeedReadActions(
       )
     }
     markingOnOffer =
-        readItemWrites.markRead(items) { found -> uiState.update { it.foundRead(found) } }
+        readItemWrites.markRead(items) { found -> uiState.update { it.foundReadHidden(found) } }
     onChanged()
   }
 
