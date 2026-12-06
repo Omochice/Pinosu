@@ -1591,6 +1591,26 @@ class FeedScreenTest {
   }
 
   @Test
+  fun `the actions of a grid card sit at its end however short its text is`() {
+    val short = item.copy(id = "s", title = "Rex", feedTitle = "a", publishedAt = null)
+    val long = item.copy(id = "l", title = "A title long enough to fill two lines of a grid card")
+    composeTestRule.setContent { FeedScreen(uiState = grid(short, long), onRefresh = {}) }
+
+    val bookmarks =
+        composeTestRule.onAllNodesWithContentDescription(
+            getTestString(R.string.cd_bookmark_feed_item)
+        )
+    val shortCardEnd = composeTestRule.onNodeWithText("Rex").getBoundsInRoot().right
+    val longCardEnd = composeTestRule.onNodeWithText(long.title).getBoundsInRoot().right
+    val shortInset = shortCardEnd - bookmarks[0].getBoundsInRoot().right
+    val longInset = longCardEnd - bookmarks[1].getBoundsInRoot().right
+    assertTrue(
+        abs((shortInset - longInset).value) < 1f,
+        "bookmark action is $shortInset from the end of the short card, $longInset of the long one",
+    )
+  }
+
+  @Test
   fun `grid card shows the image above the title`() {
     composeTestRule.setContent {
       FeedScreen(
