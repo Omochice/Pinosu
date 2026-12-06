@@ -119,7 +119,7 @@ fun FeedItemGridCard(
                   .height(100.dp)
                   .dimmedWhenRead(isRead, CompositingStrategy.Auto),
       )
-      Column(modifier = Modifier.padding(12.dp)) {
+      Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
         FeedItemText(
             title = title,
             byline = feedItemByline(item),
