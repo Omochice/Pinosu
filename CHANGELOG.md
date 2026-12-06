@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/Omochice/Pinosu/compare/v1.4.0...v1.4.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* keep the actions of a feed grid card at its end when its text is short ([#1022](https://github.com/Omochice/Pinosu/issues/1022)) ([e3bc8c3](https://github.com/Omochice/Pinosu/commit/e3bc8c36bb7e2ac8e8fc66c9ebb8c513681ec58d))
+
 ## [1.4.0](https://github.com/Omochice/Pinosu/compare/v1.3.0...v1.4.0) (2026-12-05)
 
 
