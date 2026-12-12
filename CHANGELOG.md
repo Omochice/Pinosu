@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/Omochice/Pinosu/compare/v1.4.1...v1.4.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency io.coil-kt.coil3:coil-compose to v3.7.0 ([#1026](https://github.com/Omochice/Pinosu/issues/1026)) ([0bcda05](https://github.com/Omochice/Pinosu/commit/0bcda05dcb3184cbfdf744e92fba4c55ce4cab81))
+
 ## [1.4.1](https://github.com/Omochice/Pinosu/compare/v1.4.0...v1.4.1) (2026-12-06)
 
 
