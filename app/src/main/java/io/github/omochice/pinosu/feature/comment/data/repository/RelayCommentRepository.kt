@@ -13,6 +13,7 @@ import io.github.omochice.pinosu.core.relay.RelayPool
 import io.github.omochice.pinosu.feature.comment.domain.model.Comment
 import io.github.omochice.pinosu.feature.comment.domain.repository.CommentRepository
 import java.io.IOException
+import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.serialization.SerialName
@@ -42,6 +43,11 @@ private data class EventIdFilter(
  *
  * Fetches kind 1111 (NIP-22) comment events from Nostr relays and publishes new comments. Uses
  * [RelayPool] for parallel relay queries and [RelayListProvider] for relay list resolution.
+ *
+ * @param relayPool Pool for querying Nostr relays
+ * @param relayListProvider Provider for relay list used in queries
+ * @param clientTagRepository Repository for NIP-89 client tag settings
+ * @param clock Clock giving the time a new comment event is stamped with
  */
 @Singleton
 class RelayCommentRepository
@@ -50,6 +56,7 @@ constructor(
     private val relayPool: RelayPool,
     private val relayListProvider: RelayListProvider,
     private val clientTagRepository: ClientTagRepository,
+    private val clock: Clock,
 ) : CommentRepository {
 
   override suspend fun getCommentsForBookmark(
@@ -117,7 +124,7 @@ constructor(
 
     return UnsignedNostrEvent(
         pubkey = hexPubkey,
-        createdAt = System.currentTimeMillis() / 1000,
+        createdAt = clock.instant().epochSecond,
         kind = Nip22.KIND_COMMENT,
         tags = tags,
         content = content,
