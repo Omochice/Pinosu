@@ -145,7 +145,6 @@
     <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
-    <ID>TryCatchFinallySpacing:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$}</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>
