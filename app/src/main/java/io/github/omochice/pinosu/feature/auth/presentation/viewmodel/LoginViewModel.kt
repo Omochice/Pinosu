@@ -90,11 +90,11 @@ constructor(
       val result = readOnlyLoginUseCase(npub)
 
       if (result.isSuccess) {
-        val user = result.getOrNull()
+        val user = result.getOrThrow()
 
         fetchRelayListIfNeeded(user)
 
-        _mainUiState.value = MainUiState(userPubkey = user?.pubkey?.npub, isReadOnly = true)
+        _mainUiState.value = MainUiState(userPubkey = user.pubkey.npub, isReadOnly = true)
         _uiState.value = LoginUiState.Success
       } else {
         val error = result.exceptionOrNull()
@@ -132,11 +132,11 @@ constructor(
       val result = authRepository.processNip55Response(resultCode, data)
 
       if (result.isSuccess) {
-        val user = result.getOrNull()
+        val user = result.getOrThrow()
 
         fetchRelayListIfNeeded(user)
 
-        _mainUiState.value = MainUiState(userPubkey = user?.pubkey?.npub)
+        _mainUiState.value = MainUiState(userPubkey = user.pubkey.npub)
         _uiState.value = LoginUiState.Success
       } else {
         val error = result.exceptionOrNull()
@@ -163,12 +163,10 @@ constructor(
     }
   }
 
-  private suspend fun fetchRelayListIfNeeded(user: User?) {
-    user?.pubkey?.let { pubkey ->
-      val relayResult = fetchRelayListUseCase(pubkey.npub)
-      if (relayResult.isFailure) {
-        Log.w(TAG, "Failed to fetch NIP-65 relay list: ${relayResult.exceptionOrNull()?.message}")
-      }
+  private suspend fun fetchRelayListIfNeeded(user: User) {
+    val relayResult = fetchRelayListUseCase(user.pubkey.npub)
+    if (relayResult.isFailure) {
+      Log.w(TAG, "Failed to fetch NIP-65 relay list: ${relayResult.exceptionOrNull()?.message}")
     }
   }
 

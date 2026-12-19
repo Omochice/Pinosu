@@ -22,8 +22,6 @@
     <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val write: Boolean = true</ID>
     <ID>BooleanPropertyNaming:SettingsUiState.kt:SettingsUiState$val clientTagEnabled: Boolean = true</ID>
     <ID>BooleanPropertyNaming:Theme.kt:val darkTheme = when (themeMode) { ThemeMode.System -&gt; isSystemInDarkTheme() ThemeMode.Light -&gt; false ThemeMode.Dark -&gt; true }</ID>
-    <ID>CanBeNonNullable:FeedScreen.kt:pagerState: PagerState?</ID>
-    <ID>CanBeNonNullable:LoginViewModel.kt:LoginViewModel$user: User?</ID>
     <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$ </ID>
     <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$val</ID>
     <ID>ClassSignature:CachedRelayListProvider.kt:CachedRelayListProvider$)</ID>

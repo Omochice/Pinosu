@@ -85,7 +85,7 @@ fun FeedScreen(
               pagerState = pagerState,
               readCallbacks = readCallbacks,
           )
-          FeedCategoryTabs(uiState, pagerState, onSelectCategory)
+          pagerState?.let { FeedCategoryTabs(uiState, it, onSelectCategory) }
         }
       },
   ) {
@@ -117,17 +117,15 @@ fun FeedScreen(
 @Composable
 private fun FeedCategoryTabs(
     uiState: FeedUiState,
-    pagerState: PagerState?,
+    pagerState: PagerState,
     onSelectCategory: (String?) -> Unit,
 ) {
-  pagerState?.let {
-    FeedCategoryTabRow(
-        categories = uiState.categories,
-        selectedCategory = uiState.selectedCategory,
-        pagerState = it,
-        onSelect = onSelectCategory,
-    )
-  }
+  FeedCategoryTabRow(
+      categories = uiState.categories,
+      selectedCategory = uiState.selectedCategory,
+      pagerState = pagerState,
+      onSelect = onSelectCategory,
+  )
 }
 
 /**
