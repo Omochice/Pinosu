@@ -118,7 +118,7 @@ nix develop
 ### Release Build
 
 - **R8 Minification and Resource Shrinking**: Enabled for release builds to reduce APK size
-- **Obfuscation**: Disabled by Quartz consumer ProGuard rules (class names preserved)
+- **Obfuscation**: Enabled; R8 renames classes and members, so a release stack trace has to be retraced with the build's mapping file
 - **ProGuard Rules**: `app/proguard-rules.pro` keeps source file names and line numbers for readable crash stack traces
 - **Retracing**: Original file names preserved (no `-renamesourcefileattribute`) to support AGP's automatic `r8-map-id` injection for mapping file retracing
 
