@@ -12,6 +12,7 @@ import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
 import io.github.omochice.pinosu.feature.auth.domain.model.User
 import io.github.omochice.pinosu.feature.auth.domain.model.error.StorageError
 import java.io.File
+import java.time.Clock
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -51,7 +52,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
             produceFile = { testFile },
         )
 
-    dataSource = LocalAuthDataSource(testDataStore)
+    dataSource = LocalAuthDataSource(testDataStore, Clock.systemUTC())
   }
 
   @AfterTest
@@ -92,7 +93,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
 
     dataSource.saveUser(user, LoginMode.Nip55Signer)
 
-    val newDataSource = LocalAuthDataSource(testDataStore)
+    val newDataSource = LocalAuthDataSource(testDataStore, Clock.systemUTC())
 
     val retrieved = newDataSource.getUser()
 
@@ -129,7 +130,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
               File(context.filesDir, "test_no_encrypt_auth_data_${System.currentTimeMillis()}.pb")
             },
         )
-    val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt)
+    val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt, Clock.systemUTC())
 
     val invalidPubkeys =
         listOf(
@@ -168,7 +169,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
               File(context.filesDir, "test_empty_pubkey_${System.currentTimeMillis()}.pb")
             },
         )
-    val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt)
+    val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt, Clock.systemUTC())
 
     testDataStoreNoEncrypt.updateData { AuthData(userPubkey = "") }
 

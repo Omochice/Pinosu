@@ -14,6 +14,7 @@ import io.github.omochice.pinosu.feature.auth.data.repository.Nip55AuthRepositor
 import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
 import io.github.omochice.pinosu.feature.auth.domain.model.User
 import java.io.File
+import java.time.Clock
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -54,7 +55,7 @@ class DataLayerIntegrationTest {
     testDataStore =
         DataStoreFactory.create(serializer = TestAuthDataSerializer(), produceFile = { testFile })
 
-    localAuthDataSource = LocalAuthDataSource(testDataStore)
+    localAuthDataSource = LocalAuthDataSource(testDataStore, Clock.systemUTC())
     nip55SignerClient = Nip55SignerClient(context)
     authRepository = Nip55AuthRepository(nip55SignerClient, localAuthDataSource)
   }
@@ -202,7 +203,7 @@ class DataLayerIntegrationTest {
     localAuthDataSource.saveUser(testUser, LoginMode.Nip55Signer)
     advanceUntilIdle()
 
-    val newLocalAuthDataSource = LocalAuthDataSource(testDataStore)
+    val newLocalAuthDataSource = LocalAuthDataSource(testDataStore, Clock.systemUTC())
     val newAuthRepository = Nip55AuthRepository(nip55SignerClient, newLocalAuthDataSource)
 
     val restoredUser = newAuthRepository.getLoginState()

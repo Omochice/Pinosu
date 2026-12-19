@@ -1,11 +1,16 @@
 package io.github.omochice.pinosu.feature.auth.data.local
 
 import androidx.datastore.core.DataStore
+import io.github.omochice.pinosu.core.model.Pubkey
 import io.github.omochice.pinosu.core.relay.RelayConfig
 import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
+import io.github.omochice.pinosu.feature.auth.domain.model.User
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,6 +30,7 @@ class LocalAuthDataSourceTest {
   private lateinit var localAuthDataSource: LocalAuthDataSource
   private lateinit var testDataStore: DataStore<AuthData>
   private lateinit var dataFlow: MutableStateFlow<AuthData>
+  private val user = User(Pubkey.parse("npub1" + "a".repeat(59))!!)
 
   @BeforeTest
   fun setup() {
@@ -42,7 +48,11 @@ class LocalAuthDataSourceTest {
     }
 
     val productionDataStore = mockk<DataStore<AuthData>>()
-    localAuthDataSource = LocalAuthDataSource(productionDataStore)
+    localAuthDataSource =
+        LocalAuthDataSource(
+            productionDataStore,
+            Clock.fixed(Instant.ofEpochMilli(NOW_MILLIS), ZoneOffset.UTC),
+        )
     localAuthDataSource.setTestDataStore(testDataStore)
   }
 
@@ -106,9 +116,6 @@ class LocalAuthDataSourceTest {
 
   @Test
   fun `saveUser with ReadOnly loginMode should persist read_only`() = runTest {
-    val pubkey = io.github.omochice.pinosu.core.model.Pubkey.parse("npub1" + "a".repeat(59))!!
-    val user = io.github.omochice.pinosu.feature.auth.domain.model.User(pubkey)
-
     localAuthDataSource.saveUser(user, LoginMode.ReadOnly)
 
     assertEquals(LoginMode.ReadOnly, dataFlow.value.loginMode)
@@ -116,13 +123,19 @@ class LocalAuthDataSourceTest {
 
   @Test
   fun `saveUser with Nip55Signer loginMode should persist nip55_signer`() = runTest {
-    val pubkey = io.github.omochice.pinosu.core.model.Pubkey.parse("npub1" + "a".repeat(59))!!
-    val user = io.github.omochice.pinosu.feature.auth.domain.model.User(pubkey)
-
     localAuthDataSource.saveUser(user, LoginMode.Nip55Signer)
 
     assertEquals(LoginMode.Nip55Signer, dataFlow.value.loginMode)
   }
+
+  @Test
+  fun `saveUser stamps createdAt and lastAccessed with the clock time in epoch milliseconds`() =
+      runTest {
+        localAuthDataSource.saveUser(user, LoginMode.Nip55Signer)
+
+        assertEquals(NOW_MILLIS, dataFlow.value.createdAt)
+        assertEquals(NOW_MILLIS, dataFlow.value.lastAccessed)
+      }
 
   @Test
   fun `getLoginMode should return stored login mode`() = runTest {
@@ -140,5 +153,9 @@ class LocalAuthDataSourceTest {
     val result = localAuthDataSource.getLoginMode()
 
     assertEquals(LoginMode.Nip55Signer, result)
+  }
+
+  private companion object {
+    const val NOW_MILLIS = 1_700_000_000_123L
   }
 }

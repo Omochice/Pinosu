@@ -9,6 +9,7 @@ import io.github.omochice.pinosu.core.model.Pubkey
 import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
 import io.github.omochice.pinosu.feature.auth.domain.model.User
 import java.io.File
+import java.time.Clock
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Ignore
@@ -35,7 +36,7 @@ class LocalAuthDataSourceSaveGetDeleteTest {
     testDataStore =
         DataStoreFactory.create(serializer = TestAuthDataSerializer(), produceFile = { testFile })
 
-    dataSource = LocalAuthDataSource(testDataStore)
+    dataSource = LocalAuthDataSource(testDataStore, Clock.systemUTC())
   }
 
   @AfterTest
