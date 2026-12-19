@@ -29,7 +29,10 @@ class LocalFeedTitleRepositoryTest {
   private val serializer = CountingSerializer()
   private val storeFile = DataStoreFile(serializer, "feed_titles.json")
 
-  @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
+  @AfterTest
+  fun tearDown() {
+    runBlocking { storeFile.delete() }
+  }
 
   private suspend fun repository() = LocalFeedTitleRepository(FeedTitleStore(storeFile.open()))
 

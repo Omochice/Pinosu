@@ -140,7 +140,6 @@
     <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenTimeoutDialogPreview</ID>
     <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenFilledPreview</ID>
     <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenLoadingPreview</ID>
-    <ID>ImplicitUnitReturnType:Nip55AuthRepository.kt:Nip55AuthRepository$override suspend fun saveRelayList</ID>
     <ID>InjectDispatcher:FeedLogoutCleanup.kt:FeedLogoutCleanup$IO</ID>
     <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
     <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>

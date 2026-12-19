@@ -30,13 +30,15 @@ class FeedLogoutCleanupTest {
   private val titleFile = DataStoreFile(FeedTitlesSerializer, "feed_titles.json")
 
   @AfterTest
-  fun tearDown() = runBlocking {
-    server.close()
-    cache.close()
-    cacheDir.deleteRecursively()
-    storeFile.delete()
-    readItemFile.delete()
-    titleFile.delete()
+  fun tearDown() {
+    runBlocking {
+      server.close()
+      cache.close()
+      cacheDir.deleteRecursively()
+      storeFile.delete()
+      readItemFile.delete()
+      titleFile.delete()
+    }
   }
 
   @Test

@@ -5,13 +5,6 @@
     <ID>FunctionExpressionBody:FakeRelayPoolTest.kt:FakeRelayPoolTest${</ID>
     <ID>FunctionExpressionBody:Nip65EventParserTest.kt:Nip65EventParserTest${</ID>
     <ID>FunctionExpressionBody:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest${</ID>
-    <ID>ImplicitUnitReturnType:ArticleImageStoreTest.kt:ArticleImageStoreTest$@AfterTest fun tearDown</ID>
-    <ID>ImplicitUnitReturnType:FeedLogoutCleanupTest.kt:FeedLogoutCleanupTest$@AfterTest fun tearDown</ID>
-    <ID>ImplicitUnitReturnType:FeedTitleStoreTest.kt:FeedTitleStoreTest$@AfterTest fun tearDown</ID>
-    <ID>ImplicitUnitReturnType:LocalFeedTitleRepositoryTest.kt:LocalFeedTitleRepositoryTest$@AfterTest fun tearDown</ID>
-    <ID>ImplicitUnitReturnType:LocalReadItemRepositoryTest.kt:LocalReadItemRepositoryTest$@AfterTest fun tearDown</ID>
-    <ID>ImplicitUnitReturnType:OgpArticleImageRepositoryTest.kt:OgpArticleImageRepositoryTest$@AfterTest fun tearDown</ID>
-    <ID>ImplicitUnitReturnType:ReadItemStoreTest.kt:ReadItemStoreTest$@AfterTest fun tearDown</ID>
     <ID>InjectDispatcher:DataStoreFile.kt:DataStoreFile$IO</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>

@@ -26,7 +26,10 @@ class FeedTitleStoreTest {
 
   private val storeFile = DataStoreFile(FeedTitlesSerializer, "feed_titles.json")
 
-  @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
+  @AfterTest
+  fun tearDown() {
+    runBlocking { storeFile.delete() }
+  }
 
   @Test
   fun `what was stored is observed by a later run of the app`() = runTest {
