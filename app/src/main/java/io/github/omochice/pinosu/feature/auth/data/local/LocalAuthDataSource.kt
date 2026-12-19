@@ -8,6 +8,7 @@ import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
 import io.github.omochice.pinosu.feature.auth.domain.model.User
 import io.github.omochice.pinosu.feature.auth.domain.model.error.StorageError
 import java.io.IOException
+import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -17,9 +18,14 @@ import kotlinx.coroutines.flow.first
  *
  * Uses DataStore with Tink AEAD encryption to securely store and retrieve user's public keys. Data
  * is encrypted using AES256-GCM before being written to disk.
+ *
+ * @param dataStore Store holding the login session
+ * @param clock Clock giving the timestamps a saved login is stamped with
  */
 @Singleton
-class LocalAuthDataSource @Inject constructor(private val dataStore: DataStore<AuthData>) {
+class LocalAuthDataSource
+@Inject
+constructor(private val dataStore: DataStore<AuthData>, private val clock: Clock) {
 
   private var testDataStore: DataStore<AuthData>? = null
 
@@ -43,7 +49,7 @@ class LocalAuthDataSource @Inject constructor(private val dataStore: DataStore<A
       loginMode: io.github.omochice.pinosu.feature.auth.domain.model.LoginMode,
   ) {
     try {
-      val currentTime = System.currentTimeMillis()
+      val currentTime = clock.millis()
       activeDataStore.updateData { current ->
         current.copy(
             userPubkey = user.pubkey.npub,

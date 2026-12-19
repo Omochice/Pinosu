@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.crypto.tink.aead.AeadConfig
 import io.github.omochice.pinosu.core.crypto.TinkKeyManager
 import java.io.File
+import java.time.Clock
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -42,7 +43,7 @@ class LocalAuthDataSourceTest {
             produceFile = { testFile },
         )
 
-    dataSource = LocalAuthDataSource(testDataStore)
+    dataSource = LocalAuthDataSource(testDataStore, Clock.systemUTC())
   }
 
   @AfterTest
@@ -84,8 +85,8 @@ class LocalAuthDataSourceTest {
             serializer = AuthDataSerializer(tinkKeyManager.getAead()),
             produceFile = { testFile2 },
         )
-    val dataSource1 = LocalAuthDataSource(testDataStore)
-    val dataSource2 = LocalAuthDataSource(testDataStore2)
+    val dataSource1 = LocalAuthDataSource(testDataStore, Clock.systemUTC())
+    val dataSource2 = LocalAuthDataSource(testDataStore2, Clock.systemUTC())
 
     assertNotNull(dataSource1, "First initialization should succeed")
     assertNotNull(dataSource2, "Second initialization should succeed")
