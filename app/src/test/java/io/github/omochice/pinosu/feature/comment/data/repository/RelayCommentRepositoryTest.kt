@@ -49,10 +49,10 @@ class RelayCommentRepositoryTest {
     every { clientTagRepository.clientTagEnabledFlow } returns MutableStateFlow(true)
     repository =
         RelayCommentRepository(
-            relayPool,
-            relayListProvider,
-            clientTagRepository,
-            Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC),
+            relayPool = relayPool,
+            relayListProvider = relayListProvider,
+            clientTagRepository = clientTagRepository,
+            clock = Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC),
         )
 
     coEvery { relayListProvider.getRelays() } returns testRelays

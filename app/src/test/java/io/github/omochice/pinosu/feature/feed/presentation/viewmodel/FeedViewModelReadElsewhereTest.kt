@@ -56,10 +56,10 @@ class FeedViewModelReadElsewhereTest {
   private suspend fun TestScope.timelineUnawareOfItemRead(): ScreenTimeline {
     val timeline =
         FeedViewModel(
-                loadFeedTimeline,
-                loadedItems,
-                ReadItemStores(readItems, readItemVisibility),
-                observeDisplayMode,
+                loadFeedTimeline = loadFeedTimeline,
+                loadedItems = loadedItems,
+                readItemStores = ReadItemStores(readItems, readItemVisibility),
+                observeDisplayMode = observeDisplayMode,
             )
             .timeline
     advanceUntilIdle()

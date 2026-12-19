@@ -56,7 +56,13 @@ class FeedLogoutCleanupTest {
         val titles = FeedTitleStore(titleFile.open())
         titles.update { TITLES }
 
-        FeedLogoutCleanup(cache, store, readItems, titles).cleanUp()
+        FeedLogoutCleanup(
+                feedHttpCache = cache,
+                articleImages = store,
+                readItems = readItems,
+                feedTitles = titles,
+            )
+            .cleanUp()
 
         assertEquals(emptyList(), cache.urls().asSequence().toList())
         assertNull(store.find(LINK))
@@ -70,7 +76,12 @@ class FeedLogoutCleanupTest {
     val store = ArticleImageStore(storeFile.open())
     store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 
-    FeedLogoutCleanup(brokenCache, store, ReadItemStore(readItemFile.open()), titleStore())
+    FeedLogoutCleanup(
+            feedHttpCache = brokenCache,
+            articleImages = store,
+            readItems = ReadItemStore(readItemFile.open()),
+            feedTitles = titleStore(),
+        )
         .cleanUp()
 
     assertNull(store.find(LINK))
@@ -82,7 +93,12 @@ class FeedLogoutCleanupTest {
         mockk<ArticleImageStore> { coEvery { clear() } throws IOException("disk error") }
     val spiedCache = mockk<Cache>(relaxed = true)
 
-    FeedLogoutCleanup(spiedCache, brokenStore, ReadItemStore(readItemFile.open()), titleStore())
+    FeedLogoutCleanup(
+            feedHttpCache = spiedCache,
+            articleImages = brokenStore,
+            readItems = ReadItemStore(readItemFile.open()),
+            feedTitles = titleStore(),
+        )
         .cleanUp()
 
     coVerify(exactly = 1) { spiedCache.evictAll() }
@@ -97,7 +113,13 @@ class FeedLogoutCleanupTest {
         val readItems = ReadItemStore(readItemFile.open())
         readItems.update { READ }
 
-        FeedLogoutCleanup(brokenCache, brokenStore, readItems, titleStore()).cleanUp()
+        FeedLogoutCleanup(
+                feedHttpCache = brokenCache,
+                articleImages = brokenStore,
+                readItems = readItems,
+                feedTitles = titleStore(),
+            )
+            .cleanUp()
 
         assertEquals(ReadItems(), readItems.load())
       }
@@ -111,7 +133,13 @@ class FeedLogoutCleanupTest {
         val store = ArticleImageStore(storeFile.open())
         store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 
-        FeedLogoutCleanup(spiedCache, store, brokenReadItems, titleStore()).cleanUp()
+        FeedLogoutCleanup(
+                feedHttpCache = spiedCache,
+                articleImages = store,
+                readItems = brokenReadItems,
+                feedTitles = titleStore(),
+            )
+            .cleanUp()
 
         coVerify(exactly = 1) { spiedCache.evictAll() }
         assertNull(store.find(LINK))
@@ -127,7 +155,13 @@ class FeedLogoutCleanupTest {
     val titles = titleStore()
     titles.update { TITLES }
 
-    FeedLogoutCleanup(brokenCache, brokenStore, brokenReadItems, titles).cleanUp()
+    FeedLogoutCleanup(
+            feedHttpCache = brokenCache,
+            articleImages = brokenStore,
+            readItems = brokenReadItems,
+            feedTitles = titles,
+        )
+        .cleanUp()
 
     assertEquals(FeedTitles(), titles.observe().first())
   }
@@ -141,7 +175,13 @@ class FeedLogoutCleanupTest {
     val readItems = ReadItemStore(readItemFile.open())
     readItems.update { READ }
 
-    FeedLogoutCleanup(spiedCache, store, readItems, brokenTitles).cleanUp()
+    FeedLogoutCleanup(
+            feedHttpCache = spiedCache,
+            articleImages = store,
+            readItems = readItems,
+            feedTitles = brokenTitles,
+        )
+        .cleanUp()
 
     coVerify(exactly = 1) { spiedCache.evictAll() }
     assertNull(store.find(LINK))

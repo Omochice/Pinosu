@@ -107,11 +107,11 @@ class FeedSubscriptionsViewModelTest {
 
   private fun createViewModel(handle: SavedStateHandle = savedStateHandle) =
       FeedSubscriptionsViewModel(
-          loadSubscriptions,
-          prepareChange,
-          observeTitles,
-          fetchUnknownTitles,
-          FeedSubscriptionPublisher(nip55SignerClient, publishList, handle),
+          loadSubscriptions = loadSubscriptions,
+          prepareChange = prepareChange,
+          observeTitles = observeTitles,
+          fetchUnknownTitles = fetchUnknownTitles,
+          publisher = FeedSubscriptionPublisher(nip55SignerClient, publishList, handle),
       )
 
   private fun TestScope.collectSignRequests(viewModel: FeedSubscriptionsViewModel): List<Intent> {

@@ -273,7 +273,13 @@ class FeedSubscriptionListCodecTest {
   }
 
   private fun encodeFeeds(feeds: List<FeedSubscription>): UnsignedNostrEvent =
-      codec.encode(AUTHOR, feeds, NOW, previousCreatedAt = null, includeClientTag = false)
+      codec.encode(
+          hexPubkey = AUTHOR,
+          feeds = feeds,
+          now = NOW,
+          previousCreatedAt = null,
+          includeClientTag = false,
+      )
 
   private fun encode(
       feedUrls: List<String>,
@@ -282,11 +288,11 @@ class FeedSubscriptionListCodecTest {
       includeClientTag: Boolean = false,
   ): UnsignedNostrEvent =
       codec.encode(
-          AUTHOR,
-          feedUrls.map(::FeedSubscription),
-          now,
-          previousCreatedAt,
-          includeClientTag,
+          hexPubkey = AUTHOR,
+          feeds = feedUrls.map(::FeedSubscription),
+          now = now,
+          previousCreatedAt = previousCreatedAt,
+          includeClientTag = includeClientTag,
       )
 
   private fun decodedUrls(event: NostrEvent): List<String>? =

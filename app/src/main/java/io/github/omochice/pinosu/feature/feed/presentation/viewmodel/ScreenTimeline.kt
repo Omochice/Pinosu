@@ -40,7 +40,12 @@ internal class ScreenTimeline(
 
   /** What the user does about read items on this timeline */
   val readActions =
-      FeedReadActions(_uiState, readItemWrites, readItemStores.visibility, onReadItemsChanged)
+      FeedReadActions(
+          uiState = _uiState,
+          readItemWrites = readItemWrites,
+          readItemVisibility = readItemStores.visibility,
+          onChanged = onReadItemsChanged,
+      )
 
   private val loads =
       FeedTimelineLoads(

@@ -54,11 +54,11 @@ class RelayBookmarkRepositoryTest {
     every { clientTagRepository.clientTagEnabledFlow } returns MutableStateFlow(true)
     repository =
         RelayBookmarkRepository(
-            relayPool,
-            relayListProvider,
-            urlMetadataFetcher,
-            clientTagRepository,
-            Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC),
+            relayPool = relayPool,
+            relayListProvider = relayListProvider,
+            urlMetadataFetcher = urlMetadataFetcher,
+            clientTagRepository = clientTagRepository,
+            clock = Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC),
         )
   }
 

@@ -121,8 +121,15 @@ class BookmarkDetailViewModelTest {
   @Test
   fun `loadComments sets StringResource error on failure`() =
       runTest(testDispatcher) {
-        coEvery { getCommentsUseCase(any(), any(), any(), any(), any()) } returns
-            Result.failure(RuntimeException("Network error"))
+        coEvery {
+          getCommentsUseCase(
+              rootPubkey = any(),
+              identifier = any(),
+              rootEventId = any(),
+              authorContent = any(),
+              authorCreatedAt = any(),
+          )
+        } returns Result.failure(RuntimeException("Network error"))
 
         viewModel.loadComments(
             rootPubkey = "pk",
@@ -158,8 +165,15 @@ class BookmarkDetailViewModelTest {
                 createdAt = 1_700_000_000L,
             )
 
-        coEvery { getCommentsUseCase(any(), any(), any(), any(), any()) } returns
-            Result.success(listOf(authorComment, relayComment))
+        coEvery {
+          getCommentsUseCase(
+              rootPubkey = any(),
+              identifier = any(),
+              rootEventId = any(),
+              authorContent = any(),
+              authorCreatedAt = any(),
+          )
+        } returns Result.success(listOf(authorComment, relayComment))
 
         viewModel.loadComments(
             rootPubkey = "author-pk",
@@ -312,8 +326,15 @@ class BookmarkDetailViewModelTest {
                     ),
             )
 
-        coEvery { getCommentsUseCase(any(), any(), any(), any(), any()) } returns
-            Result.success(comments)
+        coEvery {
+          getCommentsUseCase(
+              rootPubkey = any(),
+              identifier = any(),
+              rootEventId = any(),
+              authorContent = any(),
+              authorCreatedAt = any(),
+          )
+        } returns Result.success(comments)
         coEvery { profileFetcher.fetchProfiles(any()) } returns profileMap
 
         viewModel.loadComments(

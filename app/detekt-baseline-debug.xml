@@ -176,15 +176,6 @@
     <ID>MultilineLambdaItParameter:FeedSubscriptionsViewModel.kt:FeedSubscriptionsViewModel${ it.copy( isWorking = false, hasPublished = true, message = FeedSubscriptionsMessage.PartiallyPublished.takeIf { result.failedRelays.isNotEmpty() }, ) }</ID>
     <ID>MultilineLambdaItParameter:MarkFeedReadViewModel.kt:MarkFeedReadViewModel${ it.copy( isWorking = false, outcome = MarkFeedReadOutcome.UndoFailed.takeIf { undone.isFailure }, ) }</ID>
     <ID>MultilineLambdaItParameter:MarkFeedReadViewModel.kt:MarkFeedReadViewModel${ it.copy( isWorking = false, outcome = outcome, hasChangedReadItems = it.hasChangedReadItems || hasMarked, ) }</ID>
-    <ID>NamedArguments:AtomReader.kt:AtomReader$choose(entry.childText("id"), link, title, rawDate)</ID>
-    <ID>NamedArguments:AtomReader.kt:AtomReader$find(entry, feedUrl, BODY_NAMES, ::textHtml)</ID>
-    <ID>NamedArguments:RssReader.kt:RssReader$choose(item.childText("guid"), link, title, rawDate)</ID>
-    <ID>NamedArguments:RssReader.kt:RssReader$find(item, feedUrl, BODY_NAMES, Element::htmlSource)</ID>
-    <ID>NamedArguments:RssReader.kt:RssReader$readItem(it, feedUrl, title, language)</ID>
-    <ID>NamedArguments:ScreenTimeline.kt:ScreenTimeline$FeedReadActions(_uiState, readItemWrites, readItemStores.visibility, onReadItemsChanged)</ID>
-    <ID>NamedArguments:UnsignedNostrEvent.kt:UnsignedNostrEvent$hashId(pubkey, createdAt, kind, tagsArray, content)</ID>
-    <ID>NamedArguments:UnsignedNostrEvent.kt:UnsignedNostrEvent.Companion$UnsignedNostrEvent(dto.pubkey, dto.createdAt, dto.kind, dto.tags, dto.content)</ID>
-    <ID>NamedArguments:UrlBoundary.kt:shouldDropTrailing(text[end], text, range.first, end)</ID>
     <ID>NestedScopeFunctions:HttpDocumentFetcher.kt:HttpDocumentFetcher$let(::cacheControl)</ID>
     <ID>NoNameShadowing:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy( isLoading = false, error = UiText.StringResource(R.string.error_comments_load_failed), ) }</ID>
     <ID>NoNameShadowing:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy( isSubmitting = false, error = UiText.StringResource(R.string.error_comment_post_failed), ) }</ID>
