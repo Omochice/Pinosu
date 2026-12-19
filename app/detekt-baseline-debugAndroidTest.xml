@@ -40,7 +40,6 @@
     <ID>NoWildcardImports:UserFlowTest.kt:import</ID>
     <ID>NonBooleanPropertyPrefixedWithIs:FeedItemReaderCodeBlockTest.kt:FeedItemReaderCodeBlockTest$private val isHorizontallyScrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)</ID>
     <ID>NonBooleanPropertyPrefixedWithIs:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$private val isHorizontallyScrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)</ID>
-    <ID>NullableToStringCall:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$${e.message}</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$isHorizontallyScrollable</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$scoreTable</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$wideTable</ID>
