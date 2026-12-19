@@ -475,7 +475,7 @@ standard-library:
   RedundantHigherOrderMapUsage:
     active: true
   ReplaceSafeCallChainWithRun:
-    active: true
+    active: false
   TrimMultilineRawString:
     active: true
   UnnecessaryAny:
