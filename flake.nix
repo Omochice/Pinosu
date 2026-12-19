@@ -72,7 +72,7 @@
             settings.global.excludes = [
               # keep-sorted start
               "CHANGELOG.md"
-              "detekt-baseline.xml"
+              "detekt-baseline*.xml"
               "doc/design.pen"
               # keep-sorted end
             ];
