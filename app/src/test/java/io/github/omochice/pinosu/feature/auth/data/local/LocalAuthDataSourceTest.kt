@@ -68,13 +68,13 @@ class LocalAuthDataSourceTest {
     val result = localAuthDataSource.getRelayList()
 
     assertNotNull(result, "Expected relay_list to be retrieved")
-    assertEquals(2, result?.size)
-    assertEquals("wss://relay1.example.com", result?.get(0)?.url)
-    assertEquals(true, result?.get(0)?.read)
-    assertEquals(true, result?.get(0)?.write)
-    assertEquals("wss://relay2.example.com", result?.get(1)?.url)
-    assertEquals(true, result?.get(1)?.read)
-    assertEquals(false, result?.get(1)?.write)
+    assertEquals(2, result.size)
+    assertEquals("wss://relay1.example.com", result[0].url)
+    assertEquals(true, result[0].read)
+    assertEquals(true, result[0].write)
+    assertEquals("wss://relay2.example.com", result[1].url)
+    assertEquals(true, result[1].read)
+    assertEquals(false, result[1].write)
   }
 
   @Test

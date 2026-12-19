@@ -100,7 +100,7 @@ class DataLayerIntegrationTest {
 
     val retrievedUser = localAuthDataSource.getUser()
     assertNotNull(retrievedUser, "Retrieved user should not be null")
-    assertEquals(testPubkey, retrievedUser?.pubkey, "Retrieved pubkey should match")
+    assertEquals(testPubkey, retrievedUser.pubkey, "Retrieved pubkey should match")
   }
 
   /**
@@ -176,7 +176,7 @@ class DataLayerIntegrationTest {
 
     val userBeforeLogout = authRepository.getLoginState()
     assertNotNull(userBeforeLogout, "User should exist before logout")
-    assertEquals(testPubkey, userBeforeLogout?.pubkey, "Pubkey should match")
+    assertEquals(testPubkey, userBeforeLogout.pubkey, "Pubkey should match")
 
     authRepository.logout()
     advanceUntilIdle()
@@ -208,7 +208,7 @@ class DataLayerIntegrationTest {
 
     val restoredUser = newAuthRepository.getLoginState()
     assertNotNull(restoredUser, "User should be restored after restart")
-    assertEquals(testPubkey, restoredUser?.pubkey, "Restored pubkey should match")
+    assertEquals(testPubkey, restoredUser.pubkey, "Restored pubkey should match")
   }
 
   /**

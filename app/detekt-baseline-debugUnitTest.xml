@@ -56,10 +56,6 @@
     <ID>UnderscoresInNumericLiterals:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:PostBookmarkUseCaseTest.kt:PostBookmarkUseCaseTest$39701</ID>
     <ID>UnderscoresInNumericLiterals:PostBookmarkViewModelTest.kt:PostBookmarkViewModelTest$39701</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.size</ID>
-    <ID>UnnecessarySafeCall:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$user?.pubkey</ID>
     <ID>UseOrEmpty:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$jsonArray[1].jsonObject["id"]?.jsonPrimitive?.content ?: ""</ID>
     <ID>UseOrEmpty:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$secondArg&lt;String?&gt;() ?: ""</ID>
     <ID>UseOrEmpty:ScriptedRelayWebSocket.kt:ScriptedRelayWebSocket$secondArg&lt;String?&gt;() ?: ""</ID>

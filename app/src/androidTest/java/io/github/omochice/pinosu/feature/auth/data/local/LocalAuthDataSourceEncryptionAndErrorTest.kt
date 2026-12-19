@@ -84,7 +84,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
     val retrieved = dataSource.getUser()
 
     assertNotNull(retrieved, "Encrypted data should be decryptable")
-    assertEquals(user.pubkey, retrieved?.pubkey, "Decrypted data should match original")
+    assertEquals(user.pubkey, retrieved.pubkey, "Decrypted data should match original")
   }
 
   @Test
@@ -98,7 +98,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
     val retrieved = newDataSource.getUser()
 
     assertNotNull(retrieved, "New instance should be able to decrypt data")
-    assertEquals(user.pubkey, retrieved?.pubkey, "Data should be consistent across instances")
+    assertEquals(user.pubkey, retrieved.pubkey, "Data should be consistent across instances")
   }
 
   @Test
@@ -117,7 +117,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
       val retrieved = dataSource.getUser()
 
       assertNotNull(retrieved, "User should be retrievable")
-      assertEquals(user.pubkey, retrieved?.pubkey, "Retrieved user should match saved user")
+      assertEquals(user.pubkey, retrieved.pubkey, "Retrieved user should match saved user")
     }
   }
 
@@ -187,7 +187,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
     val retrieved = dataSource.getUser()
 
     assertNotNull(retrieved, "User should be retrievable")
-    assertEquals(user.pubkey, retrieved?.pubkey, "Pubkey should match")
+    assertEquals(user.pubkey, retrieved.pubkey, "Pubkey should match")
   }
 
   @Test

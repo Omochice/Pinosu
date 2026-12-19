@@ -81,7 +81,7 @@ class LocalAuthDataSourceSaveGetDeleteTest {
     val retrieved = dataSource.getUser()
 
     assertNotNull(retrieved, "getUser should return saved user")
-    assertEquals(user.pubkey, retrieved?.pubkey, "Retrieved pubkey should match")
+    assertEquals(user.pubkey, retrieved.pubkey, "Retrieved pubkey should match")
   }
 
   @Test
@@ -112,7 +112,7 @@ class LocalAuthDataSourceSaveGetDeleteTest {
 
     assertNotNull(firstRetrieval, "First retrieval should succeed")
     assertNotNull(secondRetrieval, "Second retrieval should succeed")
-    assertEquals(firstRetrieval?.pubkey, secondRetrieval?.pubkey, "Data should be consistent")
+    assertEquals(firstRetrieval.pubkey, secondRetrieval.pubkey, "Data should be consistent")
   }
 
   @Test

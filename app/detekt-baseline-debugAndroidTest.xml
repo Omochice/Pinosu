@@ -33,13 +33,6 @@
     <ID>UnderscoresInNumericLiterals:StartupScreenNavigationTest.kt:StartupScreenNavigationTest$10000</ID>
     <ID>UnnecessaryLet:FeedScreenTest.kt:FeedScreenTest$let(::contrastOf)</ID>
     <ID>UnnecessaryParentheses:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$(column.left - screen.left)</ID>
-    <ID>UnnecessarySafeCall:DataLayerIntegrationTest.kt:DataLayerIntegrationTest$restoredUser?.pubkey</ID>
-    <ID>UnnecessarySafeCall:DataLayerIntegrationTest.kt:DataLayerIntegrationTest$retrievedUser?.pubkey</ID>
-    <ID>UnnecessarySafeCall:DataLayerIntegrationTest.kt:DataLayerIntegrationTest$userBeforeLogout?.pubkey</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceEncryptionAndErrorTest.kt:LocalAuthDataSourceEncryptionAndErrorTest$retrieved?.pubkey</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$firstRetrieval?.pubkey</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$retrieved?.pubkey</ID>
-    <ID>UnnecessarySafeCall:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$secondRetrieval?.pubkey</ID>
     <ID>UnusedPrivateProperty:NavigationTest.kt:NavigationTest$private lateinit var viewModel: LoginViewModel</ID>
     <ID>UnusedVariable:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$val beforeSave = System.currentTimeMillis()</ID>
     <ID>UseOrEmpty:BookmarkItemCardTest.kt:BookmarkItemCardTest$dTag?.let { listOf(listOf(NipB0.Tag.IDENTIFIER, it)) } ?: emptyList()</ID>
