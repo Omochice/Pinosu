@@ -22,7 +22,7 @@ class TestAuthDataSerializer : Serializer<AuthData> {
 
     return try {
       Json.decodeFromString<AuthData>(bytes.decodeToString())
-    } catch (e: Exception) {
+    } catch (_: Exception) {
       defaultValue
     }
   }
