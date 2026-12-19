@@ -116,8 +116,8 @@ feature/{name}/
 │   └── usecase/     // Business use cases (interface + implementation)
 ├── data/
 │   ├── repository/  // Repository implementations only
-│   ├── local/       // DataStore sources
-│   └── metadata/    // External data fetching
+│   ├── local/       // On-device storage (DataStore, SharedPreferences)
+│   └── {role}/      // Other sources, named by role (e.g., feed's http/, parser/, discovery/, codec/)
 ├── presentation/
 │   ├── viewmodel/   // ViewModel + *UiState.kt files (default)
 │   ├── model/       // *UiState.kt only, for simple features without ViewModel (e.g., appinfo)

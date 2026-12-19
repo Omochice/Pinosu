@@ -44,9 +44,9 @@ nix develop
 ### Security
 
 - **Tink Android**: com.google.crypto.tink:tink-android for encryption
-- **DataStore**: androidx.datastore with encrypted serializer (TinkKeyManager)
-- **Android Keystore**: Hardware-backed key storage with AES256_GCM
-- **Encryption Schemes**: AES256-SIV (keys) + AES256-GCM (values)
+- **Encrypted Login Session**: The login session is the only encrypted store; its DataStore serializer encrypts with an AES256-GCM AEAD from `TinkKeyManager`
+- **Android Keystore**: Hardware-backed master key that wraps the Tink keyset
+- **Unencrypted Stores**: Settings (SharedPreferences) and feed data (DataStore) hold no secrets and are stored as they are
 
 ### Nostr Integration
 
@@ -56,7 +56,7 @@ nix develop
 - **NIP-19**: Bech32 entity parsing for nevent references (via Quartz Nip19Parser)
 - **NIP-22**: Comment system for kind 1111 replies and kind 1 text note references; constants in `core/nip/nip22/Nip22`
 - **NIP-55**: External signer integration (e.g., Amber: com.greenart7c3.nostrsigner)
-- **NIP-65**: Relay list fetching from kind 10002 events (bootstrap relay: wss://yabu.me)
+- **NIP-65**: Relay list fetching from kind 10002 events (bootstrap relays: a built-in default set of indexer relays that the user can replace in Settings)
 - **NIP-78**: Feed subscription list as kind 30078 app data (d tag `pinosu/rss-subscriptions`); constants in `core/nip/nip78/Nip78`
 - **NIP-89**: Client tag identification; opt-in setting to include `["client", "Pinosu"]` tag in published events
 - **Default Signer Package**: com.greenart7c3.nostrsigner (Amber)
@@ -96,24 +96,23 @@ nix develop
 - **Singleton Pattern**: Network clients (OkHttpClient, RelayPool) are @Singleton scoped
 - **Constructor Injection**: Prefer @Inject constructor over field injection
 - **Interface Binding**: Repositories and use cases defined as interfaces, bound in Hilt modules
-- **Feature-Scoped Modules**: Each feature has its own Hilt module (e.g., `AuthModule`, `BookmarkModule`, `SettingsModule`)
+- **Feature-Scoped Modules**: A feature that has bindings keeps its Hilt modules in its own `di/` package, one module per concern when there are several (e.g., `AuthModule` and `DataStoreModule` in auth, `AppearanceModule` and `NostrModule` in settings)
 - **Core Modules**: Cross-feature infrastructure in `core/di/` (NetworkModule, RelayPoolModule)
 - **Root Modules**: Cross-feature bindings in `di/` (RepositoryModule for NIP-65)
 
 ### Network & Async Patterns
 
-- **Flow for Streaming**: WebSocket events exposed as Kotlin Flow for reactive handling
+- **Relay Queries**: `RelayPool` exposes one-shot `suspend` functions that return the events collected before a relay ends its stream or times out, not a Flow
+- **Flow for Observation**: Locally stored state (settings, read items, feed titles) is exposed as Kotlin Flow from the data layer up to the ViewModel
 - **Timeout Handling**: Use `withTimeoutOrNull` for network operations (typically 10s)
 - **Error Propagation**: Wrap operations in Result<T> for explicit error handling
-- **Coroutine Contexts**: IO operations use `Dispatchers.IO`
-- **Resource Cleanup**: Flow cleanup with `awaitClose {}` for WebSocket connections
+- **Coroutine Contexts**: Blocking IO runs on `Dispatchers.IO`, and CPU-bound parsing on `Dispatchers.Default`
 
 ### UI State Pattern
 
-- **Sealed Interface**: Use sealed interfaces for UI state (e.g., `LoginUiState`, `PostBookmarkUiState`)
+- **Data Class by Default**: A screen's UI state is an immutable data class of independent fields (e.g., `BookmarkUiState`, `PostBookmarkUiState`)
+- **Sealed Interface for Exclusive States**: Mutually exclusive states are a sealed interface, either as the whole state (`LoginUiState`: `Idle`, `Loading`, `Success`, nested `Error`) or as one field of the data class (`FeedUiState.Content`), so that `when` is exhaustive
 - **Separate Files**: Extract UI state classes to dedicated `*UiState.kt` files for clarity
-- **Exhaustive When**: Sealed interfaces enable exhaustive when expressions for type-safe state handling
-- **State Variants**: Common states include `Idle`, `Loading`, `Success`, and nested `Error` sealed interfaces
 
 ### Release Build
 
