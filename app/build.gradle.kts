@@ -134,7 +134,7 @@ dependencies {
   implementation(libs.hilt.android)
   ksp(libs.hilt.compiler)
 
-  detektPlugins(libs.detekt.formatting)
+  detektPlugins(libs.detekt.rules.ktlint.wrapper)
 
   // Compose compiler plugin is applied module-wide; testFixtures needs the runtime on classpath
   testFixturesImplementation(platform(libs.androidx.compose.bom))
@@ -201,13 +201,13 @@ detekt {
   allRules = false
   config.setFrom("$rootDir/config/detekt/detekt.yaml")
   baseline = file("detekt-baseline.xml")
-  basePath = rootDir.absolutePath
+  basePath = rootProject.layout.projectDirectory
 }
 
-tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
   reports {
     html.required.set(true)
-    xml.required.set(true)
+    checkstyle.required.set(true)
     sarif.required.set(true)
   }
 }
