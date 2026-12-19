@@ -141,15 +141,14 @@ class Nip65RelayListFetcherTest {
       pubkey: String,
       tags: List<List<String>>,
       createdAt: Long = 1_234_567_890L,
-  ): NostrEvent {
-    return NostrEvent(
-        id = "test-event-id-${createdAt}",
-        pubkey = pubkey,
-        createdAt = createdAt,
-        kind = 10002,
-        tags = tags,
-        content = "",
-        sig = "dummy-sig",
-    )
-  }
+  ): NostrEvent =
+      NostrEvent(
+          id = "test-event-id-${createdAt}",
+          pubkey = pubkey,
+          createdAt = createdAt,
+          kind = 10002,
+          tags = tags,
+          content = "",
+          sig = "dummy-sig",
+      )
 }

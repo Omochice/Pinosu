@@ -4,7 +4,6 @@
   <CurrentIssues>
     <ID>EmptyFunctionBlock:ActivityResultIntegrationTest.kt:ActivityResultIntegrationTest${}</ID>
     <ID>ExpressionBodySyntax:HiltTestRunner.kt:HiltTestRunner$return super.newApplication(cl, HiltTestApplication::class.java.name, context)</ID>
-    <ID>FunctionExpressionBody:HiltTestRunner.kt:HiltTestRunner${</ID>
     <ID>MaxLineLength:BookmarkScreenLongPressTest.kt:BookmarkScreenLongPressTest$"""{"id":"abc","pubkey":"64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924","created_at":1000,"kind":39701,"tags":[],"content":"hello","sig":"xyz"}"""</ID>
     <ID>NoBlankLineBeforeRbrace:NavigationTest.kt:NavigationTest$ </ID>
     <ID>NoEmptyFirstLineInMethodBlock:ActivityResultIntegrationTest.kt:ActivityResultIntegrationTest$ </ID>

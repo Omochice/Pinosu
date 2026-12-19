@@ -134,13 +134,12 @@ private const val ABBREVIATED_EDGE_LENGTH = 8
  * @param pubkey Nostr public key (64-character hexadecimal)
  * @return Formatted public key string
  */
-private fun formatPubkey(pubkey: String): String {
-  return if (pubkey.length >= ABBREVIATION_MIN_LENGTH) {
-    "${pubkey.take(ABBREVIATED_EDGE_LENGTH)}...${pubkey.takeLast(ABBREVIATED_EDGE_LENGTH)}"
-  } else {
-    pubkey
-  }
-}
+private fun formatPubkey(pubkey: String): String =
+    if (pubkey.length >= ABBREVIATION_MIN_LENGTH) {
+      "${pubkey.take(ABBREVIATED_EDGE_LENGTH)}...${pubkey.takeLast(ABBREVIATED_EDGE_LENGTH)}"
+    } else {
+      pubkey
+    }
 
 @Preview(showBackground = true)
 @Composable

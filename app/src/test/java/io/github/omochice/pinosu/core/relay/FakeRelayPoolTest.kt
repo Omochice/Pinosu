@@ -183,15 +183,14 @@ class FakeRelayPoolTest {
     assertTrue(fakeRelayPool.publishCallArgs.isEmpty())
   }
 
-  private fun createTestEvent(): NostrEvent {
-    return NostrEvent(
-        id = "test-event-id",
-        pubkey = "test-pubkey",
-        createdAt = System.currentTimeMillis() / 1000,
-        kind = 1,
-        tags = emptyList(),
-        content = "Test content",
-        sig = "dummy-sig",
-    )
-  }
+  private fun createTestEvent(): NostrEvent =
+      NostrEvent(
+          id = "test-event-id",
+          pubkey = "test-pubkey",
+          createdAt = System.currentTimeMillis() / 1000,
+          kind = 1,
+          tags = emptyList(),
+          content = "Test content",
+          sig = "dummy-sig",
+      )
 }

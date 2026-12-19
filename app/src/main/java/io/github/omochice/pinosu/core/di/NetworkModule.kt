@@ -19,10 +19,9 @@ object NetworkModule {
   @Provides
   @Singleton
   @Suppress("MagicNumber")
-  fun provideOkHttpClient(): OkHttpClient {
-    return OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(10, TimeUnit.SECONDS)
-        .build()
-  }
+  fun provideOkHttpClient(): OkHttpClient =
+      OkHttpClient.Builder()
+          .connectTimeout(10, TimeUnit.SECONDS)
+          .readTimeout(10, TimeUnit.SECONDS)
+          .build()
 }

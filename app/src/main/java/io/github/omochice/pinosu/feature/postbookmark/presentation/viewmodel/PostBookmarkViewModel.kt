@@ -233,10 +233,9 @@ constructor(
   }
 }
 
-private fun stripUrlScheme(url: String): String {
-  return when {
-    url.startsWith("https://", ignoreCase = true) -> url.substring("https://".length)
-    url.startsWith("http://", ignoreCase = true) -> url.substring("http://".length)
-    else -> url
-  }
-}
+private fun stripUrlScheme(url: String): String =
+    when {
+      url.startsWith("https://", ignoreCase = true) -> url.substring("https://".length)
+      url.startsWith("http://", ignoreCase = true) -> url.substring("http://".length)
+      else -> url
+    }

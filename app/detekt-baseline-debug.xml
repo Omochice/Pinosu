@@ -114,19 +114,6 @@
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
     <ID>Deprecation:LoginScreen.kt:rememberModalBottomSheetState</ID>
-    <ID>FunctionExpressionBody:CachedRelayListProvider.kt:CachedRelayListProvider${</ID>
-    <ID>FunctionExpressionBody:LocalAuthDataSource.kt:LocalAuthDataSource${</ID>
-    <ID>FunctionExpressionBody:MainScreen.kt:{</ID>
-    <ID>FunctionExpressionBody:NetworkModule.kt:NetworkModule${</ID>
-    <ID>FunctionExpressionBody:Nip19EventResolver.kt:Nip19EventResolver${</ID>
-    <ID>FunctionExpressionBody:Nip55AuthRepository.kt:Nip55AuthRepository${</ID>
-    <ID>FunctionExpressionBody:Nip55SignerClient.kt:Nip55SignerClient${</ID>
-    <ID>FunctionExpressionBody:NostrRelayMessage.kt:NostrRelayMessageSerializer${</ID>
-    <ID>FunctionExpressionBody:PostBookmarkViewModel.kt:{</ID>
-    <ID>FunctionExpressionBody:RelayBookmarkRepository.kt:RelayBookmarkRepository${</ID>
-    <ID>FunctionExpressionBody:RelayBookmarkRepository.kt:RelayBookmarkRepository.Companion${</ID>
-    <ID>FunctionExpressionBody:RelayCommentRepository.kt:RelayCommentRepository${</ID>
-    <ID>FunctionExpressionBody:UiText.kt:UiText${</ID>
     <ID>FunctionLiteral:FeedDestinations.kt: </ID>
     <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>

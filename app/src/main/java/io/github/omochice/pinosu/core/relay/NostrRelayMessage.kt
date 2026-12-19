@@ -84,9 +84,8 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
 
   override val descriptor: SerialDescriptor = buildClassSerialDescriptor("NostrRelayMessage")
 
-  override fun serialize(encoder: Encoder, value: NostrRelayMessage) {
-    throw SerializationException("Serialization of NostrRelayMessage is not supported")
-  }
+  override fun serialize(encoder: Encoder, value: NostrRelayMessage): Unit =
+      throw SerializationException("Serialization of NostrRelayMessage is not supported")
 
   override fun deserialize(decoder: Decoder): NostrRelayMessage {
     val jsonDecoder =

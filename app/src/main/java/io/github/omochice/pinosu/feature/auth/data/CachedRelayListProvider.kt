@@ -18,11 +18,10 @@ class CachedRelayListProvider
 @Inject
 constructor(private val localAuthDataSource: LocalAuthDataSource) : RelayListProvider {
 
-  override suspend fun getRelays(): List<RelayConfig> {
-    return getUserRelays().ifEmpty {
-      Nip65RelayListFetcherImpl.DEFAULT_BOOTSTRAP_RELAY_URLS.map { RelayConfig(url = it) }
-    }
-  }
+  override suspend fun getRelays(): List<RelayConfig> =
+      getUserRelays().ifEmpty {
+        Nip65RelayListFetcherImpl.DEFAULT_BOOTSTRAP_RELAY_URLS.map { RelayConfig(url = it) }
+      }
 
   override suspend fun getUserRelays(): List<RelayConfig> =
       localAuthDataSource.getRelayList().orEmpty()

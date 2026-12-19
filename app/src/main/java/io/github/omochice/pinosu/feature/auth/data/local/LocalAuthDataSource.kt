@@ -71,35 +71,33 @@ constructor(private val dataStore: DataStore<AuthData>, private val clock: Clock
    *
    * @return Stored login mode
    */
-  suspend fun getLoginMode(): io.github.omochice.pinosu.feature.auth.domain.model.LoginMode {
-    return try {
-      activeDataStore.data.first().loginMode
-    } catch (e: IOException) {
-      Log.w(TAG, "Failed to read login mode: ${e.message}")
-      LoginMode.Nip55Signer
-    } catch (e: IllegalStateException) {
-      Log.w(TAG, "Failed to read login mode: ${e.message}")
-      LoginMode.Nip55Signer
-    }
-  }
+  suspend fun getLoginMode(): io.github.omochice.pinosu.feature.auth.domain.model.LoginMode =
+      try {
+        activeDataStore.data.first().loginMode
+      } catch (e: IOException) {
+        Log.w(TAG, "Failed to read login mode: ${e.message}")
+        LoginMode.Nip55Signer
+      } catch (e: IllegalStateException) {
+        Log.w(TAG, "Failed to read login mode: ${e.message}")
+        LoginMode.Nip55Signer
+      }
 
   /**
    * Retrieve saved user information
    *
    * @return Saved user, null if not exists or invalid
    */
-  suspend fun getUser(): User? {
-    return try {
-      val data = activeDataStore.data.first()
-      data.userPubkey?.let { Pubkey.parse(it) }?.let { User(it) }
-    } catch (e: IOException) {
-      Log.w(TAG, "Failed to read user data: ${e.message}")
-      null
-    } catch (e: IllegalStateException) {
-      Log.w(TAG, "Failed to read user data: ${e.message}")
-      null
-    }
-  }
+  suspend fun getUser(): User? =
+      try {
+        val data = activeDataStore.data.first()
+        data.userPubkey?.let { Pubkey.parse(it) }?.let { User(it) }
+      } catch (e: IOException) {
+        Log.w(TAG, "Failed to read user data: ${e.message}")
+        null
+      } catch (e: IllegalStateException) {
+        Log.w(TAG, "Failed to read user data: ${e.message}")
+        null
+      }
 
   /**
    * Save relay list
@@ -122,17 +120,16 @@ constructor(private val dataStore: DataStore<AuthData>, private val clock: Clock
    *
    * @return Saved relay list, null if not exists
    */
-  suspend fun getRelayList(): List<RelayConfig>? {
-    return try {
-      activeDataStore.data.first().relayList
-    } catch (e: IOException) {
-      Log.w(TAG, "Failed to read relay list: ${e.message}")
-      null
-    } catch (e: IllegalStateException) {
-      Log.w(TAG, "Failed to read relay list: ${e.message}")
-      null
-    }
-  }
+  suspend fun getRelayList(): List<RelayConfig>? =
+      try {
+        activeDataStore.data.first().relayList
+      } catch (e: IOException) {
+        Log.w(TAG, "Failed to read relay list: ${e.message}")
+        null
+      } catch (e: IllegalStateException) {
+        Log.w(TAG, "Failed to read relay list: ${e.message}")
+        null
+      }
 
   /**
    * Clear login state
