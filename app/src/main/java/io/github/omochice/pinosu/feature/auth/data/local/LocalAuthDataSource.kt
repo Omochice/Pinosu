@@ -25,7 +25,10 @@ import kotlinx.coroutines.flow.first
 @Singleton
 class LocalAuthDataSource
 @Inject
-constructor(private val dataStore: DataStore<AuthData>, private val clock: Clock) {
+constructor(
+    private val dataStore: DataStore<AuthData>,
+    private val clock: Clock,
+) {
 
   private var testDataStore: DataStore<AuthData>? = null
 

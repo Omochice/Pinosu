@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.asStateFlow
 @Singleton
 class LocalReadItemVisibilityRepository
 @Inject
-constructor(@param:ApplicationContext private val context: Context) : ReadItemVisibilityRepository {
+constructor(
+    @param:ApplicationContext private val context: Context,
+) : ReadItemVisibilityRepository {
 
   private val sharedPreferences: SharedPreferences by lazy {
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

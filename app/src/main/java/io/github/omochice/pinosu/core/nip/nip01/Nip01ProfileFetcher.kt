@@ -92,9 +92,5 @@ constructor(
     return result
   }
 
-  @Serializable
-  private data class ProfileFilter(
-      val kinds: List<Int>,
-      val authors: List<String>,
-  )
+  @Serializable private data class ProfileFilter(val kinds: List<Int>, val authors: List<String>)
 }

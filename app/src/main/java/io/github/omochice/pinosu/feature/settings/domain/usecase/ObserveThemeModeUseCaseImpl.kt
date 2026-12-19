@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class ObserveThemeModeUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : ObserveThemeModeUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : ObserveThemeModeUseCase {
 
   override fun invoke(): StateFlow<ThemeMode> = settingsRepository.themeModeFlow
 }

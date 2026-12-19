@@ -16,7 +16,9 @@ import javax.inject.Singleton
 @Singleton
 class CachedRelayListProvider
 @Inject
-constructor(private val localAuthDataSource: LocalAuthDataSource) : RelayListProvider {
+constructor(
+    private val localAuthDataSource: LocalAuthDataSource,
+) : RelayListProvider {
 
   override suspend fun getRelays(): List<RelayConfig> =
       getUserRelays().ifEmpty {

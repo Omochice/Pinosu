@@ -19,7 +19,10 @@ import javax.inject.Inject
  */
 class LocalReadItemRepository
 @Inject
-constructor(private val store: ReadItemStore, private val clock: Clock) : ReadItemRepository {
+constructor(
+    private val store: ReadItemStore,
+    private val clock: Clock,
+) : ReadItemRepository {
 
   override suspend fun readItems(): Set<FeedItemKey> =
       store

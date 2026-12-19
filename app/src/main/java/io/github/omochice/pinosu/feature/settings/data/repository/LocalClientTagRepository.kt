@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 @Singleton
 class LocalClientTagRepository
 @Inject
-constructor(private val localSettingsDataSource: LocalSettingsDataSource) : ClientTagRepository {
+constructor(
+    private val localSettingsDataSource: LocalSettingsDataSource,
+) : ClientTagRepository {
 
   override val clientTagEnabledFlow: StateFlow<Boolean> =
       localSettingsDataSource.clientTagEnabledFlow

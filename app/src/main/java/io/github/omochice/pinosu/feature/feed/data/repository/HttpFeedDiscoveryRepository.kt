@@ -26,7 +26,10 @@ import okhttp3.OkHttpClient
  */
 class HttpFeedDiscoveryRepository
 @Inject
-constructor(okHttpClient: OkHttpClient, private val parser: FeedParser) : FeedDiscoveryRepository {
+constructor(
+    okHttpClient: OkHttpClient,
+    private val parser: FeedParser,
+) : FeedDiscoveryRepository {
 
   private val fetcher = HttpsDocumentFetcher(HttpDocumentFetcher(okHttpClient))
 

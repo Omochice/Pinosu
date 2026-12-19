@@ -16,7 +16,9 @@ import javax.inject.Singleton
 @Singleton
 class Nip55SignerClient
 @Inject
-constructor(@param:ApplicationContext private val context: Context) {
+constructor(
+    @param:ApplicationContext private val context: Context,
+) {
 
   /**
    * Check if NIP-55 signer app is installed

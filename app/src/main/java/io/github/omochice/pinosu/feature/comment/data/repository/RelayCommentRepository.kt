@@ -32,10 +32,7 @@ private data class ParentScopeCommentFilter(
     @SerialName("#" + Nip22.Tag.ADDRESS) val parentAddress: List<String>,
 )
 
-@Serializable
-private data class EventIdFilter(
-    val ids: List<String>,
-)
+@Serializable private data class EventIdFilter(val ids: List<String>)
 
 /**
  * Relay-based implementation of CommentRepository

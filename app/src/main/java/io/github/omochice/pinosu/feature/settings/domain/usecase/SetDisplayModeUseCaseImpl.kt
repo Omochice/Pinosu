@@ -11,7 +11,9 @@ import javax.inject.Inject
  */
 class SetDisplayModeUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : SetDisplayModeUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : SetDisplayModeUseCase {
 
   /**
    * Save the bookmark display mode preference.

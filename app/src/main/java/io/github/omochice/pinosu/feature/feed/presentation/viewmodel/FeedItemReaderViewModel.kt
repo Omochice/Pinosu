@@ -16,7 +16,10 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
 @HiltViewModel(assistedFactory = FeedItemReaderViewModel.Factory::class)
 class FeedItemReaderViewModel
 @AssistedInject
-constructor(@Assisted route: FeedItemReader, loadedItems: LoadedFeedItems) : ViewModel() {
+constructor(
+    @Assisted route: FeedItemReader,
+    loadedItems: LoadedFeedItems,
+) : ViewModel() {
 
   /** The item to read, or null when the timeline no longer holds it */
   val item: FeedItem? = loadedItems.find(route.feedUrl, route.itemId)

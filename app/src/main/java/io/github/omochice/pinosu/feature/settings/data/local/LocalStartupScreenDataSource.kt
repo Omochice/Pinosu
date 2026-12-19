@@ -20,7 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 @Singleton
 class LocalStartupScreenDataSource
 @Inject
-constructor(@param:ApplicationContext private val context: Context) {
+constructor(
+    @param:ApplicationContext private val context: Context,
+) {
   private val sharedPreferences: SharedPreferences by lazy {
     context.getSharedPreferences(LocalSettingsDataSource.PREFS_NAME, Context.MODE_PRIVATE)
   }

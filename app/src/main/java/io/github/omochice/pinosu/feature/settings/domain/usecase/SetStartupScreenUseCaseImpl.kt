@@ -11,8 +11,9 @@ import javax.inject.Inject
  */
 class SetStartupScreenUseCaseImpl
 @Inject
-constructor(private val startupScreenRepository: StartupScreenRepository) :
-    SetStartupScreenUseCase {
+constructor(
+    private val startupScreenRepository: StartupScreenRepository,
+) : SetStartupScreenUseCase {
 
   override fun invoke(screen: StartupScreen) {
     startupScreenRepository.setStartupScreen(screen)

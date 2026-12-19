@@ -11,7 +11,9 @@ import javax.inject.Inject
  */
 class SetLanguageModeUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : SetLanguageModeUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : SetLanguageModeUseCase {
 
   override fun invoke(mode: LanguageMode) {
     settingsRepository.setLanguageMode(mode)

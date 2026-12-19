@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.StateFlow
 @Singleton
 class LocalSettingsRepository
 @Inject
-constructor(private val localSettingsDataSource: LocalSettingsDataSource) : SettingsRepository {
+constructor(
+    private val localSettingsDataSource: LocalSettingsDataSource,
+) : SettingsRepository {
   override val displayModeFlow: StateFlow<BookmarkDisplayMode> =
       localSettingsDataSource.displayModeFlow
 

@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class ObserveLanguageModeUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : ObserveLanguageModeUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : ObserveLanguageModeUseCase {
 
   override fun invoke(): StateFlow<LanguageMode> = settingsRepository.languageModeFlow
 }
