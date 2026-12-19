@@ -210,7 +210,6 @@
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip78.kt:Nip78$30078</ID>
     <ID>UnderscoresInNumericLiterals:NipB0.kt:NipB0$39701</ID>
-    <ID>UnnecessaryLet:AtomReader.kt:AtomReader$let(LanguageTag::normalize)</ID>
     <ID>UnusedImport:BookmarkDetailScreen.kt:import kotlinx.serialization.encodeToString</ID>
     <ID>UnusedImport:Nip01ProfileFetcher.kt:import kotlinx.serialization.encodeToString</ID>
     <ID>UnusedImport:RelayCommentRepository.kt:import kotlinx.serialization.encodeToString</ID>

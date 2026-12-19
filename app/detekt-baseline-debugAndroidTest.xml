@@ -31,7 +31,6 @@
     <ID>UnderscoresInNumericLiterals:ShareIntentNavigationTest.kt:ShareIntentNavigationTest$10000</ID>
     <ID>UnderscoresInNumericLiterals:SingleFeedTimelineNavigationTest.kt:SingleFeedTimelineNavigationTest$10000</ID>
     <ID>UnderscoresInNumericLiterals:StartupScreenNavigationTest.kt:StartupScreenNavigationTest$10000</ID>
-    <ID>UnnecessaryLet:FeedScreenTest.kt:FeedScreenTest$let(::contrastOf)</ID>
     <ID>UnnecessaryParentheses:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$(column.left - screen.left)</ID>
     <ID>UnusedPrivateProperty:NavigationTest.kt:NavigationTest$private lateinit var viewModel: LoginViewModel</ID>
     <ID>UnusedVariable:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$val beforeSave = System.currentTimeMillis()</ID>

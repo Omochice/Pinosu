@@ -70,10 +70,9 @@ internal object AtomReader {
    * value declares the language unknown rather than deferring to further ancestors
    */
   private fun declaredLanguage(entry: Element): String? =
-      (listOf(entry) + entry.parents())
-          .firstOrNull { it.hasAttr(XML_LANG) }
-          ?.attr(XML_LANG)
-          .let(LanguageTag::normalize)
+      LanguageTag.normalize(
+          (listOf(entry) + entry.parents()).firstOrNull { it.hasAttr(XML_LANG) }?.attr(XML_LANG)
+      )
 
   private fun alternateLink(parent: Element, feedUrl: String): String? {
     val links = parent.childrenNamed("link")
