@@ -11,6 +11,9 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,7 +47,13 @@ class RelayCommentRepositoryTest {
     relayListProvider = mockk()
     clientTagRepository = mockk(relaxed = true)
     every { clientTagRepository.clientTagEnabledFlow } returns MutableStateFlow(true)
-    repository = RelayCommentRepository(relayPool, relayListProvider, clientTagRepository)
+    repository =
+        RelayCommentRepository(
+            relayPool,
+            relayListProvider,
+            clientTagRepository,
+            Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC),
+        )
 
     coEvery { relayListProvider.getRelays() } returns testRelays
   }
@@ -193,6 +202,20 @@ class RelayCommentRepositoryTest {
   }
 
   @Test
+  fun `createCommentEvent stamps the event with the clock time in epoch seconds`() {
+    val event =
+        repository.createCommentEvent(
+            hexPubkey = "my-pubkey",
+            content = "My comment",
+            rootPubkey = "root-pubkey",
+            identifier = "example.com/article",
+            rootEventId = "root-event-id",
+        )
+
+    assertEquals(NOW, event.createdAt)
+  }
+
+  @Test
   fun `createCommentEvent includes client tag when clientTagEnabled is true`() {
     every { clientTagRepository.clientTagEnabledFlow } returns MutableStateFlow(true)
 
@@ -225,5 +248,9 @@ class RelayCommentRepositoryTest {
 
     val clientTags = event.tags.filter { it.isNotEmpty() && it[0] == "client" }
     assertTrue(clientTags.isEmpty(), "Should not have client tag")
+  }
+
+  private companion object {
+    const val NOW = 1_700_000_000L
   }
 }
