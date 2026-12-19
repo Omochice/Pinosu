@@ -2,24 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>BooleanPropertyNaming:AndThenTest.kt:AndThenTest$var called = false</ID>
-    <ID>BooleanPropertyNaming:FakeReadItemRepository.kt:FakeReadItemRepository$/** Whether [forgetDeparted] forgets at once every read item its timeline does not hold */ var forgetsAbsentItems = false</ID>
-    <ID>BooleanPropertyNaming:FakeReadItemRepository.kt:FakeReadItemRepository$/** Whether [markRead] and [markUnread] store nothing and report that, as a full device does */ var failsToStore = false</ID>
-    <ID>BooleanPropertyNaming:FeedSubscriptionsViewModelTest.kt:FeedSubscriptionsViewModelTest$var stopped = false</ID>
-    <ID>BooleanPropertyNaming:LocalSettingsDataSourceTest.kt:LocalSettingsDataSourceTest$val result = dataSource.getClientTagEnabled()</ID>
-    <ID>BooleanPropertyNaming:LoginUseCaseTest.kt:LoginUseCaseTest$val result = loginUseCase.checkNip55SignerInstalled()</ID>
-    <ID>BooleanPropertyNaming:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$val result = authRepository.checkNip55SignerInstalled()</ID>
-    <ID>BooleanPropertyNaming:Nip55SignerClientTest.kt:Nip55SignerClientTest$val result = nip55SignerClient.checkNip55SignerInstalled()</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat("")</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(TEST_VALID_NPUB)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(hexPubkey)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(nprofile)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(nsec)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(uppercaseNpub)</ID>
-    <ID>BooleanPropertyNaming:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$private val accepted: Boolean</ID>
-    <ID>BooleanPropertyNaming:ScriptedRelayWebSocket.kt:ScriptedRelayWebSocket$private val closeAfterScript: Boolean = false</ID>
-    <ID>BooleanPropertyNaming:WebLinkTest.kt:WebLinkTest$val result = openWebLink(RecordingUriHandler(opened), "https://example.com/a")</ID>
-    <ID>BooleanPropertyNaming:WebLinkTest.kt:WebLinkTest$val result = openWebLink(RecordingUriHandler(opened), "intent://scan/#Intent;end")</ID>
     <ID>FunctionExpressionBody:FakeRelayPoolTest.kt:FakeRelayPoolTest${</ID>
     <ID>FunctionExpressionBody:Nip65EventParserTest.kt:Nip65EventParserTest${</ID>
     <ID>FunctionExpressionBody:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest${</ID>
