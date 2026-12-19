@@ -106,7 +106,7 @@ graph TB
 - `appinfo/` - Application information
 - `license/` - Open source license display
 
-**Internal Structure Pattern** (per feature):
+**Internal Structure Pattern** (per feature; a feature has only the layers it needs, so one that only shows a screen has `presentation/` alone):
 
 ```kotlin
 feature/{name}/
@@ -116,13 +116,13 @@ feature/{name}/
 │   └── usecase/     // Business use cases (interface + implementation)
 ├── data/
 │   ├── repository/  // Repository implementations only
-│   ├── local/       // DataStore sources
-│   └── metadata/    // External data fetching
+│   ├── local/       // On-device storage (DataStore, SharedPreferences)
+│   └── {role}/      // Other sources, named by role (e.g., feed's http/, parser/, discovery/, codec/)
 ├── presentation/
 │   ├── viewmodel/   // ViewModel + *UiState.kt files (default)
 │   ├── model/       // *UiState.kt only, for simple features without ViewModel (e.g., appinfo)
 │   └── ui/          // Compose screens
-└── di/              // Feature-scoped Hilt module
+└── di/              // Feature-scoped Hilt modules
 ```
 
 ### Core Package (`core/`)
@@ -133,7 +133,7 @@ feature/{name}/
 **Subpackages**:
 
 - `crypto/` - Encryption utilities (TinkKeyManager)
-- `di/` - Core Hilt modules (NetworkModule, RelayPoolModule) — distinct from the root `di/` package below
+- `di/` - Core Hilt modules — distinct from the root `di/` package below
 - `logout/` - Hook through which features delete the data they keep for the user on logout (LogoutCleanup)
 - `metadata/` - Open Graph metadata of web pages (UrlMetadataFetcher)
 - `model/` - Shared DTOs (NostrEvent, UnsignedNostrEvent, Pubkey, UserProfile)
@@ -144,10 +144,13 @@ feature/{name}/
     - `nip22/` - NIP-22 protocol constants (Kind 1111 comments)
     - `nip55/` - NIP-55 signer client
     - `nip65/` - NIP-65 relay list fetcher
+    - `nip78/` - NIP-78 protocol constants (Kind 30078 app data)
     - `nip89/` - NIP-89 client tag identification (constants + repository interface)
     - `nipb0/` - NIP-B0 protocol constants (Kind 39701 bookmark lists)
 - `relay/` - WebSocket relay client (RelayPool, PublishResult)
+- `result/` - Extensions on Kotlin `Result`
 - `timestamp/` - Timestamp formatting utilities (java.time based)
+- `url/` - URL utilities (tracking query parameter stripping)
 - `ui/` - Core UI abstractions (UiText for context-free text handling)
 
 ### Shared UI (`ui/`)
@@ -158,7 +161,7 @@ feature/{name}/
 **Subdirectories**:
 
 - `theme/` - Material Design 3 theme
-- `component/` - Reusable dialogs (ErrorDialog, UrlSelectionDialog) and list card parts (OgpThumbnail, ThumbnailRow), and the pager-synced tab indicator (PagerSyncedTabIndicator)
+- `component/` - Composables used by more than one feature, such as dialogs and the parts of a list card
 - `drawer/` - Navigation drawer components
 
 ### Root DI (`di/`)
@@ -174,6 +177,7 @@ feature/{name}/
 - **Packages**: Lowercase, grouped by feature then layer (`feature/auth/domain/usecase`)
 - **Classes**: PascalCase with descriptive suffixes (`LoginViewModel`, `AuthRepository`)
 - **Interfaces**: PascalCase without "I" prefix (e.g., `LoginUseCase`, `AuthRepository`)
+- **Implementations**: A use case implementation is its interface name plus `Impl` (`PostBookmarkUseCaseImpl`), except in auth, where it is prefixed with `Nip55`; a repository implementation is prefixed with the technology or source it is built on (`RelayBookmarkRepository`, `LocalSettingsRepository`, `HttpFeedRepository`)
 - **Hilt Modules**: Feature-scoped (e.g., `AuthModule`, `BookmarkModule`)
 
 ## Code Organization Principles
