@@ -780,7 +780,7 @@ ktlint:
   BlankLineBeforeDeclaration:
     active: false
   BlankLineBetweenWhenConditions:
-    active: true
+    active: false
   BlockCommentInitialStarAlignment:
     active: true
   ChainMethodContinuation:
