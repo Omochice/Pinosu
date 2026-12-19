@@ -12,6 +12,9 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,6 +58,7 @@ class RelayBookmarkRepositoryTest {
             relayListProvider,
             urlMetadataFetcher,
             clientTagRepository,
+            Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC),
         )
   }
 
@@ -322,6 +326,20 @@ class RelayBookmarkRepositoryTest {
       }
 
   @Test
+  fun `createBookmarkEvent stamps the event with the clock time in epoch seconds`() {
+    val event =
+        repository.createBookmarkEvent(
+            hexPubkey = "abc123",
+            url = "https://example.com/article",
+            title = "Test",
+            categories = emptyList(),
+            comment = "",
+        )
+
+    assertEquals(NOW, event.createdAt)
+  }
+
+  @Test
   fun `createBookmarkEvent includes client tag when clientTagEnabled is true`() {
     every { clientTagRepository.clientTagEnabledFlow } returns MutableStateFlow(true)
 
@@ -374,6 +392,8 @@ class RelayBookmarkRepositoryTest {
   }
 
   companion object {
+    const val NOW = 1_700_000_000L
+
     /**
      * Valid test npub (fiatjaf's pubkey) that passes Bech32 checksum validation in Pubkey.parse()
      */
