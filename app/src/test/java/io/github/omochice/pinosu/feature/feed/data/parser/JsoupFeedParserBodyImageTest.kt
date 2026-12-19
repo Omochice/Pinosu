@@ -69,8 +69,10 @@ class JsoupFeedParserBodyImageTest {
     assertEquals("Short", body)
   }
 
-  private fun contentHtmlOf(feed: String): String? =
-      parser.parse(feed.byteInputStream(), FEED_URL).getOrThrow().items.single().contentHtml
+  private fun contentHtmlOf(feed: String): String? {
+    val parsed = parser.parse(feed.byteInputStream(), FEED_URL).getOrThrow()
+    return parsed.items.single().contentHtml
+  }
 
   private fun bodyOf(html: String): String? =
       parser

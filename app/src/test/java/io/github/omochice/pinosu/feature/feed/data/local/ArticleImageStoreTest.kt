@@ -66,7 +66,8 @@ class ArticleImageStoreTest {
 
     assertNull(store.find("$LINK/0"), "the oldest lookup is forgotten")
     assertEquals(ArticleImageLookup(IMAGE, 1L), store.find("$LINK/1"))
-    assertEquals(ArticleImageStore.MAX_LOOKUPS, storeFile.open().data.first().lookups.size)
+    val stored = storeFile.open().data.first()
+    assertEquals(ArticleImageStore.MAX_LOOKUPS, stored.lookups.size)
   }
 
   @Test

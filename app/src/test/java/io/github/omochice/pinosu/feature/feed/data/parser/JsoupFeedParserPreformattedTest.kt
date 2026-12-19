@@ -63,8 +63,10 @@ class JsoupFeedParserPreformattedTest {
           """<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>1</id>$entryContent</entry></feed>"""
       )
 
-  private fun bodyOf(xml: String): String? =
-      parser.parse(xml.byteInputStream(), FEED_URL).getOrThrow().items.single().contentHtml
+  private fun bodyOf(xml: String): String? {
+    val feed = parser.parse(xml.byteInputStream(), FEED_URL).getOrThrow()
+    return feed.items.single().contentHtml
+  }
 
   private fun escapeXml(html: String): String =
       html.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
