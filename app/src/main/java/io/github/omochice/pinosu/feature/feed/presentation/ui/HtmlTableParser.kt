@@ -35,9 +35,11 @@ private fun captionOf(table: Element): Element? =
 private fun rowsOf(table: Element): List<List<Element>> =
     table
         .children()
+        .asSequence()
         .flatMap { if (it.normalName() in ROW_GROUP_TAGS) it.children() else listOf(it) }
         .filter { it.normalName() == "tr" }
         .map { row -> row.children().filter { it.normalName() in CELL_TAGS } }
+        .toList()
 
 private fun expandRowSpans(rows: List<List<Element>>): List<List<TableCell<String>>> {
   var spansFromAbove = emptyMap<Int, RowSpan>()

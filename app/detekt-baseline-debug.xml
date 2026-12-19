@@ -107,11 +107,6 @@
     <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$ </ID>
     <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$val</ID>
     <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>CouldBeSequence:FeedLinkDiscoverer.kt:FeedLinkDiscoverer$filter(::isFeedAlternate)</ID>
-    <ID>CouldBeSequence:FeedSubscriptionListCodec.kt:FeedSubscriptionListCodec$filter { it.url.isNotBlank() }</ID>
-    <ID>CouldBeSequence:HtmlTableParser.kt:flatMap { if (it.normalName() in ROW_GROUP_TAGS) it.children() else listOf(it) }</ID>
-    <ID>CouldBeSequence:RelayBookmarkRepository.kt:RelayBookmarkRepository$filter { it.isNotEmpty() &amp;&amp; it[0] == NipB0.Tag.IDENTIFIER }</ID>
-    <ID>CouldBeSequence:RelayBookmarkRepository.kt:RelayBookmarkRepository$filter { it.isNotEmpty() &amp;&amp; it[0] == NipB0.Tag.URL }</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>Deprecation:AppInfoScreen.kt:LocalClipboardManager</ID>
     <ID>Deprecation:BookmarkDetailScreen.kt:LocalClipboardManager</ID>
