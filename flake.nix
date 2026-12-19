@@ -134,6 +134,19 @@
             };
           }
         );
+        gitleaksConfig = (pkgs.formats.toml { }).generate "gitleaks.toml" {
+          extend.useDefault = true;
+          allowlists = [
+            {
+              description = "Pen writes a fileToken into the design file when it saves";
+              targetRules = [ "generic-api-key" ];
+              condition = "AND";
+              regexTarget = "line";
+              regexes = [ ''"fileToken"'' ];
+              paths = [ ''^doc/design\.pen$'' ];
+            }
+          ];
+        };
         pre-commit-check = git-hooks.lib.${system}.run {
           src = ./.;
           package = pkgs.prek;
@@ -150,7 +163,7 @@
                     if [ -z "''${CLAUDECODE:-}" ]; then
                       exit 0
                     fi
-                    gitleaks git --pre-commit --staged --no-banner --redact
+                    gitleaks git --config ${gitleaksConfig} --pre-commit --staged --no-banner --redact
                   '';
                 }
               );
@@ -160,7 +173,22 @@
             gitleaks-push = {
               enable = true;
               name = "gitleaks";
-              entry = "${pkgs.lib.getExe pkgs.gitleaks} git --no-banner --redact";
+              entry = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "gitleaks-pushed-commits";
+                  runtimeInputs = [ pkgs.gitleaks ];
+                  text = ''
+                    is_commit() {
+                      [ -n "$1" ] && git rev-parse --verify --quiet "$1^{commit}" >/dev/null
+                    }
+                    if ! is_commit "''${PRE_COMMIT_FROM_REF:-}" || ! is_commit "''${PRE_COMMIT_TO_REF:-}"; then
+                      exec gitleaks git --config ${gitleaksConfig} --no-banner --redact
+                    fi
+                    exec gitleaks git --config ${gitleaksConfig} --no-banner --redact \
+                      --log-opts="$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF"
+                  '';
+                }
+              );
               pass_filenames = false;
               stages = [ "pre-push" ];
             };
