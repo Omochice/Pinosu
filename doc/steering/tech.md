@@ -96,7 +96,6 @@ nix develop
 - **Singleton Pattern**: Network clients (OkHttpClient, RelayPool) are @Singleton scoped
 - **Constructor Injection**: Prefer @Inject constructor over field injection
 - **Interface Binding**: Repositories and use cases defined as interfaces, bound to their implementations with `@Binds` in Hilt modules declared as interfaces; `@Provides` is for objects that have to be constructed by hand and for `@IntoSet` contributions
-- **Time Source**: The feed feature reads the current time from an injected `java.time.Clock` so that tests can fix it; older features still call `System.currentTimeMillis()`
 - **Feature-Scoped Modules**: A feature that has bindings keeps its Hilt modules in its own `di/` package, one module per concern when there are several (e.g., `AuthModule` and `DataStoreModule` in auth, `AppearanceModule` and `NostrModule` in settings)
 - **Core Modules**: Cross-feature infrastructure in `core/di/` (NetworkModule, RelayPoolModule)
 - **Root Modules**: Cross-feature bindings in `di/` (RepositoryModule for NIP-65)
