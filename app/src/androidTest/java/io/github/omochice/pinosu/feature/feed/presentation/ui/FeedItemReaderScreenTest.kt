@@ -355,7 +355,7 @@ class FeedItemReaderScreenTest {
     composeTestRule.onNodeWithText("Far right cell").assertIsNotDisplayed()
     composeTestRule.onNodeWithText("Hello feeds").assertIsDisplayed()
 
-    composeTestRule.onNode(isHorizontallyScrollable).performTouchInput { swipeLeft() }
+    composeTestRule.onNode(horizontallyScrollable).performTouchInput { swipeLeft() }
 
     val leftAfter = composeTestRule.onNodeWithText("Leftmost cell").getUnclippedBoundsInRoot()
     assertTrue(leftAfter.left < leftBefore.left, "the table should move left when swiped")
@@ -371,7 +371,7 @@ class FeedItemReaderScreenTest {
 
     val before = composeTestRule.onNodeWithText("Leftmost cell").getUnclippedBoundsInRoot()
 
-    composeTestRule.onNode(isHorizontallyScrollable).performTouchInput { swipeUp() }
+    composeTestRule.onNode(horizontallyScrollable).performTouchInput { swipeUp() }
 
     val after = composeTestRule.onNodeWithText("Leftmost cell").getUnclippedBoundsInRoot()
     assertTrue(after.top < before.top, "the article should scroll up when the table is swiped up")
@@ -393,7 +393,7 @@ class FeedItemReaderScreenTest {
           "<td>End</td></tr></table>" +
           (1..30).joinToString("") { "<p>Paragraph $it after the table</p>" }
 
-  private val isHorizontallyScrollable =
+  private val horizontallyScrollable =
       SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
 
   private fun wordBreakOf(text: String): LineBreak.WordBreak =

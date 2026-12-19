@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ClassOrdering:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$private val isHorizontallyScrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)</ID>
+    <ID>ClassOrdering:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$private val horizontallyScrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)</ID>
     <ID>ClassOrdering:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$private val scoreTable = "&lt;table&gt;&lt;caption&gt;Scores&lt;/caption&gt;" + "&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Score&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;" + "&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Alice&lt;/td&gt;&lt;td&gt;90&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Bob&lt;/td&gt;&lt;td&gt;75&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;" + "&lt;/table&gt;"</ID>
     <ID>ClassOrdering:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$private val wideTable = "&lt;table&gt;&lt;tr&gt;&lt;th&gt;Leftmost cell&lt;/th&gt;" + (1..8).joinToString("") { "&lt;th&gt;Column $it with a long header that needs room&lt;/th&gt;" } + "&lt;th&gt;Far right cell&lt;/th&gt;&lt;/tr&gt;" + "&lt;tr&gt;&lt;td&gt;Row&lt;/td&gt;" + (1..8).joinToString("") { "&lt;td&gt;Value $it in a wide table&lt;/td&gt;" } + "&lt;td&gt;End&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" + (1..30).joinToString("") { "&lt;p&gt;Paragraph $it after the table&lt;/p&gt;" }</ID>
     <ID>EmptyFunctionBlock:ActivityResultIntegrationTest.kt:ActivityResultIntegrationTest${}</ID>
@@ -16,9 +16,7 @@
     <ID>NoEmptyFirstLineInMethodBlock:NavigationTest.kt:NavigationTest$ </ID>
     <ID>NoWildcardImports:ShareIntentNavigationTest.kt:import</ID>
     <ID>NoWildcardImports:UserFlowTest.kt:import</ID>
-    <ID>NonBooleanPropertyPrefixedWithIs:FeedItemReaderCodeBlockTest.kt:FeedItemReaderCodeBlockTest$private val isHorizontallyScrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)</ID>
-    <ID>NonBooleanPropertyPrefixedWithIs:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$private val isHorizontallyScrollable = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)</ID>
-    <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$isHorizontallyScrollable</ID>
+    <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$horizontallyScrollable</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$scoreTable</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$wideTable</ID>
     <ID>StringShouldBeRawString:BookmarkItemCardTest.kt:BookmarkItemCardTest$"{\"id\":\"abc\",\"kind\":39701}"</ID>
