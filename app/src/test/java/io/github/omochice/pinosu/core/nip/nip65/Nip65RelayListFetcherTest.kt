@@ -143,7 +143,7 @@ class Nip65RelayListFetcherTest {
       createdAt: Long = 1_234_567_890L,
   ): NostrEvent =
       NostrEvent(
-          id = "test-event-id-${createdAt}",
+          id = "test-event-id-$createdAt",
           pubkey = pubkey,
           createdAt = createdAt,
           kind = 10002,
