@@ -202,7 +202,7 @@ constructor(
                 )
               }
             },
-            onFailure = { _uiState.updateTab(mode) { it.copy(isLoadingMore = false) } },
+            onFailure = { _uiState.updateTab(mode) { state -> state.copy(isLoadingMore = false) } },
         )
   }
 }

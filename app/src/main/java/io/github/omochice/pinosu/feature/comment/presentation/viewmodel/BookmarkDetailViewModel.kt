@@ -173,8 +173,8 @@ constructor(
               postCommentUseCase
                   .publishSignedEvent(signedEventJson)
                   .onSuccess {
-                    _uiState.update {
-                      it.copy(isSubmitting = false, postSuccess = true, commentInput = "")
+                    _uiState.update { state ->
+                      state.copy(isSubmitting = false, postSuccess = true, commentInput = "")
                     }
                   }
                   .onFailure {

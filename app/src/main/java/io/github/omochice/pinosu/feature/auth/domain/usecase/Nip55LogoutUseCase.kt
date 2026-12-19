@@ -24,5 +24,5 @@ constructor(
    * @return Success on success, Failure(LogoutError) on failure
    */
   override suspend fun invoke(): Result<Unit> =
-      authRepository.logout().onSuccess { cleanups.forEach { it.cleanUp() } }
+      authRepository.logout().onSuccess { cleanups.forEach { cleanup -> cleanup.cleanUp() } }
 }
