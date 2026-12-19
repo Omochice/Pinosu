@@ -69,7 +69,7 @@ class Nip65RelayListFetcherTest {
           any(),
           match { filters ->
             filters.single().contains("\"kinds\":[10002]") &&
-                filters.single().contains("\"authors\":[\"$hexPubkey\"]")
+                filters.single().contains(""""authors":["$hexPubkey"]""")
           },
           any(),
       )
