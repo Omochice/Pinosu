@@ -83,8 +83,7 @@ constructor(
         }
 
         val itemsWithEvents = allItems.sortedByDescending { it.event?.createdAt ?: 0L }
-        val encryptedContent =
-            if (mostRecentEvent.content.isNotEmpty()) mostRecentEvent.content else null
+        val encryptedContent = mostRecentEvent.content.ifEmpty { null }
 
         Result.success(
             BookmarkList(

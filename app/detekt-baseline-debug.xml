@@ -213,6 +213,5 @@
     <ID>UnusedImport:BookmarkDetailScreen.kt:import kotlinx.serialization.encodeToString</ID>
     <ID>UnusedImport:Nip01ProfileFetcher.kt:import kotlinx.serialization.encodeToString</ID>
     <ID>UnusedImport:RelayCommentRepository.kt:import kotlinx.serialization.encodeToString</ID>
-    <ID>UseIfEmptyOrIfBlank:RelayBookmarkRepository.kt:RelayBookmarkRepository$isNotEmpty</ID>
   </CurrentIssues>
 </SmellBaseline>
