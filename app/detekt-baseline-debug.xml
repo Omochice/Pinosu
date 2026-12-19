@@ -193,7 +193,6 @@
     <ID>NoNameShadowing:BookmarkViewModel.kt:BookmarkViewModel${ it.copy(isLoadingMore = false) }</ID>
     <ID>NoNameShadowing:Nip55LogoutUseCase.kt:Nip55LogoutUseCase${ it.cleanUp() }</ID>
     <ID>NoNameShadowing:PostBookmarkViewModel.kt:PostBookmarkViewModel${ it.copy(isSubmitting = false, postSuccess = true) }</ID>
-    <ID>NullableBooleanCheck:MainActivity.kt:currentDestination?.hasRoute&lt;Login&gt;() ?: false</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>

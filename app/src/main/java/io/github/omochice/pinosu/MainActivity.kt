@@ -249,7 +249,7 @@ fun PinosuApp(
   LaunchedEffect(mainUiState.userPubkey) {
     if (mainUiState.userPubkey != null) {
       val currentDestination = navController.currentBackStackEntry?.destination
-      if (currentDestination?.hasRoute<Login>() ?: false) {
+      if (currentDestination?.hasRoute<Login>() == true) {
         navController.navigate(startupRoute) {
           popUpTo<Login> { inclusive = true }
           launchSingleTop = true
