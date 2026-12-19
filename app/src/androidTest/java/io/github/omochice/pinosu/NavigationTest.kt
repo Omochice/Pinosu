@@ -43,7 +43,6 @@ class NavigationTest {
   fun `navigation when login success should navigate to main screen`() {
     // This test verifies navigation state changes through ViewModel
     // Currently skipped until implementation is complete
-
   }
 
   /** Note: Pre-setup of login state is required */
