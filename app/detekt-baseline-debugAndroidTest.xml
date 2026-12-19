@@ -14,9 +14,6 @@
     <ID>NoWildcardImports:ShareIntentNavigationTest.kt:import</ID>
     <ID>NoWildcardImports:UserFlowTest.kt:import</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreenSwipeTest.kt:BookmarkScreenSwipeTest$39701</ID>
-    <ID>UnderscoresInNumericLiterals:ShareIntentNavigationTest.kt:ShareIntentNavigationTest$10000</ID>
-    <ID>UnderscoresInNumericLiterals:SingleFeedTimelineNavigationTest.kt:SingleFeedTimelineNavigationTest$10000</ID>
-    <ID>UnderscoresInNumericLiterals:StartupScreenNavigationTest.kt:StartupScreenNavigationTest$10000</ID>
     <ID>UnnecessaryParentheses:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$(column.left - screen.left)</ID>
     <ID>WildcardImport:ShareIntentNavigationTest.kt:import androidx.compose.ui.test.*</ID>
     <ID>WildcardImport:UserFlowTest.kt:import androidx.compose.ui.test.*</ID>
