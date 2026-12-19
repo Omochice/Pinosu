@@ -108,10 +108,6 @@
     <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
-    <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenNip55InstallDialogPreview</ID>
-    <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenTimeoutDialogPreview</ID>
-    <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenFilledPreview</ID>
-    <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenLoadingPreview</ID>
     <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>MagicNumber:MainScreen.kt:16</ID>

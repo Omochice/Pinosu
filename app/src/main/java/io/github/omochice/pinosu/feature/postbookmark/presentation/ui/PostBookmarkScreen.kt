@@ -200,7 +200,7 @@ private fun PostBookmarkScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun PostBookmarkScreenFilledPreview() {
+private fun PostBookmarkFilledPreview() {
   PostBookmarkScreen(
       uiState =
           PostBookmarkUiState(
@@ -221,7 +221,7 @@ private fun PostBookmarkScreenFilledPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun PostBookmarkScreenLoadingPreview() {
+private fun PostBookmarkLoadingPreview() {
   PostBookmarkScreen(
       uiState = PostBookmarkUiState(isSubmitting = true),
       onUrlChange = {},

@@ -136,10 +136,6 @@
     <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
-    <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenNip55InstallDialogPreview</ID>
-    <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenTimeoutDialogPreview</ID>
-    <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenFilledPreview</ID>
-    <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenLoadingPreview</ID>
     <ID>InjectDispatcher:FeedLogoutCleanup.kt:FeedLogoutCleanup$IO</ID>
     <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
     <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>

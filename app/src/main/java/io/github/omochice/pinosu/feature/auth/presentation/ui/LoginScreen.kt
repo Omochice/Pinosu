@@ -252,7 +252,7 @@ fun LoginScreenLoadingPreview() {
 
 @Preview(showBackground = true)
 @Composable
-fun LoginScreenNip55InstallDialogPreview() {
+fun LoginNip55InstallDialogPreview() {
   MaterialTheme {
     LoginScreen(uiState = LoginUiState.RequiresNip55Install, onLoginButtonClick = {})
   }
@@ -271,7 +271,7 @@ fun LoginScreenErrorDialogPreview() {
 
 @Preview(showBackground = true)
 @Composable
-fun LoginScreenTimeoutDialogPreview() {
+fun LoginTimeoutDialogPreview() {
   MaterialTheme {
     LoginScreen(
         uiState =
