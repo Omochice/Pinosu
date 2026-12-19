@@ -53,7 +53,7 @@ class FeedViewModelReadElsewhereTest {
   }
 
   /** A view model whose timeline of three unread items has loaded, after which [ITEM] was read */
-  private suspend fun TestScope.timelineUnawareOfItemRead(): ScreenTimeline {
+  private suspend fun timelineUnawareOfItemRead(scope: TestScope): ScreenTimeline {
     val timeline =
         FeedViewModel(
                 loadFeedTimeline = loadFeedTimeline,
@@ -62,7 +62,7 @@ class FeedViewModelReadElsewhereTest {
                 observeDisplayMode = observeDisplayMode,
             )
             .timeline
-    advanceUntilIdle()
+    scope.advanceUntilIdle()
     readItems.markRead(setOf(ITEM.key))
     return timeline
   }
@@ -77,7 +77,7 @@ class FeedViewModelReadElsewhereTest {
 
   @Test
   fun `undoing a tab marking leaves the item read and hidden`() = runTest {
-    val timeline = timelineUnawareOfItemRead()
+    val timeline = timelineUnawareOfItemRead(this)
 
     timeline.readActions.markTabRead()
     advanceUntilIdle()
@@ -90,7 +90,7 @@ class FeedViewModelReadElsewhereTest {
 
   @Test
   fun `undoing the marking of the item leaves it read in place`() = runTest {
-    val timeline = timelineUnawareOfItemRead()
+    val timeline = timelineUnawareOfItemRead(this)
 
     timeline.readActions.markRead(ITEM)
     advanceUntilIdle()
@@ -103,7 +103,7 @@ class FeedViewModelReadElsewhereTest {
 
   @Test
   fun `an undo tapped before a tab marking is stored leaves the item read and hidden`() = runTest {
-    val timeline = timelineUnawareOfItemRead()
+    val timeline = timelineUnawareOfItemRead(this)
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
     timeline.readActions.markTabRead()
@@ -120,7 +120,7 @@ class FeedViewModelReadElsewhereTest {
   @Test
   fun `an undo tapped before the marking of the item is stored leaves it read in place`() =
       runTest {
-        val timeline = timelineUnawareOfItemRead()
+        val timeline = timelineUnawareOfItemRead(this)
         val stored = CompletableDeferred<Unit>()
         readItems.beforeStoring = stored
         timeline.readActions.markRead(ITEM)
