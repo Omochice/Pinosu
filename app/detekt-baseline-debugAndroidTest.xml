@@ -2,12 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>AnnotationOnSeparateLine:ActivityResultIntegrationTest.kt:ActivityResultIntegrationTest$ </ID>
-    <ID>AnnotationOnSeparateLine:NavigationTest.kt:NavigationTest$ </ID>
-    <ID>AnnotationOnSeparateLine:ShareIntentNavigationTest.kt:ShareIntentNavigationTest$ </ID>
-    <ID>AnnotationOnSeparateLine:SingleFeedTimelineNavigationTest.kt:SingleFeedTimelineNavigationTest$ </ID>
-    <ID>AnnotationOnSeparateLine:StartupScreenNavigationTest.kt:StartupScreenNavigationTest$ </ID>
-    <ID>AnnotationOnSeparateLine:UserFlowTest.kt:UserFlowTest$ </ID>
     <ID>BooleanPropertyNaming:AppDrawerTest.kt:AppDrawerTest$var drawerClosed = false</ID>
     <ID>BooleanPropertyNaming:AppDrawerTest.kt:AppDrawerTest$var logoutClicked = false</ID>
     <ID>BooleanPropertyNaming:CommentCardTest.kt:CommentCardTest$var invoked = false</ID>
