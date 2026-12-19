@@ -148,7 +148,6 @@
     <ID>MagicNumber:RelayPool.kt:RelayPoolImpl$1000</ID>
     <ID>MagicNumber:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$1000</ID>
     <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>
-    <ID>NestedScopeFunctions:HttpDocumentFetcher.kt:HttpDocumentFetcher$let(::cacheControl)</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>

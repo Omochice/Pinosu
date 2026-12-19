@@ -39,7 +39,7 @@ class HttpDocumentFetcher(private val okHttpClient: OkHttpClient) : DocumentFetc
           .url(url)
           .header("User-Agent", USER_AGENT)
           .header("Accept", ACCEPT)
-          .apply { cacheControl?.let(::cacheControl) }
+          .apply { if (cacheControl != null) cacheControl(cacheControl) }
           .build()
 
   private fun read(requestedUrl: String, response: Response): Result<FetchedDocument> {
