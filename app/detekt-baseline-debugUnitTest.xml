@@ -67,9 +67,6 @@
     <ID>NamedArguments:RelayBookmarkRepositoryTest.kt:RelayBookmarkRepositoryTest$RelayBookmarkRepository( relayPool, relayListProvider, urlMetadataFetcher, clientTagRepository, Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC), )</ID>
     <ID>NamedArguments:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$RelayCommentRepository( relayPool, relayListProvider, clientTagRepository, Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC), )</ID>
     <ID>NamedArguments:SingleFeedTimelineViewModelTest.kt:SingleFeedTimelineViewModelTest$SingleFeedTimelineViewModel( SingleFeedTimeline(feedUrl = FEED_URL), loadFeedItems, loadedItems, ReadItemStores(readItems, readItemVisibility), observeDisplayMode, observeFeedTitles, )</ID>
-    <ID>NullableToStringCall:Nip19EventEncoderTest.kt:Nip19EventEncoderTest$$result</ID>
-    <ID>NullableToStringCall:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$$exception</ID>
-    <ID>NullableToStringCall:Nip55SignerClientTest.kt:Nip55SignerClientTest$error.toString()</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
     <ID>SuspendFunWithCoroutineScopeReceiver:FeedViewModelReadElsewhereTest.kt:FeedViewModelReadElsewhereTest$suspend</ID>

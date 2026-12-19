@@ -216,18 +216,6 @@
     <ID>NoNameShadowing:Nip55LogoutUseCase.kt:Nip55LogoutUseCase${ it.cleanUp() }</ID>
     <ID>NoNameShadowing:PostBookmarkViewModel.kt:PostBookmarkViewModel${ it.copy(isSubmitting = false, postSuccess = true) }</ID>
     <ID>NullableBooleanCheck:MainActivity.kt:currentDestination?.hasRoute&lt;Login&gt;() ?: false</ID>
-    <ID>NullableToStringCall:FetchRelayListUseCase.kt:FetchRelayListUseCaseImpl$${e.message}</ID>
-    <ID>NullableToStringCall:LocalAuthDataSource.kt:LocalAuthDataSource$${e.message}</ID>
-    <ID>NullableToStringCall:LoginViewModel.kt:LoginViewModel$${relayResult.exceptionOrNull()?.message}</ID>
-    <ID>NullableToStringCall:Nip55SignerClient.kt:Nip55SignerClient$$signedEventJson</ID>
-    <ID>NullableToStringCall:Nip55SignerClient.kt:Nip55SignerClient$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$${t.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.QueryListener$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.QueryListener$${t.message}</ID>
-    <ID>NullableToStringCall:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$$contentType</ID>
-    <ID>NullableToStringCall:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$${e.message}</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>
