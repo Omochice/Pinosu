@@ -110,14 +110,6 @@
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
     <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
-    <ID>MagicNumber:MainScreen.kt:16</ID>
-    <ID>MagicNumber:MainScreen.kt:8</ID>
-    <ID>MagicNumber:NetworkModule.kt:NetworkModule$10</ID>
-    <ID>MagicNumber:Nip55SignerClient.kt:Nip55SignerClient$16</ID>
-    <ID>MagicNumber:Nip55SignerClient.kt:Nip55SignerClient$8</ID>
-    <ID>MagicNumber:NostrRelayMessage.kt:NostrRelayMessageSerializer$3</ID>
-    <ID>MagicNumber:RelayPool.kt:RelayPoolImpl$1000</ID>
-    <ID>MagicNumber:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$1000</ID>
     <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>

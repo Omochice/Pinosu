@@ -125,6 +125,9 @@ private fun MainContent(uiState: MainUiState, onLogout: () -> Unit, modifier: Mo
   }
 }
 
+private const val ABBREVIATION_MIN_LENGTH = 16
+private const val ABBREVIATED_EDGE_LENGTH = 8
+
 /**
  * Format public key for display
  *
@@ -132,8 +135,8 @@ private fun MainContent(uiState: MainUiState, onLogout: () -> Unit, modifier: Mo
  * @return Formatted public key string
  */
 private fun formatPubkey(pubkey: String): String {
-  return if (pubkey.length >= 16) {
-    "${pubkey.take(8)}...${pubkey.takeLast(8)}"
+  return if (pubkey.length >= ABBREVIATION_MIN_LENGTH) {
+    "${pubkey.take(ABBREVIATED_EDGE_LENGTH)}...${pubkey.takeLast(ABBREVIATED_EDGE_LENGTH)}"
   } else {
     pubkey
   }

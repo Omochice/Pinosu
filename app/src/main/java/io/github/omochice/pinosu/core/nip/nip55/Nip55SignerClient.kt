@@ -111,12 +111,12 @@ constructor(@param:ApplicationContext private val context: Context) {
 
     // Reason: masking result would be 19 characters (8+3+8), which increases information for
     // strings 16 chars or less
-    if (pubkey.length <= 16) {
+    if (pubkey.length <= UNMASKED_MAX_LENGTH) {
       return pubkey
     }
 
-    val prefix = pubkey.take(8)
-    val suffix = pubkey.takeLast(8)
+    val prefix = pubkey.take(MASK_VISIBLE_LENGTH)
+    val suffix = pubkey.takeLast(MASK_VISIBLE_LENGTH)
     return "$prefix...$suffix"
   }
 
@@ -184,6 +184,8 @@ constructor(@param:ApplicationContext private val context: Context) {
 
   companion object {
     private const val TAG = "Nip55SignerClient"
+    private const val UNMASKED_MAX_LENGTH = 16
+    private const val MASK_VISIBLE_LENGTH = 8
     private val HEX_PUBKEY_PATTERN = Regex("[0-9a-fA-F]{64}")
     const val NIP55_SIGNER_PACKAGE_NAME = "com.greenart7c3.nostrsigner"
     const val NOSTRSIGNER_SCHEME = "nostrsigner"

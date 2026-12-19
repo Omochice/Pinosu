@@ -214,7 +214,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
               try {
                 val message = json.decodeFromString<NostrRelayMessage>(text)
                 if (message !is NostrRelayMessage.Ok) return
-                webSocket.close(1000, "OK received")
+                webSocket.close(NORMAL_CLOSURE_CODE, "OK received")
                 if (!continuation.isActive) return
                 val result = if (message.accepted) "OK" else message.message.ifEmpty { "Rejected" }
                 continuation.resume(Pair(relayUrl, result))
@@ -247,7 +247,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
 
       val webSocket = okHttpClient.newWebSocket(request, listener)
 
-      continuation.invokeOnCancellation { webSocket.close(1000, "Cancelled") }
+      continuation.invokeOnCancellation { webSocket.close(NORMAL_CLOSURE_CODE, "Cancelled") }
     }
   }
 
@@ -284,7 +284,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
         try {
           withTimeoutOrNull(timeoutMs) { termination.await() } ?: RelayTermination.TimedOut
         } finally {
-          webSocket.close(1000, "Query finished")
+          webSocket.close(NORMAL_CLOSURE_CODE, "Query finished")
         }
     return RelayQueryResult(relayUrl, events.distinctBy { it.id }, outcome)
   }
@@ -342,6 +342,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
 
   companion object {
     private const val TAG = "RelayPool"
+    private const val NORMAL_CLOSURE_CODE = 1000
     private val json = Json { ignoreUnknownKeys = true }
   }
 }
