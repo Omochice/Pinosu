@@ -136,8 +136,8 @@ constructor(
       publisher
           .publishSigned(resultCode, data)
           .onSuccess { result ->
-            _uiState.update {
-              it.copy(
+            _uiState.update { state ->
+              state.copy(
                   isWorking = false,
                   hasPublished = true,
                   message =

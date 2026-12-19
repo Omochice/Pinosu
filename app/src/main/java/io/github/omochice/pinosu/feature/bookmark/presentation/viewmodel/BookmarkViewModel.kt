@@ -74,8 +74,8 @@ constructor(
     val author =
         resolveAuthorQuery(mode, getLoginStateUseCase)
             ?: run {
-              _uiState.updateTab(mode) {
-                it.copy(
+              _uiState.updateTab(mode) { tab ->
+                tab.copy(
                     isLoading = false,
                     isLoaded = true,
                     items = emptyList(),
@@ -88,8 +88,8 @@ constructor(
     getBookmarkListUseCase(author.npub, until = null)
         .fold(
             onSuccess = { bookmarkList ->
-              _uiState.updateTab(mode) {
-                it.copy(
+              _uiState.updateTab(mode) { tab ->
+                tab.copy(
                     isLoading = false,
                     isLoadingMore = false,
                     isLoaded = true,
@@ -100,8 +100,8 @@ constructor(
               }
             },
             onFailure = { e ->
-              _uiState.updateTab(mode) {
-                it.copy(
+              _uiState.updateTab(mode) { tab ->
+                tab.copy(
                     isLoading = false,
                     isLoadingMore = false,
                     isLoaded = true,

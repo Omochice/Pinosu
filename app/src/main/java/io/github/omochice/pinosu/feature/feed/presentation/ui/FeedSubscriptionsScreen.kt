@@ -247,9 +247,9 @@ private fun CenteredMessage(text: String, action: (@Composable () -> Unit)? = nu
   Box(modifier = Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(text = text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-      action?.let {
+      action?.let { content ->
         Spacer(modifier = Modifier.height(16.dp))
-        it()
+        content()
       }
     }
   }

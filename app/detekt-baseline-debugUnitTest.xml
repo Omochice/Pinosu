@@ -16,9 +16,6 @@
     <ID>MaxChainedCallsOnSameLine:ArticleImageStoreTest.kt:ArticleImageStoreTest$storeFile.open().data.first().lookups.size</ID>
     <ID>MaxChainedCallsOnSameLine:JsoupFeedParserBodyImageTest.kt:JsoupFeedParserBodyImageTest$parser.parse(feed.byteInputStream(), FEED_URL).getOrThrow().items.single().contentHtml</ID>
     <ID>MaxChainedCallsOnSameLine:JsoupFeedParserPreformattedTest.kt:JsoupFeedParserPreformattedTest$parser.parse(xml.byteInputStream(), FEED_URL).getOrThrow().items.single().contentHtml</ID>
-    <ID>MultilineLambdaItParameter:AndThenTest.kt:AndThenTest${ called = true Result.success(it) }</ID>
-    <ID>MultilineLambdaItParameter:Nip01ProfileFetcherTest.kt:Nip01ProfileFetcherTest${ it.single().contains(""""kinds":[0]""") &amp;&amp; it.single().contains(""""authors":["aabb","ccdd"]""") }</ID>
-    <ID>MultilineLambdaItParameter:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest${ it.single().contains("\"kinds\":[10002]") &amp;&amp; it.single().contains("\"authors\":[\"$hexPubkey\"]") }</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
     <ID>SuspendFunWithCoroutineScopeReceiver:FeedViewModelReadElsewhereTest.kt:FeedViewModelReadElsewhereTest$suspend</ID>
