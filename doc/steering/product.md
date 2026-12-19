@@ -6,7 +6,7 @@ The feed subscription list is stored on Nostr relays as well, so both follow the
 
 ## Core Capabilities
 
-- **Feed Reading**: Subscribe to RSS and Atom feeds by feed or site URL, read the merged timeline by category, and read articles in the app with their images and tables
+- **Feed Reading**: Subscribe to RSS and Atom feeds by feed or site URL, read the merged timeline by category or the timeline of one feed, track which items are read, and read articles in the app with their images and tables
 - **Decentralized Subscriptions**: The subscription list stored as NIP-78 app data (Kind 30078), shared across the user's devices
 - **Decentralized Bookmarks**: Bookmarks stored as Nostr Kind 39701 events, accessible across relays
 - **Secure Authentication**: Integration with NIP-55 external signer (e.g., Amber) for key management without exposing private keys; alternatively, read-only login via direct npub entry for browse-only access

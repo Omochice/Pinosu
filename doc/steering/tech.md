@@ -58,6 +58,7 @@ nix develop
 - **NIP-55**: External signer integration (default: Amber)
 - **NIP-65**: Relay list fetching from kind 10002 events (bootstrap relays: a built-in default set of indexer relays that the user can replace in Settings)
 - **NIP-78**: Feed subscription list as kind 30078 app data (d tag `pinosu/rss-subscriptions`); constants in `core/nip/nip78/Nip78`
+    - Which feed items are read is deliberately not published to Nostr and stays on the device, so that reading needs no signer prompt (see `doc/adr/rss-feed-subscription-and-unread.md`)
 - **NIP-89**: Client tag identification; opt-in setting to include `["client", "Pinosu"]` tag in published events
 - **WebSocket Client**: OkHttp for relay connections
 - **Auth Modes**: `LoginMode` sealed interface (`Nip55Signer` for full access, `ReadOnly` for browse-only via npub entry)
@@ -94,7 +95,8 @@ nix develop
 
 - **Singleton Pattern**: Network clients (OkHttpClient, RelayPool) are @Singleton scoped
 - **Constructor Injection**: Prefer @Inject constructor over field injection
-- **Interface Binding**: Repositories and use cases defined as interfaces, bound in Hilt modules
+- **Interface Binding**: Repositories and use cases defined as interfaces, bound to their implementations with `@Binds` in Hilt modules declared as interfaces; `@Provides` is for objects that have to be constructed by hand and for `@IntoSet` contributions
+- **Time Source**: The feed feature reads the current time from an injected `java.time.Clock` so that tests can fix it; older features still call `System.currentTimeMillis()`
 - **Feature-Scoped Modules**: A feature that has bindings keeps its Hilt modules in its own `di/` package, one module per concern when there are several (e.g., `AuthModule` and `DataStoreModule` in auth, `AppearanceModule` and `NostrModule` in settings)
 - **Core Modules**: Cross-feature infrastructure in `core/di/` (NetworkModule, RelayPoolModule)
 - **Root Modules**: Cross-feature bindings in `di/` (RepositoryModule for NIP-65)
@@ -104,7 +106,7 @@ nix develop
 - **Relay Queries**: `RelayPool` exposes one-shot `suspend` functions that return the events collected before a relay ends its stream or times out, not a Flow
 - **Flow for Observation**: Locally stored state (settings, read items, feed titles) is exposed as Kotlin Flow from the data layer up to the ViewModel
 - **Timeout Handling**: Use `withTimeoutOrNull` for network operations
-- **Error Propagation**: Wrap operations in Result<T> for explicit error handling
+- **Error Propagation**: Wrap operations in Result<T> for explicit error handling; chain a step that can fail on its own with `andThen` from `core/result` rather than `mapCatching`, which would also catch cancellation and bugs
 - **Coroutine Contexts**: Blocking IO runs on `Dispatchers.IO`, and CPU-bound parsing on `Dispatchers.Default`
 
 ### UI State Pattern
