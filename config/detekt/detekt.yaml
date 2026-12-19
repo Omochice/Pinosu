@@ -767,7 +767,7 @@ ktlint:
   indentStyle: 'space'
   autoCorrect: false
   AnnotationOnSeparateLine:
-    active: true
+    active: false
   AnnotationSpacing:
     active: true
   ArgumentListWrapping:
