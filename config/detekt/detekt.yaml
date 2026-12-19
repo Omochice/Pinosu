@@ -240,6 +240,7 @@ naming:
   active: true
   BooleanPropertyNaming:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**']
     allowedPattern: '^(is|has|are|can|should|will|do)'
   ClassNaming:
     active: true
