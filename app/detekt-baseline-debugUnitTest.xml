@@ -70,26 +70,6 @@
     <ID>NullableToStringCall:Nip19EventEncoderTest.kt:Nip19EventEncoderTest$$result</ID>
     <ID>NullableToStringCall:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$$exception</ID>
     <ID>NullableToStringCall:Nip55SignerClientTest.kt:Nip55SignerClientTest$error.toString()</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedSubscriptionListCodecTest.kt:FeedSubscriptionListCodecTest$codec.decode(event, AUTHOR)?.feeds?.map { it.url }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LoadFeedTimelineUseCaseTest.kt:LoadFeedTimelineUseCaseTest$result.getOrNull()?.items?.map { it.feedCategory }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LoadFeedTimelineUseCaseTest.kt:LoadFeedTimelineUseCaseTest$result.getOrNull()?.items?.map { it.id to it.feedCategory }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)?.read</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)?.url</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)?.write</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)?.read</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)?.url</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)?.write</ID>
-    <ID>ReplaceSafeCallChainWithRun:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$user?.pubkey?.npub</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["A"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["E"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["K"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["P"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["a"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["e"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["k"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["p"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$jsonArray[1].jsonObject["id"]?.jsonPrimitive?.content</ID>
-    <ID>ReplaceSafeCallChainWithRun:ScriptedRelayWebSocket.kt:ScriptedRelayWebSocket$regex.find(reqMessage)?.groupValues?.get(1)</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
     <ID>SuspendFunWithCoroutineScopeReceiver:FeedViewModelReadElsewhereTest.kt:FeedViewModelReadElsewhereTest$suspend</ID>

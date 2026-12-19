@@ -44,7 +44,6 @@
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$isHorizontallyScrollable</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$scoreTable</ID>
     <ID>PropertyUsedBeforeDeclaration:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$wideTable</ID>
-    <ID>ReplaceSafeCallChainWithRun:DrawerNavigationTest.kt:DrawerNavigationTest$this?.destination?.hasRoute&lt;T&gt;()</ID>
     <ID>StringShouldBeRawString:BookmarkItemCardTest.kt:BookmarkItemCardTest$"{\"id\":\"abc\",\"kind\":39701}"</ID>
     <ID>StringShouldBeRawString:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$"&lt;img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\"&gt;"</ID>
     <ID>StringShouldBeRawString:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$"&lt;img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\"&gt;" + "&lt;p&gt;Text&lt;/p&gt;" + "&lt;img src=\"https://blog.example/other.png\" alt=\"Other picture\"&gt;"</ID>
