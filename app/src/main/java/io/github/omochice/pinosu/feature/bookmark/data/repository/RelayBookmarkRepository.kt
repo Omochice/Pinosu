@@ -19,6 +19,7 @@ import io.github.omochice.pinosu.feature.bookmark.domain.repository.BookmarkRepo
 import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
+import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.async
@@ -36,6 +37,7 @@ import kotlinx.serialization.json.Json
  * @param relayListProvider Provider for relay list used in queries
  * @param urlMetadataFetcher Fetcher for URL metadata (og:title, og:image)
  * @param clientTagRepository Repository for NIP-89 client tag settings
+ * @param clock Clock giving the time a new bookmark event is stamped with
  */
 @Singleton
 class RelayBookmarkRepository
@@ -45,6 +47,7 @@ constructor(
     private val relayListProvider: RelayListProvider,
     private val urlMetadataFetcher: UrlMetadataFetcher,
     private val clientTagRepository: ClientTagRepository,
+    private val clock: Clock,
 ) : BookmarkRepository {
 
   /**
@@ -149,7 +152,7 @@ constructor(
 
     return UnsignedNostrEvent(
         pubkey = hexPubkey,
-        createdAt = System.currentTimeMillis() / 1000,
+        createdAt = clock.instant().epochSecond,
         kind = NipB0.KIND_BOOKMARK_LIST,
         tags = tags,
         content = comment,
