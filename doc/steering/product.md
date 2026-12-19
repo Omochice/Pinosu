@@ -6,7 +6,7 @@ The feed subscription list is stored on Nostr relays as well, so both follow the
 
 ## Core Capabilities
 
-- **Feed Reading**: Subscribe to RSS and Atom feeds by feed or site URL, read the merged timeline by category, and read articles in the app with their images and tables
+- **Feed Reading**: Subscribe to RSS and Atom feeds by feed or site URL, read the merged timeline by category or the timeline of one feed, track which items are read, and read articles in the app with their images and tables
 - **Decentralized Subscriptions**: The subscription list stored as NIP-78 app data (Kind 30078), shared across the user's devices
 - **Decentralized Bookmarks**: Bookmarks stored as Nostr Kind 39701 events, accessible across relays
 - **Secure Authentication**: Integration with NIP-55 external signer (e.g., Amber) for key management without exposing private keys; alternatively, read-only login via direct npub entry for browse-only access
@@ -27,15 +27,8 @@ Nostr's decentralization means users own their data and never lose access due to
 
 ## Technical Foundation
 
-- **NIP-01 Integration**: User profile metadata (kind 0) for enriching comment author display (name, avatar)
-- **NIP-19 Integration**: Bech32-encoded entity resolution (nevent references)
-- **NIP-B0 Integration**: Formal specification for Kind 39701 bookmark list storage and sync
-- **NIP-22 Integration**: Comment system for bookmark discussions with kind 1111 and kind 1 support
-- **NIP-55 Integration**: Secure external signing without key exposure (default: Amber)
-- **NIP-89 Integration**: Client tag identification for published events (opt-in via settings)
-- **NIP-65 Integration**: Dynamic relay list discovery from user preferences
-- **NIP-78 Integration**: Feed subscription list as Kind 30078 app data
+- **Nostr Protocols**: Everything shared across devices is a Nostr event defined by a NIP; `tech.md` lists the NIPs in use and what each is used for
 - **Android Native**: Built with Jetpack Compose and Material Design 3
-- **Encrypted Storage**: Tink Android with DataStore for secure local caching
+- **Encrypted Storage**: The login session is encrypted on the device with Tink Android
 
 ---
