@@ -27,15 +27,8 @@ Nostr's decentralization means users own their data and never lose access due to
 
 ## Technical Foundation
 
-- **NIP-01 Integration**: User profile metadata (kind 0) for enriching comment author display (name, avatar)
-- **NIP-19 Integration**: Bech32-encoded entity resolution (nevent references)
-- **NIP-B0 Integration**: Formal specification for Kind 39701 bookmark list storage and sync
-- **NIP-22 Integration**: Comment system for bookmark discussions with kind 1111 and kind 1 support
-- **NIP-55 Integration**: Secure external signing without key exposure (default: Amber)
-- **NIP-89 Integration**: Client tag identification for published events (opt-in via settings)
-- **NIP-65 Integration**: Dynamic relay list discovery from user preferences
-- **NIP-78 Integration**: Feed subscription list as Kind 30078 app data
+- **Nostr Protocols**: Everything shared across devices is a Nostr event defined by a NIP; `tech.md` lists the NIPs in use and what each is used for
 - **Android Native**: Built with Jetpack Compose and Material Design 3
-- **Encrypted Storage**: Tink Android with DataStore for secure local caching
+- **Encrypted Storage**: The login session is encrypted on the device with Tink Android
 
 ---

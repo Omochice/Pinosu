@@ -133,7 +133,7 @@ feature/{name}/
 **Subpackages**:
 
 - `crypto/` - Encryption utilities (TinkKeyManager)
-- `di/` - Core Hilt modules (NetworkModule, RelayPoolModule) — distinct from the root `di/` package below
+- `di/` - Core Hilt modules — distinct from the root `di/` package below
 - `logout/` - Hook through which features delete the data they keep for the user on logout (LogoutCleanup)
 - `metadata/` - Open Graph metadata of web pages (UrlMetadataFetcher)
 - `model/` - Shared DTOs (NostrEvent, UnsignedNostrEvent, Pubkey, UserProfile)
@@ -158,7 +158,7 @@ feature/{name}/
 **Subdirectories**:
 
 - `theme/` - Material Design 3 theme
-- `component/` - Reusable dialogs (ErrorDialog, UrlSelectionDialog) and list card parts (OgpThumbnail, ThumbnailRow), and the pager-synced tab indicator (PagerSyncedTabIndicator)
+- `component/` - Composables used by more than one feature, such as dialogs and the parts of a list card
 - `drawer/` - Navigation drawer components
 
 ### Root DI (`di/`)

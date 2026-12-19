@@ -6,7 +6,7 @@
 
 This project uses a **Nix flake** (`flake.nix`) for managing development dependencies including Java.
 
-**IMPORTANT:** Run Gradle inside the dev shell, because Java may not be available in the system PATH, and the shell sets `JAVA_HOME` to its JDK 21 and `ANDROID_HOME` to its Android SDK.
+**IMPORTANT:** Run Gradle inside the dev shell, because Java may not be available in the system PATH, and the shell sets `JAVA_HOME` to its JDK and `ANDROID_HOME` to its Android SDK.
 The shell is entered with `nix develop`, or loaded by direnv through `.envrc`.
 From a shell that has not entered it, prefix each command with `nix develop --command`.
 
@@ -43,23 +43,22 @@ nix develop
 
 ### Security
 
-- **Tink Android**: com.google.crypto.tink:tink-android for encryption
+- **Tink Android**: Encryption library
 - **Encrypted Login Session**: The login session is the only encrypted store; its DataStore serializer encrypts with an AES256-GCM AEAD from `TinkKeyManager`
 - **Android Keystore**: Hardware-backed master key that wraps the Tink keyset
 - **Unencrypted Stores**: Settings (SharedPreferences) and feed data (DataStore) hold no secrets and are stored as they are
 
 ### Nostr Integration
 
-- **Amethyst Quartz**: com.vitorpamplona.quartz:quartz
+- **Amethyst Quartz**: Nostr protocol library
 - **NIP-B0**: Bookmark list protocol (Kind 39701); constants in `core/nip/nipb0/NipB0`
-- **NIP-01**: User metadata fetching from kind 0 events; in-memory cached batch profile fetcher (`Nip01ProfileFetcher`)
+- **NIP-01**: User metadata fetching from kind 0 events, fetched in batches and cached in memory
 - **NIP-19**: Bech32 entity parsing for nevent references (via Quartz Nip19Parser)
 - **NIP-22**: Comment system for kind 1111 replies and kind 1 text note references; constants in `core/nip/nip22/Nip22`
-- **NIP-55**: External signer integration (e.g., Amber: com.greenart7c3.nostrsigner)
+- **NIP-55**: External signer integration (default: Amber)
 - **NIP-65**: Relay list fetching from kind 10002 events (bootstrap relays: a built-in default set of indexer relays that the user can replace in Settings)
 - **NIP-78**: Feed subscription list as kind 30078 app data (d tag `pinosu/rss-subscriptions`); constants in `core/nip/nip78/Nip78`
 - **NIP-89**: Client tag identification; opt-in setting to include `["client", "Pinosu"]` tag in published events
-- **Default Signer Package**: com.greenart7c3.nostrsigner (Amber)
 - **WebSocket Client**: OkHttp for relay connections
 - **Auth Modes**: `LoginMode` sealed interface (`Nip55Signer` for full access, `ReadOnly` for browse-only via npub entry)
 
@@ -71,14 +70,14 @@ nix develop
 ### Network & HTTP
 
 - **OkHttp**: Hilt singleton injection
-- **Connection Timeouts**: 10s connect, 10s read (configured in NetworkModule)
+- **Connection Timeouts**: Configured once in `NetworkModule`
 - **HTML Parsing**: Jsoup for Open Graph metadata extraction
-- **Caching**: LruCache for URL metadata (max 100 entries)
-- **Feed Cache**: Feeds are downloaded with a `@FeedHttp` OkHttpClient carrying a 20 MB disk `Cache` that follows the server's `Cache-Control`; pull-to-refresh sends `max-age=0`, and an unreachable feed is answered from the cache however stale
+- **Caching**: In-memory LruCache for URL metadata
+- **Feed Cache**: Feeds are downloaded with a `@FeedHttp` OkHttpClient carrying a size-bounded disk `Cache` that follows the server's `Cache-Control`; pull-to-refresh sends `max-age=0`, and an unreachable feed is answered from the cache however stale
     - Site pages fetched for feed discovery and article pages stay on the uncached client
-    - Article image (`og:image`) lookups are kept in a DataStore for 7 days, at most 500 of them
+    - Article image (`og:image`) lookups are kept in a DataStore, bounded in age and count
 - **Logout Cleanup**: Features delete what they keep for the user by contributing a `core/logout/LogoutCleanup` with Hilt `@IntoSet`, which the logout use case runs
-- **Image Loading**: Coil with OkHttp integration (coil-compose, coil-network-okhttp)
+- **Image Loading**: Coil with OkHttp integration
 
 ### Testing
 
@@ -104,7 +103,7 @@ nix develop
 
 - **Relay Queries**: `RelayPool` exposes one-shot `suspend` functions that return the events collected before a relay ends its stream or times out, not a Flow
 - **Flow for Observation**: Locally stored state (settings, read items, feed titles) is exposed as Kotlin Flow from the data layer up to the ViewModel
-- **Timeout Handling**: Use `withTimeoutOrNull` for network operations (typically 10s)
+- **Timeout Handling**: Use `withTimeoutOrNull` for network operations
 - **Error Propagation**: Wrap operations in Result<T> for explicit error handling
 - **Coroutine Contexts**: Blocking IO runs on `Dispatchers.IO`, and CPU-bound parsing on `Dispatchers.Default`
 
@@ -116,10 +115,9 @@ nix develop
 
 ### Release Build
 
-- **R8 Minification**: `isMinifyEnabled = true` for release builds; dead code removal reduces APK size
-- **Resource Shrinking**: `isShrinkResources = true` for release builds
+- **R8 Minification and Resource Shrinking**: Enabled for release builds to reduce APK size
 - **Obfuscation**: Disabled by Quartz consumer ProGuard rules (class names preserved)
-- **ProGuard Rules**: `app/proguard-rules.pro` — suppresses optional re2j warnings from Jsoup; preserves `SourceFile` and `LineNumberTable` for readable crash stack traces
+- **ProGuard Rules**: `app/proguard-rules.pro` keeps source file names and line numbers for readable crash stack traces
 - **Retracing**: Original file names preserved (no `-renamesourcefileattribute`) to support AGP's automatic `r8-map-id` injection for mapping file retracing
 
 ### Code Quality
@@ -134,11 +132,9 @@ nix develop
 
 ### Development Tooling
 
-- **Code Formatting**: ktfmt (Kotlin), biome (JSON), rumdl (Markdown), tombi/toml-sort (TOML), yamlfmt (YAML), formatjson5 (JSON5), nixfmt (Nix), keep-sorted (sorted blocks in any file), treefmt (orchestration)
-- **Linting**: detekt (Kotlin static analysis), actionlint/ghalint/zizmor (GitHub Actions correctness and security), mado (Markdown linting)
-- **Spell Check**: typos for typo detection
-- **Dependency Updates**: renovate
 - **Formatter**: `nix fmt` runs treefmt with the formatter set defined in `flake.nix`; ktfmt is the version nixpkgs ships, run with its default style
+- **Linting**: detekt for Kotlin; the linters for GitHub Actions files, Markdown, and typos are listed in `flake.nix`
+- **Dependency Updates**: renovate
 - **Flake Checks**: `nix flake check` verifies formatting, GitHub Actions files, the Renovate configuration, and the git hooks
 - **Scripts**: `nix run .#version-up` increments `versionCode` in `version.json`
 
