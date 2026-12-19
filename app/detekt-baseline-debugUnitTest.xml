@@ -93,7 +93,6 @@
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
     <ID>SuspendFunWithCoroutineScopeReceiver:FeedViewModelReadElsewhereTest.kt:FeedViewModelReadElsewhereTest$suspend</ID>
-    <ID>TryCatchFinallySpacing:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$}</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:PostBookmarkUseCaseTest.kt:PostBookmarkUseCaseTest$39701</ID>
