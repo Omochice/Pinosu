@@ -35,7 +35,6 @@
     <ID>UnnecessaryParentheses:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$(column.left - screen.left)</ID>
     <ID>UnusedPrivateProperty:NavigationTest.kt:NavigationTest$private lateinit var viewModel: LoginViewModel</ID>
     <ID>UnusedVariable:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$val beforeSave = System.currentTimeMillis()</ID>
-    <ID>UseOrEmpty:BookmarkItemCardTest.kt:BookmarkItemCardTest$dTag?.let { listOf(listOf(NipB0.Tag.IDENTIFIER, it)) } ?: emptyList()</ID>
     <ID>VarCouldBeVal:NavigationTest.kt:NavigationTest$private lateinit var viewModel: LoginViewModel</ID>
     <ID>WildcardImport:ShareIntentNavigationTest.kt:import androidx.compose.ui.test.*</ID>
     <ID>WildcardImport:UserFlowTest.kt:import androidx.compose.ui.test.*</ID>

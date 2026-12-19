@@ -174,7 +174,11 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
   private fun extractEventId(signedEventJson: String): Result<String> {
     val id =
         try {
-          Json.parseToJsonElement(signedEventJson).jsonObject["id"]?.jsonPrimitive?.content ?: ""
+          Json.parseToJsonElement(signedEventJson)
+              .jsonObject["id"]
+              ?.jsonPrimitive
+              ?.content
+              .orEmpty()
         } catch (e: IllegalArgumentException) {
           Log.e(TAG, "Failed to parse signedEventJson", e)
           return Result.failure(IllegalArgumentException("Invalid JSON: ${e.message}"))

@@ -93,7 +93,7 @@ constructor(
                     isLoading = false,
                     isLoadingMore = false,
                     isLoaded = true,
-                    items = bookmarkList?.items ?: emptyList(),
+                    items = bookmarkList?.items.orEmpty(),
                     hasMoreItems = bookmarkList?.hasMore ?: false,
                     error = null,
                 )
@@ -189,7 +189,7 @@ constructor(
     getBookmarkListUseCase(author.npub, until = oldestCreatedAt)
         .fold(
             onSuccess = { bookmarkList ->
-              val newItems = bookmarkList?.items ?: emptyList()
+              val newItems = bookmarkList?.items.orEmpty()
               _uiState.updateTab(mode) { current ->
                 val existingIds = current.items.mapNotNull { it.eventId }.toSet()
                 val uniqueNewItems = newItems.filter { it.eventId !in existingIds }

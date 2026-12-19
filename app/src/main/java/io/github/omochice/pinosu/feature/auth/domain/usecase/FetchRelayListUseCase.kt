@@ -51,7 +51,7 @@ constructor(
       return fetchResult
     }
 
-    val relays = fetchResult.getOrNull() ?: emptyList()
+    val relays = fetchResult.getOrNull().orEmpty()
 
     try {
       authRepository.saveRelayList(relays)

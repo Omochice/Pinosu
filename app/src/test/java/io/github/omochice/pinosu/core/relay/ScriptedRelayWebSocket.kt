@@ -53,7 +53,7 @@ internal class ScriptedRelayWebSocket(
         {
           closed.set(true)
           val code = firstArg<Int>()
-          val reason = secondArg<String?>() ?: ""
+          val reason = secondArg<String?>().orEmpty()
           val currentListener = wsListener
           if (currentListener != null) {
             executor.execute {
