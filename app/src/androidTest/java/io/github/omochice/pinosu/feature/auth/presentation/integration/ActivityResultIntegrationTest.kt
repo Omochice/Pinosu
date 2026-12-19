@@ -40,7 +40,6 @@ class ActivityResultIntegrationTest {
 
   @Test
   fun `when Nip55Signer installed login button click should launch Nip55Signer intent`() {
-
     val isInstalled = nip55SignerClient.checkNip55SignerInstalled()
 
     if (!isInstalled) {
@@ -57,7 +56,6 @@ class ActivityResultIntegrationTest {
 
   @Test
   fun `when Nip55Signer not installed login button click should show error dialog`() {
-
     val isInstalled = nip55SignerClient.checkNip55SignerInstalled()
 
     if (isInstalled) {

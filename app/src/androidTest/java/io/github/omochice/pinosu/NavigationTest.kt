@@ -33,7 +33,6 @@ class NavigationTest {
 
   @Test
   fun `navigation when not logged in should display login screen`() {
-
     composeTestRule
         .onNodeWithText(getTestString(R.string.button_login_with_nip55))
         .assertIsDisplayed()
@@ -42,7 +41,6 @@ class NavigationTest {
   /** This test simulates the state where LoginViewModel.mainUiState.userPubkey is not null */
   @Test
   fun `navigation when login success should navigate to main screen`() {
-
     // This test verifies navigation state changes through ViewModel
     // Currently skipped until implementation is complete
 
