@@ -114,10 +114,6 @@
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
     <ID>Deprecation:LoginScreen.kt:rememberModalBottomSheetState</ID>
-    <ID>FunctionLiteral:FeedDestinations.kt: </ID>
-    <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
-    <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>
-    <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
     <ID>InjectDispatcher:FeedLogoutCleanup.kt:FeedLogoutCleanup$IO</ID>
     <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
     <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>

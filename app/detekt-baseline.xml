@@ -88,10 +88,6 @@
     <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$val</ID>
     <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>FunctionLiteral:FeedDestinations.kt: </ID>
-    <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
-    <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>
-    <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
     <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>

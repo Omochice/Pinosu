@@ -298,9 +298,8 @@ private fun FeedSubscriptionsDestination(
   val markReadState by markFeedReadViewModel.uiState.collectAsStateWithLifecycle()
   val lifecycleOwner = LocalLifecycleOwner.current
   val signLauncher =
-      rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
-        ->
-        viewModel.processSignedEvent(result.resultCode, result.data)
+      rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        viewModel.processSignedEvent(it.resultCode, it.data)
       }
   val callbacks =
       remember(viewModel, markFeedReadViewModel) {
