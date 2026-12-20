@@ -597,6 +597,8 @@ style:
         value: 'kotlin.io.print'
       - reason: 'Use Timber or appropriate logging framework instead.'
         value: 'kotlin.io.println'
+      - reason: 'Read the current time from the injected java.time.Clock so tests can control it.'
+        value: 'java.lang.System.currentTimeMillis'
   ForbiddenNamedParam:
     active: false
   ForbiddenOptIn:
