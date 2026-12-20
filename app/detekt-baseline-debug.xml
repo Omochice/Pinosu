@@ -45,12 +45,6 @@
     <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$NotInstalled : Nip55Error</ID>
     <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$Timeout : Nip55Error</ID>
     <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$UserRejected : Nip55Error</ID>
-    <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { Log.w(TAG, "Failed to read login mode: ${e.message}") LoginMode.Nip55Signer }</ID>
-    <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { Log.w(TAG, "Failed to read relay list: ${e.message}") null }</ID>
-    <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { Log.w(TAG, "Failed to read user data: ${e.message}") null }</ID>
-    <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { throw StorageError.WriteError("Failed to clear login state: ${e.message}", e) }</ID>
-    <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { throw StorageError.WriteError("Failed to save relay list: ${e.message}", e) }</ID>
-    <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { throw StorageError.WriteError("Failed to save user: ${e.message}", e) }</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip78.kt:Nip78$30078</ID>

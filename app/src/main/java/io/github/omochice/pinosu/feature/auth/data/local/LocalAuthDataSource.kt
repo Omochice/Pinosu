@@ -11,6 +11,7 @@ import java.io.IOException
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 /**
@@ -51,21 +52,15 @@ constructor(
       user: User,
       loginMode: io.github.omochice.pinosu.feature.auth.domain.model.LoginMode,
   ) {
-    try {
-      val currentTime = clock.millis()
-      activeDataStore.updateData { current ->
-        current.copy(
-            userPubkey = user.pubkey.npub,
-            createdAt = currentTime,
-            lastAccessed = currentTime,
-            relayList = current.relayList,
-            loginMode = loginMode,
-        )
-      }
-    } catch (e: IOException) {
-      throw StorageError.WriteError("Failed to save user: ${e.message}", e)
-    } catch (e: IllegalStateException) {
-      throw StorageError.WriteError("Failed to save user: ${e.message}", e)
+    val currentTime = clock.millis()
+    updateOrFail("Failed to save user") { current ->
+      current.copy(
+          userPubkey = user.pubkey.npub,
+          createdAt = currentTime,
+          lastAccessed = currentTime,
+          relayList = current.relayList,
+          loginMode = loginMode,
+      )
     }
   }
 
@@ -77,6 +72,8 @@ constructor(
   suspend fun getLoginMode(): io.github.omochice.pinosu.feature.auth.domain.model.LoginMode =
       try {
         activeDataStore.data.first().loginMode
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: IOException) {
         Log.w(TAG, "Failed to read login mode: ${e.message}")
         LoginMode.Nip55Signer
@@ -94,6 +91,8 @@ constructor(
       try {
         val data = activeDataStore.data.first()
         data.userPubkey?.let { Pubkey.parse(it) }?.let { User(it) }
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: IOException) {
         Log.w(TAG, "Failed to read user data: ${e.message}")
         null
@@ -109,13 +108,7 @@ constructor(
    * @throws StorageError.WriteError when save fails
    */
   suspend fun saveRelayList(relays: List<RelayConfig>) {
-    try {
-      activeDataStore.updateData { current -> current.copy(relayList = relays) }
-    } catch (e: IOException) {
-      throw StorageError.WriteError("Failed to save relay list: ${e.message}", e)
-    } catch (e: IllegalStateException) {
-      throw StorageError.WriteError("Failed to save relay list: ${e.message}", e)
-    }
+    updateOrFail("Failed to save relay list") { current -> current.copy(relayList = relays) }
   }
 
   /**
@@ -126,6 +119,8 @@ constructor(
   suspend fun getRelayList(): List<RelayConfig>? =
       try {
         activeDataStore.data.first().relayList
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: IOException) {
         Log.w(TAG, "Failed to read relay list: ${e.message}")
         null
@@ -140,12 +135,26 @@ constructor(
    * @throws StorageError.WriteError when clear fails
    */
   suspend fun clearLoginState() {
-    try {
-      activeDataStore.updateData { AuthData.DEFAULT }
-    } catch (e: IOException) {
-      throw StorageError.WriteError("Failed to clear login state: ${e.message}", e)
-    } catch (e: IllegalStateException) {
-      throw StorageError.WriteError("Failed to clear login state: ${e.message}", e)
+    updateOrFail("Failed to clear login state") { AuthData.DEFAULT }
+  }
+
+  private suspend fun updateOrFail(
+      failureMessage: String,
+      transform: suspend (AuthData) -> AuthData,
+  ) {
+    val failure =
+        try {
+          activeDataStore.updateData(transform)
+          null
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: IOException) {
+          e
+        } catch (e: IllegalStateException) {
+          e
+        }
+    if (failure != null) {
+      throw StorageError.WriteError("$failureMessage: ${failure.message}", failure)
     }
   }
 

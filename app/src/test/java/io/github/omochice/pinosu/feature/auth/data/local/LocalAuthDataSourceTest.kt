@@ -19,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -157,6 +158,36 @@ class LocalAuthDataSourceTest {
     val result = localAuthDataSource.getLoginMode()
 
     assertEquals(LoginMode.Nip55Signer, result)
+  }
+
+  @Test
+  fun `getUser propagates cancellation instead of reporting no user`() = runTest {
+    every { testDataStore.data } returns flow { throw CancellationException("cancelled") }
+
+    assertFailsWith<CancellationException> { localAuthDataSource.getUser() }
+  }
+
+  @Test
+  fun `getLoginMode propagates cancellation instead of reporting the default mode`() = runTest {
+    every { testDataStore.data } returns flow { throw CancellationException("cancelled") }
+
+    assertFailsWith<CancellationException> { localAuthDataSource.getLoginMode() }
+  }
+
+  @Test
+  fun `getRelayList propagates cancellation instead of reporting no relay list`() = runTest {
+    every { testDataStore.data } returns flow { throw CancellationException("cancelled") }
+
+    assertFailsWith<CancellationException> { localAuthDataSource.getRelayList() }
+  }
+
+  @Test
+  fun `saveUser propagates cancellation instead of reporting a write error`() = runTest {
+    coEvery { testDataStore.updateData(any()) } throws CancellationException("cancelled")
+
+    assertFailsWith<CancellationException> {
+      localAuthDataSource.saveUser(user, LoginMode.Nip55Signer)
+    }
   }
 
   @Test
