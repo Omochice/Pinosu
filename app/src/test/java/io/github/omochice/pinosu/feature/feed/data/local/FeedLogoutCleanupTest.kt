@@ -68,6 +68,7 @@ class FeedLogoutCleanupTest {
                 articleImages = store,
                 readItems = readItems,
                 feedTitles = titles,
+                ioDispatcher = UnconfinedTestDispatcher(),
             )
             .cleanUp()
 
@@ -88,6 +89,7 @@ class FeedLogoutCleanupTest {
             articleImages = store,
             readItems = ReadItemStore(readItemFile.open()),
             feedTitles = titleStore(),
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
@@ -105,6 +107,7 @@ class FeedLogoutCleanupTest {
             articleImages = brokenStore,
             readItems = ReadItemStore(readItemFile.open()),
             feedTitles = titleStore(),
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
@@ -125,6 +128,7 @@ class FeedLogoutCleanupTest {
                 articleImages = brokenStore,
                 readItems = readItems,
                 feedTitles = titleStore(),
+                ioDispatcher = UnconfinedTestDispatcher(),
             )
             .cleanUp()
 
@@ -145,6 +149,7 @@ class FeedLogoutCleanupTest {
                 articleImages = store,
                 readItems = brokenReadItems,
                 feedTitles = titleStore(),
+                ioDispatcher = UnconfinedTestDispatcher(),
             )
             .cleanUp()
 
@@ -167,6 +172,7 @@ class FeedLogoutCleanupTest {
             articleImages = brokenStore,
             readItems = brokenReadItems,
             feedTitles = titles,
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
@@ -187,6 +193,7 @@ class FeedLogoutCleanupTest {
             articleImages = store,
             readItems = readItems,
             feedTitles = brokenTitles,
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
