@@ -59,8 +59,7 @@ import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.Bookmark
 import io.github.omochice.pinosu.feature.feed.presentation.feedDestinations
 import io.github.omochice.pinosu.feature.license.presentation.licenseDestination
 import io.github.omochice.pinosu.feature.main.presentation.mainDestination
-import io.github.omochice.pinosu.feature.postbookmark.presentation.ui.PostBookmarkScreen
-import io.github.omochice.pinosu.feature.postbookmark.presentation.viewmodel.PostBookmarkViewModel
+import io.github.omochice.pinosu.feature.postbookmark.presentation.postBookmarkDestination
 import io.github.omochice.pinosu.feature.settings.data.local.LocalSettingsDataSource
 import io.github.omochice.pinosu.feature.settings.domain.model.LanguageMode
 import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
@@ -318,68 +317,10 @@ fun PinosuApp(
           onOpenDrawer = { scope.launch { drawerState.open() } },
       )
 
-      composable<PostBookmark>(
-          enterTransition = { defaultEnterTransition },
-          exitTransition = { defaultExitTransition },
-          popEnterTransition = { defaultPopEnterTransition },
-          popExitTransition = { defaultPopExitTransition },
-      ) { backStackEntry ->
-        val postBookmarkRoute = backStackEntry.toRoute<PostBookmark>()
-        val postBookmarkViewModel: PostBookmarkViewModel = hiltViewModel()
-        val postBookmarkUiState by postBookmarkViewModel.uiState.collectAsStateWithLifecycle()
-
-        val signEventLauncher =
-            rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.StartActivityForResult()
-            ) { result ->
-              postBookmarkViewModel.processSignedEvent(result.resultCode, result.data)
-            }
-
-        LaunchedEffect(mainUiState.userPubkey) {
-          mainUiState.userPubkey
-              ?: navController.navigate(Login) {
-                popUpTo<PostBookmark> { inclusive = true }
-              }
-        }
-
-        LaunchedEffect(postBookmarkUiState.postSuccess) {
-          if (postBookmarkUiState.postSuccess) {
-            navController.navigateUp()
-          }
-        }
-
-        LaunchedEffect(postBookmarkRoute) {
-          if (postBookmarkRoute.editUrl != null) {
-            postBookmarkViewModel.initializeForEdit(
-                url = postBookmarkRoute.editUrl,
-                title = postBookmarkRoute.editTitle.orEmpty(),
-                categories = postBookmarkRoute.editCategories.orEmpty(),
-                comment = postBookmarkRoute.editComment.orEmpty(),
-            )
-          } else {
-            postBookmarkViewModel.initializeForNew(
-                url = postBookmarkRoute.sharedUrl,
-                title = postBookmarkRoute.sharedTitle,
-                comment = postBookmarkRoute.sharedComment,
-            )
-          }
-        }
-
-        PostBookmarkScreen(
-            uiState = postBookmarkUiState,
-            onUrlChange = { postBookmarkViewModel.updateUrl(it) },
-            onTitleChange = { postBookmarkViewModel.updateTitle(it) },
-            onCategoriesChange = { postBookmarkViewModel.updateCategories(it) },
-            onCommentChange = { postBookmarkViewModel.updateComment(it) },
-            onPostClick = {
-              postBookmarkViewModel.prepareSignEventIntent { intent ->
-                intent?.let { signEventLauncher.launch(it) }
-              }
-            },
-            onNavigateBack = { navController.navigateUp() },
-            onDismissError = { postBookmarkViewModel.dismissError() },
-        )
-      }
+      postBookmarkDestination(
+          navController = navController,
+          userPubkey = { mainUiState.userPubkey },
+      )
 
       composable<BookmarkDetail>(
           enterTransition = { defaultEnterTransition },
