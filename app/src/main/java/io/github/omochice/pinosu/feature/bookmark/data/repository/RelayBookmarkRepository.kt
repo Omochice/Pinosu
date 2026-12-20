@@ -87,9 +87,7 @@ constructor(
 
           Result.success(
               BookmarkList(
-                  pubkey = mostRecentEvent.pubkey,
                   items = itemsWithEvents,
-                  createdAt = mostRecentEvent.createdAt,
                   encryptedContent = encryptedContent,
                   hasMore = events.size >= PAGE_SIZE,
               )

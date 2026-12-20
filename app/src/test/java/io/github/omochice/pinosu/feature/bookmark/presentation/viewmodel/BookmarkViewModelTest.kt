@@ -203,7 +203,7 @@ class BookmarkViewModelTest {
     coEvery { getBookmarkListUseCase(any(), any()) } coAnswers
         {
           kotlinx.coroutines.delay(100)
-          Result.success(BookmarkList("test", emptyList(), 0L))
+          Result.success(BookmarkList(items = emptyList()))
         }
 
     viewModel.loadTab(BookmarkFilterMode.Local)
@@ -219,7 +219,7 @@ class BookmarkViewModelTest {
     val testBookmarks = listOf(bookmark("id1", 1_700_000_000L))
     coEvery { getLoginStateUseCase() } returns testUser
     coEvery { getBookmarkListUseCase(any(), any()) } returns
-        Result.success(BookmarkList("test", testBookmarks, 0L))
+        Result.success(BookmarkList(items = testBookmarks))
 
     viewModel.loadTab(BookmarkFilterMode.Local)
     advanceUntilIdle()
@@ -236,7 +236,7 @@ class BookmarkViewModelTest {
     val authorSlot = slot<String?>()
     coEvery { getLoginStateUseCase() } returns testUser
     coEvery { getBookmarkListUseCase(captureNullable(authorSlot), any()) } returns
-        Result.success(BookmarkList("test", emptyList(), 0L))
+        Result.success(BookmarkList(items = emptyList()))
 
     viewModel.loadTab(BookmarkFilterMode.Local)
     advanceUntilIdle()
@@ -248,7 +248,7 @@ class BookmarkViewModelTest {
   fun `loadTab Global should query with a null author`() = runTest {
     val authorSlot = slot<String?>()
     coEvery { getBookmarkListUseCase(captureNullable(authorSlot), any()) } returns
-        Result.success(BookmarkList("test", emptyList(), 0L))
+        Result.success(BookmarkList(items = emptyList()))
 
     viewModel.loadTab(BookmarkFilterMode.Global)
     advanceUntilIdle()
@@ -288,7 +288,7 @@ class BookmarkViewModelTest {
     val testUser = User(Pubkey.parse(testNpub)!!)
     coEvery { getLoginStateUseCase() } returns testUser
     coEvery { getBookmarkListUseCase(any(), any()) } returns
-        Result.success(BookmarkList("test", listOf(bookmark("id1", 1_700_000_000L)), 0L))
+        Result.success(BookmarkList(items = listOf(bookmark("id1", 1_700_000_000L))))
 
     viewModel.loadTab(BookmarkFilterMode.Local)
     advanceUntilIdle()
@@ -303,7 +303,7 @@ class BookmarkViewModelTest {
     val testUser = User(Pubkey.parse(testNpub)!!)
     coEvery { getLoginStateUseCase() } returns testUser
     coEvery { getBookmarkListUseCase(any(), any()) } returns
-        Result.success(BookmarkList("test", emptyList(), 0L))
+        Result.success(BookmarkList(items = emptyList()))
 
     viewModel.loadTab(BookmarkFilterMode.Local)
     advanceUntilIdle()
@@ -320,7 +320,7 @@ class BookmarkViewModelTest {
     coEvery { getBookmarkListUseCase(any(), any()) } coAnswers
         {
           kotlinx.coroutines.delay(1000)
-          Result.success(BookmarkList("test", emptyList(), 0L))
+          Result.success(BookmarkList(items = emptyList()))
         }
 
     viewModel.loadTab(BookmarkFilterMode.Local)
@@ -345,18 +345,14 @@ class BookmarkViewModelTest {
           if (until == null) {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = initialBookmarks,
-                    createdAt = 0L,
                     hasMore = true,
                 )
             )
           } else {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = olderBookmarks,
-                    createdAt = 0L,
                     hasMore = false,
                 )
             )
@@ -392,16 +388,12 @@ class BookmarkViewModelTest {
           if (until == null) {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = initialBookmarks,
-                    createdAt = 0L,
                     hasMore = true,
                 )
             )
           } else {
-            Result.success(
-                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
-            )
+            Result.success(BookmarkList(items = emptyList(), hasMore = false))
           }
         }
 
@@ -431,18 +423,14 @@ class BookmarkViewModelTest {
           if (until == null) {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = initialBookmarks,
-                    createdAt = 0L,
                     hasMore = true,
                 )
             )
           } else {
             loadMoreCallCount++
             kotlinx.coroutines.delay(1000)
-            Result.success(
-                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
-            )
+            Result.success(BookmarkList(items = emptyList(), hasMore = false))
           }
         }
 
@@ -471,17 +459,13 @@ class BookmarkViewModelTest {
           if (until == null) {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = initialBookmarks,
-                    createdAt = 0L,
                     hasMore = true,
                 )
             )
           } else {
             loadMoreCallCount++
-            Result.success(
-                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
-            )
+            Result.success(BookmarkList(items = emptyList(), hasMore = false))
           }
         }
 
@@ -514,18 +498,14 @@ class BookmarkViewModelTest {
           if (until == null) {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = initialBookmarks,
-                    createdAt = 0L,
                     hasMore = true,
                 )
             )
           } else {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = fewOlderBookmarks,
-                    createdAt = 0L,
                     hasMore = false,
                 )
             )
@@ -554,9 +534,7 @@ class BookmarkViewModelTest {
           // so the cursor never advances. Pagination must stop instead of refetching the same page.
           Result.success(
               BookmarkList(
-                  pubkey = "test",
                   items = initialBookmarks,
-                  createdAt = 0L,
                   hasMore = true,
               )
           )
@@ -582,9 +560,7 @@ class BookmarkViewModelTest {
     val initialBookmarks = (1..10).map { i -> bookmark("id$i", 1_700_000_000L - i * 100) }
 
     coEvery { getBookmarkListUseCase(any(), any()) } returns
-        Result.success(
-            BookmarkList(pubkey = "test", items = initialBookmarks, createdAt = 0L, hasMore = true)
-        )
+        Result.success(BookmarkList(items = initialBookmarks, hasMore = true))
     coEvery { getLoginStateUseCase() } returns testUser
 
     viewModel.loadTab(BookmarkFilterMode.Local)
@@ -614,16 +590,12 @@ class BookmarkViewModelTest {
           if (until == null) {
             Result.success(
                 BookmarkList(
-                    pubkey = "test",
                     items = initialBookmarks,
-                    createdAt = 0L,
                     hasMore = true,
                 )
             )
           } else {
-            Result.success(
-                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
-            )
+            Result.success(BookmarkList(items = emptyList(), hasMore = false))
           }
         }
 
