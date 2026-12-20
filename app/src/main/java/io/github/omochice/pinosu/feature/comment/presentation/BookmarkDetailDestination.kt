@@ -90,8 +90,8 @@ private fun BookmarkDetailDestination(
 
   LaunchedEffect(route) { loadComments() }
 
-  LaunchedEffect(detailUiState.postSuccess) {
-    if (detailUiState.postSuccess) {
+  LaunchedEffect(detailUiState.isPosted) {
+    if (detailUiState.isPosted) {
       detailViewModel.resetPostSuccess()
       loadComments()
     }

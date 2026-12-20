@@ -4,7 +4,6 @@
   <CurrentIssues>
     <ID>AbstractClassCanBeInterface:AuthEvent.kt:AuthEvent$AuthEvent</ID>
     <ID>AbstractClassCanBeInterface:NostrRelayMessage.kt:NostrRelayMessage$NostrRelayMessage</ID>
-    <ID>BooleanPropertyNaming:BookmarkDetailUiState.kt:BookmarkDetailUiState$val postSuccess: Boolean = false</ID>
     <ID>BooleanPropertyNaming:FeedUiState.kt:FeedUiState$val showsReadItems: Boolean = false</ID>
     <ID>BooleanPropertyNaming:NostrRelayMessage.kt:NostrRelayMessage.Ok$val accepted: Boolean</ID>
     <ID>BooleanPropertyNaming:NostrRelayMessage.kt:NostrRelayMessageSerializer$val accepted = (array[2] as? JsonPrimitive)?.booleanOrNull ?: throw SerializationException("OK accepted flag must be a boolean")</ID>
