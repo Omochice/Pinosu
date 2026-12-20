@@ -56,7 +56,7 @@ class FeedItemReaderCodeBlockTest {
 
   private val paragraphsAfter = (1..30).joinToString("") { "<p>Paragraph $it after the code</p>" }
 
-  private val isHorizontallyScrollable =
+  private val horizontallyScrollable =
       SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
 
   private fun setReader(contentHtml: String) {
@@ -140,7 +140,7 @@ class FeedItemReaderCodeBlockTest {
     setReader(codeBlockOf("x = 1"))
 
     val title = composeTestRule.onNodeWithText("Hello feeds").getUnclippedBoundsInRoot()
-    val block = composeTestRule.onNode(isHorizontallyScrollable).getUnclippedBoundsInRoot()
+    val block = composeTestRule.onNode(horizontallyScrollable).getUnclippedBoundsInRoot()
     assertEquals(title.left, block.left)
     assertEquals(title.right, block.right)
   }
@@ -149,7 +149,7 @@ class FeedItemReaderCodeBlockTest {
   fun `a code block stands out from the article on a tinted background`() {
     setReader(codeBlockOf("x = 1"))
 
-    val block = composeTestRule.onNode(isHorizontallyScrollable).captureToImage().toPixelMap()
+    val block = composeTestRule.onNode(horizontallyScrollable).captureToImage().toPixelMap()
     val article = composeTestRule.onNodeWithTag("readerArticle").captureToImage().toPixelMap()
     assertNotEquals(article[1, 1], block[block.width / 2, 1])
   }
@@ -159,7 +159,7 @@ class FeedItemReaderCodeBlockTest {
     setReader(codeBlockOf(code) + paragraphsAfter)
 
     val before = composeTestRule.onNodeWithText(code).getUnclippedBoundsInRoot()
-    val block = composeTestRule.onNode(isHorizontallyScrollable)
+    val block = composeTestRule.onNode(horizontallyScrollable)
     assertTrue(block.scrollRange().maxValue() > 0f, "the code should be wider than the screen")
 
     block.performTouchInput { swipeLeft() }
@@ -181,7 +181,7 @@ class FeedItemReaderCodeBlockTest {
 
     val before = composeTestRule.onNodeWithText(code).getUnclippedBoundsInRoot()
 
-    composeTestRule.onNode(isHorizontallyScrollable).performTouchInput { swipeUp() }
+    composeTestRule.onNode(horizontallyScrollable).performTouchInput { swipeUp() }
 
     val after = composeTestRule.onNodeWithText(code).getUnclippedBoundsInRoot()
     assertTrue(after.top < before.top, "the article should scroll up when the code is swiped up")

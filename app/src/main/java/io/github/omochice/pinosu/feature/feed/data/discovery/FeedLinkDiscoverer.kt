@@ -24,9 +24,11 @@ internal object FeedLinkDiscoverer {
   fun discover(html: InputStream, charset: String?, pageUrl: String): List<FeedCandidate> =
       Jsoup.parse(html, charset, pageUrl)
           .select(LINK_WITH_HREF)
+          .asSequence()
           .filter(::isFeedAlternate)
           .mapNotNull(::toCandidate)
           .distinctBy { it.url }
+          .toList()
 
   private fun isFeedAlternate(link: Element): Boolean {
     val relTokens = link.attr("rel").lowercase().split(WHITESPACE)

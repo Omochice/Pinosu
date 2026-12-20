@@ -107,11 +107,6 @@
     <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$ </ID>
     <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$val</ID>
     <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>CouldBeSequence:FeedLinkDiscoverer.kt:FeedLinkDiscoverer$filter(::isFeedAlternate)</ID>
-    <ID>CouldBeSequence:FeedSubscriptionListCodec.kt:FeedSubscriptionListCodec$filter { it.url.isNotBlank() }</ID>
-    <ID>CouldBeSequence:HtmlTableParser.kt:flatMap { if (it.normalName() in ROW_GROUP_TAGS) it.children() else listOf(it) }</ID>
-    <ID>CouldBeSequence:RelayBookmarkRepository.kt:RelayBookmarkRepository$filter { it.isNotEmpty() &amp;&amp; it[0] == NipB0.Tag.IDENTIFIER }</ID>
-    <ID>CouldBeSequence:RelayBookmarkRepository.kt:RelayBookmarkRepository$filter { it.isNotEmpty() &amp;&amp; it[0] == NipB0.Tag.URL }</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>Deprecation:AppInfoScreen.kt:LocalClipboardManager</ID>
     <ID>Deprecation:BookmarkDetailScreen.kt:LocalClipboardManager</ID>
@@ -136,10 +131,6 @@
     <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>
     <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
-    <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenNip55InstallDialogPreview</ID>
-    <ID>FunctionNameMaxLength:LoginScreen.kt:@Preview(showBackground = true) @Composable fun LoginScreenTimeoutDialogPreview</ID>
-    <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenFilledPreview</ID>
-    <ID>FunctionNameMaxLength:PostBookmarkScreen.kt:@Preview(showBackground = true) @Composable private fun PostBookmarkScreenLoadingPreview</ID>
     <ID>InjectDispatcher:FeedLogoutCleanup.kt:FeedLogoutCleanup$IO</ID>
     <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
     <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>
@@ -157,14 +148,6 @@
     <ID>MagicNumber:RelayPool.kt:RelayPoolImpl$1000</ID>
     <ID>MagicNumber:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$1000</ID>
     <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>
-    <ID>NestedScopeFunctions:HttpDocumentFetcher.kt:HttpDocumentFetcher$let(::cacheControl)</ID>
-    <ID>NoNameShadowing:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy( isLoading = false, error = UiText.StringResource(R.string.error_comments_load_failed), ) }</ID>
-    <ID>NoNameShadowing:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy( isSubmitting = false, error = UiText.StringResource(R.string.error_comment_post_failed), ) }</ID>
-    <ID>NoNameShadowing:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy( isSubmitting = false, error = UiText.StringResource(R.string.error_signing_cancelled), ) }</ID>
-    <ID>NoNameShadowing:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy(isSubmitting = false, postSuccess = true, commentInput = "") }</ID>
-    <ID>NoNameShadowing:BookmarkViewModel.kt:BookmarkViewModel${ it.copy(isLoadingMore = false) }</ID>
-    <ID>NoNameShadowing:Nip55LogoutUseCase.kt:Nip55LogoutUseCase${ it.cleanUp() }</ID>
-    <ID>NoNameShadowing:PostBookmarkViewModel.kt:PostBookmarkViewModel${ it.copy(isSubmitting = false, postSuccess = true) }</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>

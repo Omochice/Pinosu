@@ -34,13 +34,12 @@ class HttpDocumentFetcher(private val okHttpClient: OkHttpClient) : DocumentFetc
         }
       }
 
-  private fun request(url: String, cacheControl: CacheControl?): Request =
-      Request.Builder()
-          .url(url)
-          .header("User-Agent", USER_AGENT)
-          .header("Accept", ACCEPT)
-          .apply { cacheControl?.let(::cacheControl) }
-          .build()
+  private fun request(url: String, cacheControl: CacheControl?): Request {
+    val builder =
+        Request.Builder().url(url).header("User-Agent", USER_AGENT).header("Accept", ACCEPT)
+    if (cacheControl != null) builder.cacheControl(cacheControl)
+    return builder.build()
+  }
 
   private fun read(requestedUrl: String, response: Response): Result<FetchedDocument> {
     if (!response.isSuccessful) return Result.failure(HttpStatusException(response.code))

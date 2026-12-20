@@ -218,7 +218,9 @@ constructor(
 
     postBookmarkUseCase
         .publishSignedEvent(signedEventJson)
-        .onSuccess { _uiState.update { it.copy(isSubmitting = false, postSuccess = true) } }
+        .onSuccess {
+          _uiState.update { state -> state.copy(isSubmitting = false, postSuccess = true) }
+        }
         .onFailure { error ->
           _uiState.update {
             it.copy(isSubmitting = false, errorMessage = error.message ?: "ブックマークの投稿に失敗しました")

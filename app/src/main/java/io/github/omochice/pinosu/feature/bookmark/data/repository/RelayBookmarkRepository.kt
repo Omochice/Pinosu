@@ -161,16 +161,20 @@ constructor(
   private suspend fun buildBookmarkItem(event: NostrEvent): BookmarkItem? {
     val identifierUrls =
         event.tags
+            .asSequence()
             .filter { it.isNotEmpty() && it[0] == NipB0.Tag.IDENTIFIER }
             .mapNotNull { it.getOrNull(1) }
             .map { "https://$it" }
             .filter { isValidUrl(it) }
+            .toList()
 
     val urlTags =
         event.tags
+            .asSequence()
             .filter { it.isNotEmpty() && it[0] == NipB0.Tag.URL }
             .mapNotNull { it.getOrNull(1) }
             .filter { isValidUrl(it) }
+            .toList()
 
     val urls =
         when {

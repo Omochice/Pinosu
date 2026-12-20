@@ -63,6 +63,24 @@ class FeedItemReaderScreenTest {
         }
       }
 
+  private val scoreTable =
+      "<table><caption>Scores</caption>" +
+          "<thead><tr><th>Name</th><th>Score</th></tr></thead>" +
+          "<tbody><tr><td>Alice</td><td>90</td></tr><tr><td>Bob</td><td>75</td></tr></tbody>" +
+          "</table>"
+
+  private val wideTable =
+      "<table><tr><th>Leftmost cell</th>" +
+          (1..8).joinToString("") { "<th>Column $it with a long header that needs room</th>" } +
+          "<th>Far right cell</th></tr>" +
+          "<tr><td>Row</td>" +
+          (1..8).joinToString("") { "<td>Value $it in a wide table</td>" } +
+          "<td>End</td></tr></table>" +
+          (1..30).joinToString("") { "<p>Paragraph $it after the table</p>" }
+
+  private val horizontallyScrollable =
+      SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+
   private fun setReader(
       item: FeedItem?,
       onNavigateUp: () -> Unit = {},
@@ -355,7 +373,7 @@ class FeedItemReaderScreenTest {
     composeTestRule.onNodeWithText("Far right cell").assertIsNotDisplayed()
     composeTestRule.onNodeWithText("Hello feeds").assertIsDisplayed()
 
-    composeTestRule.onNode(isHorizontallyScrollable).performTouchInput { swipeLeft() }
+    composeTestRule.onNode(horizontallyScrollable).performTouchInput { swipeLeft() }
 
     val leftAfter = composeTestRule.onNodeWithText("Leftmost cell").getUnclippedBoundsInRoot()
     assertTrue(leftAfter.left < leftBefore.left, "the table should move left when swiped")
@@ -371,30 +389,12 @@ class FeedItemReaderScreenTest {
 
     val before = composeTestRule.onNodeWithText("Leftmost cell").getUnclippedBoundsInRoot()
 
-    composeTestRule.onNode(isHorizontallyScrollable).performTouchInput { swipeUp() }
+    composeTestRule.onNode(horizontallyScrollable).performTouchInput { swipeUp() }
 
     val after = composeTestRule.onNodeWithText("Leftmost cell").getUnclippedBoundsInRoot()
     assertTrue(after.top < before.top, "the article should scroll up when the table is swiped up")
     assertEquals(before.left, after.left)
   }
-
-  private val scoreTable =
-      "<table><caption>Scores</caption>" +
-          "<thead><tr><th>Name</th><th>Score</th></tr></thead>" +
-          "<tbody><tr><td>Alice</td><td>90</td></tr><tr><td>Bob</td><td>75</td></tr></tbody>" +
-          "</table>"
-
-  private val wideTable =
-      "<table><tr><th>Leftmost cell</th>" +
-          (1..8).joinToString("") { "<th>Column $it with a long header that needs room</th>" } +
-          "<th>Far right cell</th></tr>" +
-          "<tr><td>Row</td>" +
-          (1..8).joinToString("") { "<td>Value $it in a wide table</td>" } +
-          "<td>End</td></tr></table>" +
-          (1..30).joinToString("") { "<p>Paragraph $it after the table</p>" }
-
-  private val isHorizontallyScrollable =
-      SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
 
   private fun wordBreakOf(text: String): LineBreak.WordBreak =
       layoutOf(text).layoutInput.style.lineBreak.wordBreak

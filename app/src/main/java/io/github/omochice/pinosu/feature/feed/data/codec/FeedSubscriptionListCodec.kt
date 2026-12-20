@@ -73,9 +73,11 @@ class FeedSubscriptionListCodec @Inject constructor() {
 
   private fun normalize(feeds: List<FeedSubscription>): List<FeedSubscription> =
       feeds
+          .asSequence()
           .filter { it.url.isNotBlank() }
           .distinctBy { it.url }
           .map { it.copy(category = FeedSubscription.normalizeCategory(it.category)) }
+          .toList()
 
   private fun urlTag(feed: FeedSubscription): List<String> =
       listOfNotNull(URL_TAG, feed.url, feed.category)
