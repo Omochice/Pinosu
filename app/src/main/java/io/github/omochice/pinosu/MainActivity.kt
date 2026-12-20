@@ -41,7 +41,6 @@ import io.github.omochice.pinosu.core.navigation.Bookmark
 import io.github.omochice.pinosu.core.navigation.BookmarkDetail
 import io.github.omochice.pinosu.core.navigation.Feed
 import io.github.omochice.pinosu.core.navigation.Login
-import io.github.omochice.pinosu.core.navigation.Main
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.Route
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
@@ -52,7 +51,7 @@ import io.github.omochice.pinosu.core.navigation.navigateFromDrawer
 import io.github.omochice.pinosu.core.nip.nip55.Nip55SignerClient
 import io.github.omochice.pinosu.core.nip.nipb0.NipB0
 import io.github.omochice.pinosu.feature.appinfo.presentation.appInfoDestination
-import io.github.omochice.pinosu.feature.auth.presentation.ui.LoginScreen
+import io.github.omochice.pinosu.feature.auth.presentation.loginDestination
 import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.LoginViewModel
 import io.github.omochice.pinosu.feature.bookmark.presentation.ui.BookmarkScreen
 import io.github.omochice.pinosu.feature.bookmark.presentation.viewmodel.BookmarkViewModel
@@ -61,7 +60,7 @@ import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkInfo
 import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.BookmarkDetailViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.feedDestinations
 import io.github.omochice.pinosu.feature.license.presentation.licenseDestination
-import io.github.omochice.pinosu.feature.main.presentation.ui.MainScreen
+import io.github.omochice.pinosu.feature.main.presentation.mainDestination
 import io.github.omochice.pinosu.feature.postbookmark.presentation.ui.PostBookmarkScreen
 import io.github.omochice.pinosu.feature.postbookmark.presentation.viewmodel.PostBookmarkViewModel
 import io.github.omochice.pinosu.feature.settings.data.local.LocalSettingsDataSource
@@ -293,59 +292,19 @@ fun PinosuApp(
       },
   ) {
     NavHost(navController = navController, startDestination = startDestination) {
-      composable<Login>(
-          enterTransition = { defaultEnterTransition },
-          exitTransition = { defaultExitTransition },
-          popEnterTransition = { defaultPopEnterTransition },
-          popExitTransition = { defaultPopExitTransition },
-      ) {
-        LoginScreen(
-            uiState = loginUiState,
-            onLoginButtonClick = {
-              viewModel.onLoginButtonClicked()
-              if (nip55SignerClient.checkNip55SignerInstalled()) {
-                val intent = nip55SignerClient.createPublicKeyIntent()
-                nip55Launcher.launch(intent)
-              }
-            },
-            onDismissDialog = { viewModel.dismissError() },
-            onInstallNip55Signer = {
-              // TODO: Implement Play Store link
-            },
-            onRetry = {
-              viewModel.onRetryLogin()
-              if (nip55SignerClient.checkNip55SignerInstalled()) {
-                val intent = nip55SignerClient.createPublicKeyIntent()
-                nip55Launcher.launch(intent)
-              }
-            },
-            onLoginSuccess = {
-              // Navigation is handled by LaunchedEffect(mainUiState.userPubkey)
-              // to avoid conflicting with share-intent navigation to PostBookmark.
-              viewModel.dismissError()
-            },
-            onReadOnlyLoginSubmit = { npub -> viewModel.onReadOnlyLoginSubmit(npub) },
-        )
-      }
+      loginDestination(
+          viewModel = viewModel,
+          uiState = { loginUiState },
+          nip55SignerClient = nip55SignerClient,
+          nip55Launcher = nip55Launcher,
+      )
 
-      composable<Main>(
-          enterTransition = { defaultEnterTransition },
-          exitTransition = { defaultExitTransition },
-          popEnterTransition = { defaultPopEnterTransition },
-          popExitTransition = { defaultPopExitTransition },
-      ) {
-        LaunchedEffect(mainUiState.userPubkey) {
-          mainUiState.userPubkey
-              ?: navController.navigate(Login) { popUpTo<Main> { inclusive = true } }
-        }
-
-        MainScreen(
-            uiState = mainUiState,
-            onLogout = { viewModel.onLogoutButtonClicked() },
-            onOpenDrawer = { scope.launch { drawerState.open() } },
-            onNavigateToLogin = {},
-        )
-      }
+      mainDestination(
+          navController = navController,
+          uiState = { mainUiState },
+          onLogout = { viewModel.onLogoutButtonClicked() },
+          onOpenDrawer = { scope.launch { drawerState.open() } },
+      )
 
       composable<Bookmark>(
           enterTransition = { defaultEnterTransition },
