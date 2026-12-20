@@ -347,9 +347,10 @@ private fun BookmarkListView(
 
   LaunchedEffect(listState) {
     snapshotFlow {
-          listState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { lastItem ->
-            lastItem.index >= listState.layoutInfo.totalItemsCount - 2
-          } ?: false
+          isNearEnd(
+              lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index,
+              totalItemsCount = listState.layoutInfo.totalItemsCount,
+          )
         }
         .distinctUntilChanged()
         .collect { nearEnd -> if (nearEnd) callbacks.onLoadMore(mode) }
@@ -393,9 +394,10 @@ private fun BookmarkGridView(
 
   LaunchedEffect(gridState) {
     snapshotFlow {
-          gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.let { lastItem ->
-            lastItem.index >= gridState.layoutInfo.totalItemsCount - 2
-          } ?: false
+          isNearEnd(
+              lastVisibleIndex = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index,
+              totalItemsCount = gridState.layoutInfo.totalItemsCount,
+          )
         }
         .distinctUntilChanged()
         .collect { nearEnd -> if (nearEnd) callbacks.onLoadMore(mode) }
