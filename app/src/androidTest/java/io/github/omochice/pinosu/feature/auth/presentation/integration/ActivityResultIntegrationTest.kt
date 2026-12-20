@@ -12,7 +12,6 @@ import io.github.omochice.pinosu.core.nip.nip55.Nip55SignerClient
 import io.github.omochice.pinosu.getTestString
 import javax.inject.Inject
 import kotlin.test.BeforeTest
-import kotlin.test.Ignore
 import kotlin.test.Test
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -21,7 +20,6 @@ import org.junit.runner.RunWith
  * Tests for ActivityResultAPI and NIP-55 signer Intent integration
  * - registerForActivityResult configuration
  * - ActivityResultLauncher passing to Nip55SignerClient
- * - NIP-55 signer Intent result handling
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -69,8 +67,4 @@ class ActivityResultIntegrationTest {
         .onNodeWithText(getTestString(R.string.dialog_title_nip55_signer_required))
         .assertExists()
   }
-
-  @Ignore("TODO: Implement navigation verification after NIP-55 response")
-  @Test
-  fun `when Nip55Signer response success should navigate to main screen`() {}
 }
