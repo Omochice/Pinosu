@@ -57,11 +57,7 @@ fun NavGraphBuilder.loginDestination(
             nip55Launcher.launch(intent)
           }
         },
-        onLoginSuccess = {
-          // Navigation is handled by LaunchedEffect(mainUiState.userPubkey)
-          // to avoid conflicting with share-intent navigation to PostBookmark.
-          viewModel.dismissError()
-        },
+        onLoginSuccess = { viewModel.dismissError() },
         onReadOnlyLoginSubmit = { npub -> viewModel.onReadOnlyLoginSubmit(npub) },
     )
   }
