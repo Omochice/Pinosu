@@ -36,7 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppInfoScreen(uiState: AppInfoUiState, onNavigateUp: () -> Unit) {
-  val clipboardManager = LocalClipboardManager.current
+  val clipboard = LocalClipboard.current
   val uriHandler = LocalUriHandler.current
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -95,9 +95,11 @@ fun AppInfoScreen(uiState: AppInfoUiState, onNavigateUp: () -> Unit) {
       VersionSection(
           versionDisplayText = uiState.versionDisplayText,
           onCopyVersion = {
-            clipboardManager.setClip(
-                ClipEntry(ClipData.newPlainText("version", uiState.versionDisplayText))
-            )
+            scope.launch {
+              clipboard.setClipEntry(
+                  ClipEntry(ClipData.newPlainText("version", uiState.versionDisplayText))
+              )
+            }
           },
       )
 

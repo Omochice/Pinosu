@@ -24,9 +24,6 @@
     <ID>BooleanPropertyNaming:Theme.kt:val darkTheme = when (themeMode) { ThemeMode.System -&gt; isSystemInDarkTheme() ThemeMode.Light -&gt; false ThemeMode.Dark -&gt; true }</ID>
     <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>Deprecation:AppInfoScreen.kt:LocalClipboardManager</ID>
-    <ID>Deprecation:BookmarkDetailScreen.kt:LocalClipboardManager</ID>
-    <ID>Deprecation:BookmarkScreen.kt:LocalClipboardManager</ID>
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
     <ID>Deprecation:LoginScreen.kt:rememberModalBottomSheetState</ID>

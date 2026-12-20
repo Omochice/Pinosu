@@ -35,12 +35,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,6 +57,7 @@ import io.github.omochice.pinosu.feature.bookmark.presentation.viewmodel.Bookmar
 import io.github.omochice.pinosu.feature.bookmark.presentation.viewmodel.BookmarkUiState
 import io.github.omochice.pinosu.ui.component.PagerSyncedTabIndicator
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 private val sharedEncoder = Nip19EventEncoder()
 
@@ -148,12 +150,13 @@ private fun rememberBookmarkListCallbacks(
     onCopyNostrLink: (String) -> Unit,
     onLoadMore: (BookmarkFilterMode) -> Unit,
 ): BookmarkListCallbacks {
-  val clipboardManager = LocalClipboardManager.current
+  val clipboard = LocalClipboard.current
+  val scope = rememberCoroutineScope()
   val hapticFeedback = LocalHapticFeedback.current
 
   val onBookmarkLongPress: (BookmarkItem) -> Unit = { bookmark ->
     bookmark.rawJson?.let { rawJson ->
-      clipboardManager.setClip(ClipEntry(ClipData.newPlainText("rawJson", rawJson)))
+      scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("rawJson", rawJson))) }
       hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
       onLongPressBookmark(rawJson)
     }
@@ -169,7 +172,9 @@ private fun rememberBookmarkListCallbacks(
           null
         }
     if (encoded != null) {
-      clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
+      scope.launch {
+        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
+      }
       hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
       onCopyNostrLink(encoded)
     }
