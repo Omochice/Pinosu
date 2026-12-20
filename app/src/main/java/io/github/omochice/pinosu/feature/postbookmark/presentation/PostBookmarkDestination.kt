@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -17,6 +18,7 @@ import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultExitTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
+import io.github.omochice.pinosu.feature.postbookmark.presentation.ui.PostBookmarkCallbacks
 import io.github.omochice.pinosu.feature.postbookmark.presentation.ui.PostBookmarkScreen
 import io.github.omochice.pinosu.feature.postbookmark.presentation.viewmodel.PostBookmarkViewModel
 
@@ -92,18 +94,22 @@ private fun PostBookmarkDestination(
     }
   }
 
-  PostBookmarkScreen(
-      uiState = postBookmarkUiState,
-      onUrlChange = { postBookmarkViewModel.updateUrl(it) },
-      onTitleChange = { postBookmarkViewModel.updateTitle(it) },
-      onCategoriesChange = { postBookmarkViewModel.updateCategories(it) },
-      onCommentChange = { postBookmarkViewModel.updateComment(it) },
-      onPostClick = {
-        postBookmarkViewModel.prepareSignEventIntent { intent ->
-          intent?.let { signEventLauncher.launch(it) }
-        }
-      },
-      onNavigateBack = { navController.navigateUp() },
-      onDismissError = { postBookmarkViewModel.dismissError() },
-  )
+  val callbacks =
+      remember(postBookmarkViewModel, signEventLauncher, navController) {
+        PostBookmarkCallbacks(
+            onUrlChange = { postBookmarkViewModel.updateUrl(it) },
+            onTitleChange = { postBookmarkViewModel.updateTitle(it) },
+            onCategoriesChange = { postBookmarkViewModel.updateCategories(it) },
+            onCommentChange = { postBookmarkViewModel.updateComment(it) },
+            onPostClick = {
+              postBookmarkViewModel.prepareSignEventIntent { intent ->
+                intent?.let { signEventLauncher.launch(it) }
+              }
+            },
+            onNavigateBack = { navController.navigateUp() },
+            onDismissError = { postBookmarkViewModel.dismissError() },
+        )
+      }
+
+  PostBookmarkScreen(uiState = postBookmarkUiState, callbacks = callbacks)
 }

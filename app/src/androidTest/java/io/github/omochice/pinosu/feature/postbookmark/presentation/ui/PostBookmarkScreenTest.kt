@@ -16,6 +16,17 @@ class PostBookmarkScreenTest {
 
   @get:Rule val composeTestRule = createComposeRule()
 
+  private val noOpCallbacks =
+      PostBookmarkCallbacks(
+          onUrlChange = {},
+          onTitleChange = {},
+          onCategoriesChange = {},
+          onCommentChange = {},
+          onPostClick = {},
+          onNavigateBack = {},
+          onDismissError = {},
+      )
+
   @Test
   fun urlFieldShouldBeReadOnlyInEditMode() {
     var urlChanged = false
@@ -29,13 +40,7 @@ class PostBookmarkScreenTest {
                   comment = "Comment",
                   isEditMode = true,
               ),
-          onUrlChange = { urlChanged = true },
-          onTitleChange = {},
-          onCategoriesChange = {},
-          onCommentChange = {},
-          onPostClick = {},
-          onNavigateBack = {},
-          onDismissError = {},
+          callbacks = noOpCallbacks.copy(onUrlChange = { urlChanged = true }),
       )
     }
 
@@ -48,13 +53,7 @@ class PostBookmarkScreenTest {
     composeTestRule.setContent {
       PostBookmarkScreen(
           uiState = PostBookmarkUiState(url = "example.com/article", isEditMode = true),
-          onUrlChange = {},
-          onTitleChange = {},
-          onCategoriesChange = {},
-          onCommentChange = {},
-          onPostClick = {},
-          onNavigateBack = {},
-          onDismissError = {},
+          callbacks = noOpCallbacks,
       )
     }
 
@@ -66,13 +65,7 @@ class PostBookmarkScreenTest {
     composeTestRule.setContent {
       PostBookmarkScreen(
           uiState = PostBookmarkUiState(),
-          onUrlChange = {},
-          onTitleChange = {},
-          onCategoriesChange = {},
-          onCommentChange = {},
-          onPostClick = {},
-          onNavigateBack = {},
-          onDismissError = {},
+          callbacks = noOpCallbacks,
       )
     }
 
