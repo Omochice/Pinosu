@@ -68,7 +68,7 @@ constructor(
 
   /** Load the subscription list again, keeping a loaded list visible until it loads */
   fun reload() {
-    if (loadedList?.isFailure == true) {
+    if (_uiState.value.content is FeedSubscriptionsUiState.Content.Error) {
       loadedList = null
       _uiState.update { it.copy(content = contentOf(loadedList, titles)) }
     }
