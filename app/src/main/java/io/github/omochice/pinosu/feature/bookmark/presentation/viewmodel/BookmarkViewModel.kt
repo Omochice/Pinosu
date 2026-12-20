@@ -93,8 +93,8 @@ constructor(
                     isLoading = false,
                     isLoadingMore = false,
                     isLoaded = true,
-                    items = bookmarkList?.items.orEmpty(),
-                    hasMoreItems = bookmarkList?.hasMore ?: false,
+                    items = bookmarkList.items,
+                    hasMoreItems = bookmarkList.hasMore,
                     error = null,
                 )
               }
@@ -189,7 +189,7 @@ constructor(
     getBookmarkListUseCase(author.npub, until = oldestCreatedAt)
         .fold(
             onSuccess = { bookmarkList ->
-              val newItems = bookmarkList?.items.orEmpty()
+              val newItems = bookmarkList.items
               _uiState.updateTab(mode) { current ->
                 val existingIds = current.items.mapNotNull { it.eventId }.toSet()
                 val uniqueNewItems = newItems.filter { it.eventId !in existingIds }
@@ -198,7 +198,7 @@ constructor(
                 current.copy(
                     isLoadingMore = false,
                     items = current.items + uniqueNewItems,
-                    hasMoreItems = uniqueNewItems.isNotEmpty() && bookmarkList?.hasMore == true,
+                    hasMoreItems = uniqueNewItems.isNotEmpty() && bookmarkList.hasMore,
                 )
               }
             },

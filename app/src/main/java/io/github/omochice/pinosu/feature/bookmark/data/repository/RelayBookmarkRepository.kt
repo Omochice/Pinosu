@@ -56,9 +56,10 @@ constructor(
    * @param authorPubkey Nostr public key (Bech32-encoded format, starts with npub1) to constrain
    *   the query to a single author (Local tab), or null to query all authors (Global tab)
    * @param until Unix timestamp upper bound for pagination (inclusive per NIP-01), null for latest
-   * @return Success(BookmarkList) if found, Success(null) if no bookmarks, Failure on error
+   * @return Success with the fetched page, whose items are empty when there are no bookmarks, or
+   *   Failure on error
    */
-  override suspend fun getBookmarkList(authorPubkey: String?, until: Long?): Result<BookmarkList?> =
+  override suspend fun getBookmarkList(authorPubkey: String?, until: Long?): Result<BookmarkList> =
       try {
         val hexPubkey = authorPubkey?.let { Pubkey.parse(it)?.hex }
         if (authorPubkey != null && hexPubkey == null) {
@@ -74,7 +75,7 @@ constructor(
             relayPool.subscribeWithTimeout(relays, listOf(filter), RelayPool.PER_RELAY_TIMEOUT_MS)
 
         if (events.isEmpty()) {
-          Result.success(null)
+          Result.success(BookmarkList(items = emptyList(), hasMore = false))
         } else {
           val mostRecentEvent = events.maxBy { it.createdAt }
 

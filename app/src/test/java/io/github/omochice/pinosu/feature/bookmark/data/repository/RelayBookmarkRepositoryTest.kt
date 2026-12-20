@@ -86,8 +86,7 @@ class RelayBookmarkRepositoryTest {
     val result = repository.getBookmarkList(TEST_VALID_NPUB)
 
     assertTrue(result.isSuccess, "Result should be success")
-    val bookmarkList = result.getOrNull()
-    assertNotNull(bookmarkList, "BookmarkList should not be null")
+    val bookmarkList = result.getOrThrow()
     val items = bookmarkList.items
     assertEquals(1, items.size, "Should have 1 bookmark item")
 
@@ -126,7 +125,7 @@ class RelayBookmarkRepositoryTest {
     val result = repository.getBookmarkList(TEST_VALID_NPUB)
 
     assertTrue(result.isSuccess, "Result should be success")
-    val items = result.getOrNull()!!.items
+    val items = result.getOrThrow().items
     assertEquals(1, items.size, "Should have 1 bookmark item")
     assertEquals(
         "https://example.com/ogp.jpg",
@@ -157,7 +156,7 @@ class RelayBookmarkRepositoryTest {
     val result = repository.getBookmarkList(TEST_VALID_NPUB)
 
     assertTrue(result.isSuccess, "Result should be success")
-    val items = result.getOrNull()!!.items
+    val items = result.getOrThrow().items
     assertEquals(1, items.size, "Should have 1 bookmark item")
     assertEquals("Fail Title", items[0].title, "Title should fall back to title tag")
     assertEquals(null, items[0].imageUrl, "imageUrl should be null when metadata fetch fails")
@@ -183,7 +182,7 @@ class RelayBookmarkRepositoryTest {
     val result = repository.getBookmarkList(TEST_VALID_NPUB)
 
     assertTrue(result.isSuccess, "Result should be success")
-    val items = result.getOrNull()!!.items
+    val items = result.getOrThrow().items
     assertEquals(0, items.size, "Event with only invalid rTags should be skipped")
   }
 
@@ -289,9 +288,7 @@ class RelayBookmarkRepositoryTest {
         listOf(RelayConfig(url = "wss://relay.example.com"))
     coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns events
 
-    val bookmarkList = repository.getBookmarkList(TEST_VALID_NPUB).getOrNull()
-
-    assertNotNull(bookmarkList, "BookmarkList should not be null")
+    val bookmarkList = repository.getBookmarkList(TEST_VALID_NPUB).getOrThrow()
     assertEquals(0, bookmarkList.items.size, "Events without a usable URL are not displayable")
     assertTrue(
         bookmarkList.hasMore,
@@ -319,9 +316,7 @@ class RelayBookmarkRepositoryTest {
         coEvery { urlMetadataFetcher.fetchMetadata(any()) } returns
             Result.success(UrlMetadata(title = "Few Title", imageUrl = null))
 
-        val bookmarkList = repository.getBookmarkList(TEST_VALID_NPUB).getOrNull()
-
-        assertNotNull(bookmarkList, "BookmarkList should not be null")
+        val bookmarkList = repository.getBookmarkList(TEST_VALID_NPUB).getOrThrow()
         assertFalse(bookmarkList.hasMore, "hasMore should be false for a partial page")
       }
 
@@ -335,9 +330,9 @@ class RelayBookmarkRepositoryTest {
         val result = repository.getBookmarkList(TEST_VALID_NPUB)
 
         assertTrue(result.isSuccess, "Result should be success")
-        val bookmarkList = result.getOrNull()
-        assertTrue(bookmarkList?.items.orEmpty().isEmpty(), "There should be no items")
-        assertFalse(bookmarkList?.hasMore == true, "hasMore should be false")
+        val bookmarkList = result.getOrThrow()
+        assertTrue(bookmarkList.items.isEmpty(), "There should be no items")
+        assertFalse(bookmarkList.hasMore, "hasMore should be false")
       }
 
   @Test
