@@ -17,10 +17,10 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedItemKey
  * @property displayMode Whether the timeline is laid out as a list or a grid, following the setting
  *   shared with the bookmark list
  * @property readItems Items the user has read, whether or not the timeline holds them
- * @property showsReadItems Whether the tabs show the items the user has read
- * @property hiddenItems Items the tabs leave out unless [showsReadItems]: the items that were read
- *   when the timeline last loaded or [showsReadItems] last changed, so that an item read since
- *   stays where the user left it
+ * @property areReadItemsShown Whether the tabs show the items the user has read
+ * @property hiddenItems Items the tabs leave out unless [areReadItemsShown]: the items that were
+ *   read when the timeline last loaded or [areReadItemsShown] last changed, so that an item read
+ *   since stays where the user left it
  * @property undoableRead Items the user marked read last, while that marking can still be undone,
  *   or empty
  */
@@ -31,7 +31,7 @@ data class FeedUiState(
     val selectedCategory: String? = null,
     val displayMode: BookmarkDisplayMode = BookmarkDisplayMode.List,
     val readItems: Set<FeedItemKey> = emptySet(),
-    val showsReadItems: Boolean = false,
+    val areReadItemsShown: Boolean = false,
     val hiddenItems: Set<FeedItemKey> = emptySet(),
     val undoableRead: Set<FeedItemKey> = emptySet(),
 ) {
@@ -46,7 +46,7 @@ data class FeedUiState(
         content
       } else {
         val items = content.items.filter { category == null || it.feedCategory == category }
-        val shown = if (showsReadItems) items else items.filterNot { it.key in hiddenItems }
+        val shown = if (areReadItemsShown) items else items.filterNot { it.key in hiddenItems }
         val failedFeeds =
             content.failedFeeds.filter { category == null || it.feedCategory == category }
         if (items.isNotEmpty() && shown.isEmpty()) {

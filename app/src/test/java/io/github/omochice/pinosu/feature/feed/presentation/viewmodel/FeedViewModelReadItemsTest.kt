@@ -132,7 +132,7 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(true)
     advanceUntilIdle()
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
@@ -149,7 +149,7 @@ class FeedViewModelReadItemsTest {
     readItemVisibility.setShowsReadItems(false)
     advanceUntilIdle()
 
-    assertFalse(timeline.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
   }
@@ -162,7 +162,7 @@ class FeedViewModelReadItemsTest {
     val timeline = createTimeline()
     runCurrent()
 
-    assertFalse(timeline.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.areReadItemsShown)
   }
 
   @Test
@@ -174,7 +174,7 @@ class FeedViewModelReadItemsTest {
     val timeline = createTimeline()
     runCurrent()
 
-    assertTrue(timeline.uiState.value.showsReadItems, "known while still loading")
+    assertTrue(timeline.uiState.value.areReadItemsShown, "known while still loading")
   }
 
   @Test
@@ -202,7 +202,7 @@ class FeedViewModelReadItemsTest {
     timeline.readActions.showReadItems(true)
     advanceUntilIdle()
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
     assertTrue(readItemVisibility.showsReadItems.value, "the choice outlives the screen")
     coVerify(exactly = 1) { loadFeedTimeline(any()) }
@@ -219,7 +219,7 @@ class FeedViewModelReadItemsTest {
     timeline.readActions.showReadItems(false)
     advanceUntilIdle()
 
-    assertFalse(timeline.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.areReadItemsShown)
     assertFalse(readItemVisibility.showsReadItems.value)
   }
 
@@ -252,7 +252,7 @@ class FeedViewModelReadItemsTest {
     timeline.readActions.showReadItems(false)
     advanceUntilIdle()
 
-    assertFalse(timeline.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(OTHER_ITEM), shownIn(timeline))
   }
 
@@ -269,7 +269,7 @@ class FeedViewModelReadItemsTest {
     timeline.refresh()
     advanceUntilIdle()
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(ITEM), shownIn(timeline))
   }
 
@@ -667,7 +667,7 @@ class FeedViewModelReadItemsTest {
     timeline.readActions.showReadItems(true)
     runCurrent()
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
   }
 

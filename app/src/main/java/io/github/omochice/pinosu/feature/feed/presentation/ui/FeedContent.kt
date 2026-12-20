@@ -59,7 +59,7 @@ internal fun FeedContent(
  */
 @Composable
 internal fun rememberContent(uiState: FeedUiState, category: String?): FeedUiState.Content =
-    remember(uiState.content, uiState.hiddenItems, uiState.showsReadItems, category) {
+    remember(uiState.content, uiState.hiddenItems, uiState.areReadItemsShown, category) {
       uiState.contentIn(category)
     }
 

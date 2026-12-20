@@ -181,7 +181,7 @@ private fun FeedTopBar(
       actions = {
         ReadItemsTopBarActions(
             hasUnreadShown = hasUnreadOnTab,
-            showsReadItems = uiState.showsReadItems,
+            showsReadItems = uiState.areReadItemsShown,
             onMarkShownRead = {
               if (
                   pagerState == null ||

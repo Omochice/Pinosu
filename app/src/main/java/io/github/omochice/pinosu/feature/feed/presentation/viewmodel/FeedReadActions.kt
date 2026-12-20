@@ -139,7 +139,7 @@ internal class FeedReadActions(
    */
   fun showReadItems(shows: Boolean) {
     readItemVisibility.setShowsReadItems(shows)
-    uiState.update { it.copy(showsReadItems = shows, hiddenItems = it.readItems) }
+    uiState.update { it.copy(areReadItemsShown = shows, hiddenItems = it.readItems) }
   }
 
   /**
@@ -154,10 +154,10 @@ internal class FeedReadActions(
    */
   fun followShowsReadItems(shows: Boolean) {
     uiState.update { state ->
-      if (state.showsReadItems == shows) {
+      if (state.areReadItemsShown == shows) {
         state
       } else {
-        state.copy(showsReadItems = shows, hiddenItems = state.readItems)
+        state.copy(areReadItemsShown = shows, hiddenItems = state.readItems)
       }
     }
   }
@@ -169,6 +169,6 @@ internal class FeedReadActions(
    * so that two taps in a row cancel out.
    */
   fun toggleReadItems() {
-    showReadItems(!uiState.value.showsReadItems)
+    showReadItems(!uiState.value.areReadItemsShown)
   }
 }

@@ -119,7 +119,7 @@ private fun SingleFeedTopBar(
       actions = {
         ReadItemsTopBarActions(
             hasUnreadShown = uiState.unreadIn(null).isNotEmpty(),
-            showsReadItems = uiState.showsReadItems,
+            showsReadItems = uiState.areReadItemsShown,
             onMarkShownRead = readCallbacks.onMarkTabRead,
             onToggleReadItems = readCallbacks.onToggleReadItems,
         )

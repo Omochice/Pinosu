@@ -185,7 +185,11 @@ class SingleFeedTimelineScreenTest {
   fun `a read item is shown as read when read items are shown`() {
     show(
         loaded(item)
-            .copy(readItems = setOf(item.key), hiddenItems = setOf(item.key), showsReadItems = true)
+            .copy(
+                readItems = setOf(item.key),
+                hiddenItems = setOf(item.key),
+                areReadItemsShown = true,
+            )
     )
 
     composeTestRule
