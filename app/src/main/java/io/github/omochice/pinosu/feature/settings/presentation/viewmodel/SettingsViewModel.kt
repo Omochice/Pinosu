@@ -54,7 +54,7 @@ class SettingsViewModel @Inject constructor(private val useCases: SettingsUseCas
 
     useCases
         .observeClientTagEnabled()
-        .onEach { enabled -> _uiState.update { it.copy(clientTagEnabled = enabled) } }
+        .onEach { enabled -> _uiState.update { it.copy(isClientTagEnabled = enabled) } }
         .launchIn(viewModelScope)
 
     useCases

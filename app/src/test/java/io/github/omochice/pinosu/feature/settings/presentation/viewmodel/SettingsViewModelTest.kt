@@ -285,7 +285,7 @@ class SettingsViewModelTest {
     testDispatcher.scheduler.advanceUntilIdle()
 
     val state = viewModel.uiState.first()
-    assertEquals(false, state.clientTagEnabled)
+    assertEquals(false, state.isClientTagEnabled)
   }
 
   @Test
@@ -303,12 +303,12 @@ class SettingsViewModelTest {
     val viewModel = createViewModel()
     testDispatcher.scheduler.advanceUntilIdle()
 
-    assertEquals(true, viewModel.uiState.first().clientTagEnabled)
+    assertEquals(true, viewModel.uiState.first().isClientTagEnabled)
 
     clientTagEnabledFlow.value = false
     testDispatcher.scheduler.advanceUntilIdle()
 
-    assertEquals(false, viewModel.uiState.first().clientTagEnabled)
+    assertEquals(false, viewModel.uiState.first().isClientTagEnabled)
   }
 
   @Test

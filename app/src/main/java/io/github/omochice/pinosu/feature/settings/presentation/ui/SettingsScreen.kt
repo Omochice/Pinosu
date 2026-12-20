@@ -134,7 +134,7 @@ fun SettingsScreen(
       Spacer(modifier = Modifier.height(24.dp))
 
       ClientTagSection(
-          enabled = uiState.clientTagEnabled,
+          enabled = uiState.isClientTagEnabled,
           onEnabledChange = onClientTagEnabledChange,
       )
     }
