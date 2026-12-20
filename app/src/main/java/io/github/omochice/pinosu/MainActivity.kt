@@ -49,12 +49,10 @@ import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.core.navigation.navigateFromDrawer
 import io.github.omochice.pinosu.core.nip.nip55.Nip55SignerClient
-import io.github.omochice.pinosu.core.nip.nipb0.NipB0
 import io.github.omochice.pinosu.feature.appinfo.presentation.appInfoDestination
 import io.github.omochice.pinosu.feature.auth.presentation.loginDestination
 import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.LoginViewModel
-import io.github.omochice.pinosu.feature.bookmark.presentation.ui.BookmarkScreen
-import io.github.omochice.pinosu.feature.bookmark.presentation.viewmodel.BookmarkViewModel
+import io.github.omochice.pinosu.feature.bookmark.presentation.bookmarkDestination
 import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkDetailScreen
 import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkInfo
 import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.BookmarkDetailViewModel
@@ -306,34 +304,12 @@ fun PinosuApp(
           onOpenDrawer = { scope.launch { drawerState.open() } },
       )
 
-      composable<Bookmark>(
-          enterTransition = { defaultEnterTransition },
-          exitTransition = { defaultExitTransition },
-          popEnterTransition = { defaultPopEnterTransition },
-          popExitTransition = { defaultPopExitTransition },
-      ) {
-        val bookmarkViewModel: BookmarkViewModel = hiltViewModel()
-        val bookmarkUiState by bookmarkViewModel.uiState.collectAsStateWithLifecycle()
-
-        LaunchedEffect(mainUiState.userPubkey) {
-          mainUiState.userPubkey
-              ?: navController.navigate(Login) { popUpTo<Bookmark> { inclusive = true } }
-        }
-
-        BookmarkScreen(
-            uiState = bookmarkUiState,
-            onRefresh = { mode -> bookmarkViewModel.loadTab(mode, forceReload = true) },
-            onLoad = { mode -> bookmarkViewModel.loadTab(mode) },
-            onOpenDrawer = { scope.launch { drawerState.open() } },
-            onTabSelected = { tab -> bookmarkViewModel.selectTab(tab) },
-            onAddBookmark = { navController.navigate(PostBookmark()) },
-            onBookmarkDetailNavigate = { bookmark ->
-              navigateToBookmarkDetail(navController, bookmark)
-            },
-            onLoadMore = { mode -> bookmarkViewModel.loadMore(mode) },
-            isReadOnly = mainUiState.isReadOnly,
-        )
-      }
+      bookmarkDestination(
+          navController = navController,
+          userPubkey = { mainUiState.userPubkey },
+          isReadOnly = { mainUiState.isReadOnly },
+          onOpenDrawer = { scope.launch { drawerState.open() } },
+      )
 
       feedDestinations(
           navController = navController,
@@ -510,34 +486,3 @@ private fun StartupScreen.toRoute(): Route =
       StartupScreen.Bookmarks -> Bookmark
       StartupScreen.Feeds -> Feed
     }
-
-/**
- * Navigate to bookmark detail screen if the bookmark has valid event data
- *
- * @param navController Navigation controller for navigation
- * @param bookmark Bookmark item to navigate to
- */
-private fun navigateToBookmarkDetail(
-    navController: androidx.navigation.NavController,
-    bookmark: io.github.omochice.pinosu.feature.bookmark.domain.model.BookmarkItem,
-) {
-  val event = bookmark.event ?: return
-  val identifier =
-      event.tags.firstOrNull { it.isNotEmpty() && it[0] == NipB0.Tag.IDENTIFIER }?.getOrNull(1)
-          ?: return
-  val eventId = bookmark.eventId ?: return
-  val categories = event.tags.filter { it.size >= 2 && it[0] == NipB0.Tag.CATEGORY }.map { it[1] }
-  navController.navigate(
-      BookmarkDetail(
-          eventId = eventId,
-          authorPubkey = event.author,
-          identifier = identifier,
-          title = bookmark.title,
-          content = event.content,
-          createdAt = event.createdAt,
-          urls = bookmark.urls,
-          imageUrl = bookmark.imageUrl,
-          categories = categories,
-      )
-  )
-}
