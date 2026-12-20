@@ -146,7 +146,9 @@ class AuthDataSerializerTest {
     val result = serializer.readFrom(ByteArrayInputStream(encryptedBytes))
 
     assertEquals(
-        listOf(RelayConfig(url = "wss://relay.example.com", read = true, write = false)),
+        listOf(
+            RelayConfig(url = "wss://relay.example.com", isReadRelay = true, isWriteRelay = false)
+        ),
         result.relayList,
     )
   }
@@ -184,9 +186,13 @@ class AuthDataSerializerTest {
     val STORED_RELAY_LIST =
         listOf(
             RelayConfig(url = "wss://both.example.com"),
-            RelayConfig(url = "wss://read.example.com", write = false),
-            RelayConfig(url = "wss://write.example.com", read = false),
-            RelayConfig(url = "wss://neither.example.com", read = false, write = false),
+            RelayConfig(url = "wss://read.example.com", isWriteRelay = false),
+            RelayConfig(url = "wss://write.example.com", isReadRelay = false),
+            RelayConfig(
+                url = "wss://neither.example.com",
+                isReadRelay = false,
+                isWriteRelay = false,
+            ),
         )
 
     const val STORED_RELAY_LIST_JSON =

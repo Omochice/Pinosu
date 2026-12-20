@@ -122,7 +122,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
       signedEventJson: String,
       timeoutMs: Long,
   ): Result<PublishResult> {
-    val writeRelays = relays.filter { it.write }
+    val writeRelays = relays.filter { it.isWriteRelay }
     if (writeRelays.isEmpty()) {
       return Result.failure(Exception("No write-enabled relays available"))
     }

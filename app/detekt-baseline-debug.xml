@@ -4,8 +4,6 @@
   <CurrentIssues>
     <ID>AbstractClassCanBeInterface:AuthEvent.kt:AuthEvent$AuthEvent</ID>
     <ID>AbstractClassCanBeInterface:NostrRelayMessage.kt:NostrRelayMessage$NostrRelayMessage</ID>
-    <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val read: Boolean = true</ID>
-    <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val write: Boolean = true</ID>
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>

@@ -62,7 +62,7 @@ class CachedRelayListProviderTest {
     val cachedRelays =
         listOf(
             RelayConfig(url = "wss://relay1.example.com"),
-            RelayConfig(url = "wss://relay2.example.com", read = false),
+            RelayConfig(url = "wss://relay2.example.com", isReadRelay = false),
         )
     coEvery { localAuthDataSource.getRelayList() } returns cachedRelays
 
