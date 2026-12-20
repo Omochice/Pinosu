@@ -207,6 +207,15 @@ class LocalAuthDataSourceTest {
     assertEquals("Failed to save relay list: disk full", error.message)
   }
 
+  @Test
+  fun `clearLoginState reports an illegal store state as a write error`() = runTest {
+    coEvery { testDataStore.updateData(any()) } throws IllegalStateException("two stores")
+
+    val error = assertFailsWith<StorageError.WriteError> { localAuthDataSource.clearLoginState() }
+
+    assertEquals("Failed to clear login state: two stores", error.message)
+  }
+
   private companion object {
     const val NOW_MILLIS = 1_700_000_000_123L
   }
