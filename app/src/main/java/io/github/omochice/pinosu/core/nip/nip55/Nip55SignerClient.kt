@@ -175,8 +175,8 @@ constructor(
 
     val intent = data ?: return Result.failure(Nip55Error.InvalidResponse("Intent data is null"))
 
-    val rejected = intent.getBooleanExtra("rejected", false)
-    if (rejected) {
+    val isRejected = intent.getBooleanExtra("rejected", false)
+    if (isRejected) {
       return Result.failure(Nip55Error.UserRejected())
     }
 

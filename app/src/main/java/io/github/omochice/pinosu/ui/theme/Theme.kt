@@ -34,7 +34,7 @@ fun PinosuTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-  val darkTheme =
+  val isDarkTheme =
       when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
@@ -45,9 +45,9 @@ fun PinosuTheme(
       when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
           val context = LocalContext.current
-          if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+          if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> {
+        isDarkTheme -> {
           DarkColorScheme
         }
         else -> {
@@ -60,8 +60,8 @@ fun PinosuTheme(
     SideEffect {
       val activity = view.context as Activity
       WindowInsetsControllerCompat(activity.window, view).apply {
-        isAppearanceLightStatusBars = !darkTheme
-        isAppearanceLightNavigationBars = !darkTheme
+        isAppearanceLightStatusBars = !isDarkTheme
+        isAppearanceLightNavigationBars = !isDarkTheme
       }
     }
   }
