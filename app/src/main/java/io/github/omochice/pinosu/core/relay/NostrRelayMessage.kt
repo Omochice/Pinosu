@@ -35,7 +35,7 @@ sealed class NostrRelayMessage {
    *
    * Format: `["OK", eventId, accepted, message?]`
    */
-  data class Ok(val eventId: String, val accepted: Boolean, val message: String = "") :
+  data class Ok(val eventId: String, val isAccepted: Boolean, val message: String = "") :
       NostrRelayMessage()
 
   /**
@@ -120,11 +120,11 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
     val eventId =
         (array[1] as? JsonPrimitive)?.contentOrNull
             ?: throw SerializationException("Event ID must be a string")
-    val accepted =
+    val isAccepted =
         (array[2] as? JsonPrimitive)?.booleanOrNull
             ?: throw SerializationException("OK accepted flag must be a boolean")
     val message = (array.getOrNull(index = 3) as? JsonPrimitive)?.contentOrNull.orEmpty()
-    return NostrRelayMessage.Ok(eventId, accepted, message)
+    return NostrRelayMessage.Ok(eventId, isAccepted, message)
   }
 
   private fun deserializeEose(array: JsonArray): NostrRelayMessage.Eose {
