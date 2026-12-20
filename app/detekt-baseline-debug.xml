@@ -34,7 +34,6 @@
     <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
     <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>
     <ID>InjectDispatcher:HttpFeedRepository.kt:HttpFeedRepository$Default</ID>
-    <ID>InjectDispatcher:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$IO</ID>
     <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>LongParameterList:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>

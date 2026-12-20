@@ -2,10 +2,11 @@ package io.github.omochice.pinosu.core.metadata
 
 import android.util.Log
 import android.util.LruCache
+import io.github.omochice.pinosu.core.di.IoDispatcher
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -28,10 +29,15 @@ interface UrlMetadataFetcher {
  * Implementation of [UrlMetadataFetcher] using OkHttp and Jsoup
  *
  * @param okHttpClient HTTP client for fetching URL content
+ * @param ioDispatcher Dispatcher the page is downloaded and parsed on
  */
 @Singleton
-class OkHttpUrlMetadataFetcher @Inject constructor(private val okHttpClient: OkHttpClient) :
-    UrlMetadataFetcher {
+class OkHttpUrlMetadataFetcher
+@Inject
+constructor(
+    private val okHttpClient: OkHttpClient,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : UrlMetadataFetcher {
 
   private val cache = LruCache<String, UrlMetadata>(MAX_CACHE_SIZE)
 
@@ -40,7 +46,7 @@ class OkHttpUrlMetadataFetcher @Inject constructor(private val okHttpClient: OkH
       return Result.success(it)
     }
 
-    return withContext(Dispatchers.IO) {
+    return withContext(ioDispatcher) {
       try {
         val request =
             Request.Builder().url(url).header("User-Agent", "Pinosu/1.0 (Android)").build()
