@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>

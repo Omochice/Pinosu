@@ -2,6 +2,7 @@ package io.github.omochice.pinosu.feature.postbookmark.presentation.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,7 +43,6 @@ import io.github.omochice.pinosu.ui.component.ErrorDialog
  * @param uiState Current UI state
  * @param callbacks Callbacks for user interactions
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostBookmarkScreen(
     uiState: PostBookmarkUiState,
@@ -50,24 +50,9 @@ fun PostBookmarkScreen(
 ) {
   Scaffold(
       topBar = {
-        TopAppBar(
-            title = {
-              val titleRes =
-                  if (uiState.isEditMode) {
-                    R.string.title_edit_bookmark
-                  } else {
-                    R.string.title_post_bookmark
-                  }
-              Text(stringResource(titleRes))
-            },
-            navigationIcon = {
-              IconButton(onClick = callbacks.onNavigateBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_up),
-                )
-              }
-            },
+        PostBookmarkTopBar(
+            isEditMode = uiState.isEditMode,
+            onNavigateBack = callbacks.onNavigateBack,
         )
       }
   ) { paddingValues ->
@@ -82,93 +67,140 @@ fun PostBookmarkScreen(
         )
       }
     } else {
-      Column(
-          modifier =
-              Modifier.fillMaxSize()
-                  .padding(paddingValues)
-                  .padding(horizontal = 16.dp)
-                  .verticalScroll(rememberScrollState())
-      ) {
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "URL",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-              text = "https://",
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          Spacer(modifier = Modifier.width(4.dp))
-          OutlinedTextField(
-              value = uiState.url,
-              onValueChange = callbacks.onUrlChange,
-              modifier = Modifier.weight(1f).testTag(URL_FIELD_TEST_TAG),
-              singleLine = true,
-              readOnly = uiState.isEditMode,
-              placeholder = { Text("example.com/path") },
-          )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = uiState.title,
-            onValueChange = callbacks.onTitleChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.label_title)) },
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.hint_bookmark_title)) },
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = uiState.categories,
-            onValueChange = callbacks.onCategoriesChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.label_categories)) },
-            singleLine = true,
-            placeholder = { Text("tech, programming, kotlin") },
-            supportingText = { Text(stringResource(R.string.hint_categories_help)) },
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = uiState.comment,
-            onValueChange = callbacks.onCommentChange,
-            modifier = Modifier.fillMaxWidth().height(120.dp),
-            label = { Text(stringResource(R.string.label_comment)) },
-            placeholder = { Text(stringResource(R.string.hint_bookmark_comment)) },
-            maxLines = 5,
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = callbacks.onPostClick,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = uiState.url.isNotBlank(),
-        ) {
-          Text(stringResource(R.string.button_submit_bookmark))
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-      }
+      PostBookmarkForm(uiState = uiState, callbacks = callbacks, paddingValues = paddingValues)
     }
 
     if (uiState.errorMessage != null) {
       ErrorDialog(message = uiState.errorMessage, onDismiss = callbacks.onDismissError)
     }
   }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PostBookmarkTopBar(isEditMode: Boolean, onNavigateBack: () -> Unit) {
+  TopAppBar(
+      title = {
+        val titleRes =
+            if (isEditMode) {
+              R.string.title_edit_bookmark
+            } else {
+              R.string.title_post_bookmark
+            }
+        Text(stringResource(titleRes))
+      },
+      navigationIcon = {
+        IconButton(onClick = onNavigateBack) {
+          Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.cd_navigate_up),
+          )
+        }
+      },
+  )
+}
+
+@Composable
+private fun PostBookmarkForm(
+    uiState: PostBookmarkUiState,
+    callbacks: PostBookmarkCallbacks,
+    paddingValues: PaddingValues,
+) {
+  Column(
+      modifier =
+          Modifier.fillMaxSize()
+              .padding(paddingValues)
+              .padding(horizontal = 16.dp)
+              .verticalScroll(rememberScrollState())
+  ) {
+    Spacer(modifier = Modifier.height(16.dp))
+
+    UrlField(
+        url = uiState.url,
+        isEditMode = uiState.isEditMode,
+        onUrlChange = callbacks.onUrlChange,
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    BookmarkDetailFields(uiState = uiState, callbacks = callbacks)
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    Button(
+        onClick = callbacks.onPostClick,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = uiState.url.isNotBlank(),
+    ) {
+      Text(stringResource(R.string.button_submit_bookmark))
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
+  }
+}
+
+@Composable
+private fun UrlField(url: String, isEditMode: Boolean, onUrlChange: (String) -> Unit) {
+  Text(
+      text = "URL",
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  Spacer(modifier = Modifier.height(4.dp))
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+        text = "https://",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(modifier = Modifier.width(4.dp))
+    OutlinedTextField(
+        value = url,
+        onValueChange = onUrlChange,
+        modifier = Modifier.weight(1f).testTag(URL_FIELD_TEST_TAG),
+        singleLine = true,
+        readOnly = isEditMode,
+        placeholder = { Text("example.com/path") },
+    )
+  }
+}
+
+@Composable
+private fun BookmarkDetailFields(uiState: PostBookmarkUiState, callbacks: PostBookmarkCallbacks) {
+  OutlinedTextField(
+      value = uiState.title,
+      onValueChange = callbacks.onTitleChange,
+      modifier = Modifier.fillMaxWidth(),
+      label = { Text(stringResource(R.string.label_title)) },
+      singleLine = true,
+      placeholder = { Text(stringResource(R.string.hint_bookmark_title)) },
+  )
+
+  Spacer(modifier = Modifier.height(16.dp))
+
+  OutlinedTextField(
+      value = uiState.categories,
+      onValueChange = callbacks.onCategoriesChange,
+      modifier = Modifier.fillMaxWidth(),
+      label = { Text(stringResource(R.string.label_categories)) },
+      singleLine = true,
+      placeholder = { Text("tech, programming, kotlin") },
+      supportingText = { Text(stringResource(R.string.hint_categories_help)) },
+  )
+
+  Spacer(modifier = Modifier.height(16.dp))
+
+  OutlinedTextField(
+      value = uiState.comment,
+      onValueChange = callbacks.onCommentChange,
+      modifier = Modifier.fillMaxWidth().height(120.dp),
+      label = { Text(stringResource(R.string.label_comment)) },
+      placeholder = { Text(stringResource(R.string.hint_bookmark_comment)) },
+      maxLines = 5,
+  )
 }
 
 @Preview(showBackground = true)
