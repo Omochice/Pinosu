@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
   @androidx.annotation.VisibleForTesting
   internal var pendingSharedContent by mutableStateOf<SharedContent?>(null)
 
-  @androidx.annotation.VisibleForTesting internal var contentConsumed = false
+  @androidx.annotation.VisibleForTesting internal var isContentConsumed = false
 
   override fun attachBaseContext(newBase: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -126,8 +126,8 @@ class MainActivity : ComponentActivity() {
 
     loginViewModel.checkLoginState()
 
-    contentConsumed = savedInstanceState?.getBoolean(KEY_CONTENT_CONSUMED) == true
-    if (!contentConsumed) {
+    isContentConsumed = savedInstanceState?.getBoolean(KEY_CONTENT_CONSUMED) == true
+    if (!isContentConsumed) {
       pendingSharedContent = extractSharedContentUseCase(intent)
     }
 
@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
             pendingSharedContent = pendingSharedContent,
             onSharedContentConsumed = {
               pendingSharedContent = null
-              contentConsumed = true
+              isContentConsumed = true
             },
         )
       }
@@ -173,13 +173,13 @@ class MainActivity : ComponentActivity() {
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
-    outState.putBoolean(KEY_CONTENT_CONSUMED, contentConsumed)
+    outState.putBoolean(KEY_CONTENT_CONSUMED, isContentConsumed)
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    contentConsumed = false
+    isContentConsumed = false
     pendingSharedContent = extractSharedContentUseCase(intent)
   }
 
