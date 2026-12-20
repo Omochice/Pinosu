@@ -74,26 +74,16 @@ constructor(
         val events =
             relayPool.subscribeWithTimeout(relays, listOf(filter), RelayPool.PER_RELAY_TIMEOUT_MS)
 
-        if (events.isEmpty()) {
-          Result.success(BookmarkList(items = emptyList(), hasMore = false))
-        } else {
-          val mostRecentEvent = events.maxBy { it.createdAt }
-
-          val allItems = coroutineScope {
-            events.map { event -> async { buildBookmarkItem(event) } }.awaitAll().filterNotNull()
-          }
-
-          val itemsWithEvents = allItems.sortedByDescending { it.event?.createdAt ?: 0L }
-          val encryptedContent = mostRecentEvent.content.ifEmpty { null }
-
-          Result.success(
-              BookmarkList(
-                  items = itemsWithEvents,
-                  encryptedContent = encryptedContent,
-                  hasMore = events.size >= PAGE_SIZE,
-              )
-          )
+        val allItems = coroutineScope {
+          events.map { event -> async { buildBookmarkItem(event) } }.awaitAll().filterNotNull()
         }
+
+        Result.success(
+            BookmarkList(
+                items = allItems.sortedByDescending { it.event?.createdAt ?: 0L },
+                hasMore = events.size >= PAGE_SIZE,
+            )
+        )
       } catch (e: IOException) {
         Log.e(TAG, "Error getting bookmark list", e)
         Result.failure(e)
