@@ -13,8 +13,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
@@ -39,16 +37,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.omochice.pinosu.core.model.Pubkey
-import io.github.omochice.pinosu.core.navigation.AppInfo
 import io.github.omochice.pinosu.core.navigation.Bookmark
 import io.github.omochice.pinosu.core.navigation.BookmarkDetail
 import io.github.omochice.pinosu.core.navigation.Feed
-import io.github.omochice.pinosu.core.navigation.License
 import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.Main
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.Route
-import io.github.omochice.pinosu.core.navigation.Settings
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultExitTransition
 import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
@@ -56,8 +51,7 @@ import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.core.navigation.navigateFromDrawer
 import io.github.omochice.pinosu.core.nip.nip55.Nip55SignerClient
 import io.github.omochice.pinosu.core.nip.nipb0.NipB0
-import io.github.omochice.pinosu.feature.appinfo.presentation.model.AppInfoUiState
-import io.github.omochice.pinosu.feature.appinfo.presentation.ui.AppInfoScreen
+import io.github.omochice.pinosu.feature.appinfo.presentation.appInfoDestination
 import io.github.omochice.pinosu.feature.auth.presentation.ui.LoginScreen
 import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.LoginViewModel
 import io.github.omochice.pinosu.feature.bookmark.presentation.ui.BookmarkScreen
@@ -66,7 +60,7 @@ import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkDetailS
 import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkInfo
 import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.BookmarkDetailViewModel
 import io.github.omochice.pinosu.feature.feed.presentation.feedDestinations
-import io.github.omochice.pinosu.feature.license.presentation.ui.LicenseScreen
+import io.github.omochice.pinosu.feature.license.presentation.licenseDestination
 import io.github.omochice.pinosu.feature.main.presentation.ui.MainScreen
 import io.github.omochice.pinosu.feature.postbookmark.presentation.ui.PostBookmarkScreen
 import io.github.omochice.pinosu.feature.postbookmark.presentation.viewmodel.PostBookmarkViewModel
@@ -76,8 +70,7 @@ import io.github.omochice.pinosu.feature.settings.domain.model.StartupScreen
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveLanguageModeUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveStartupScreenUseCase
 import io.github.omochice.pinosu.feature.settings.domain.usecase.ObserveThemeModeUseCase
-import io.github.omochice.pinosu.feature.settings.presentation.ui.SettingsScreen
-import io.github.omochice.pinosu.feature.settings.presentation.viewmodel.SettingsViewModel
+import io.github.omochice.pinosu.feature.settings.presentation.settingsDestination
 import io.github.omochice.pinosu.feature.shareintent.domain.model.SharedContent
 import io.github.omochice.pinosu.feature.shareintent.domain.usecase.ExtractSharedContentUseCase
 import io.github.omochice.pinosu.ui.drawer.AppDrawer
@@ -544,57 +537,11 @@ fun PinosuApp(
         )
       }
 
-      composable<License>(
-          enterTransition = { EnterTransition.None },
-          exitTransition = { ExitTransition.None },
-          popEnterTransition = { EnterTransition.None },
-          popExitTransition = { ExitTransition.None },
-      ) {
-        LicenseScreen(onNavigateUp = { navController.navigateUp() })
-      }
+      licenseDestination(navController)
 
-      composable<AppInfo>(
-          enterTransition = { EnterTransition.None },
-          exitTransition = { ExitTransition.None },
-          popEnterTransition = { EnterTransition.None },
-          popExitTransition = { ExitTransition.None },
-      ) {
-        AppInfoScreen(
-            uiState =
-                AppInfoUiState(
-                    versionName = BuildConfig.VERSION_NAME,
-                    commitHash = BuildConfig.COMMIT_HASH,
-                ),
-            onNavigateUp = { navController.navigateUp() },
-        )
-      }
+      appInfoDestination(navController)
 
-      composable<Settings>(
-          enterTransition = { EnterTransition.None },
-          exitTransition = { ExitTransition.None },
-          popEnterTransition = { EnterTransition.None },
-          popExitTransition = { ExitTransition.None },
-      ) {
-        val settingsViewModel: SettingsViewModel = hiltViewModel()
-        val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-
-        SettingsScreen(
-            uiState = settingsUiState,
-            onNavigateUp = { navController.navigateUp() },
-            onDisplayModeChange = { mode -> settingsViewModel.setDisplayMode(mode) },
-            onThemeModeChange = { mode -> settingsViewModel.setThemeMode(mode) },
-            onLanguageModeChange = { mode -> settingsViewModel.setLanguageMode(mode) },
-            onAddBootstrapRelay = { url -> settingsViewModel.addBootstrapRelay(url) },
-            onRemoveBootstrapRelay = { url -> settingsViewModel.removeBootstrapRelay(url) },
-            onResetBootstrapRelays = { settingsViewModel.resetBootstrapRelays() },
-            onClientTagEnabledChange = { enabled ->
-              settingsViewModel.setClientTagEnabled(enabled)
-            },
-            onStartupScreenChange = { screen ->
-              settingsViewModel.setStartupScreen(screen)
-            },
-        )
-      }
+      settingsDestination(navController)
     }
   }
 }
