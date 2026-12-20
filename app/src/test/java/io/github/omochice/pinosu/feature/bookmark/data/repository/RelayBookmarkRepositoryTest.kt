@@ -326,6 +326,21 @@ class RelayBookmarkRepositoryTest {
       }
 
   @Test
+  fun `getBookmarkList reports no items and no more pages when the relays return no events`() =
+      runTest {
+        coEvery { relayListProvider.getRelays() } returns
+            listOf(RelayConfig(url = "wss://relay.example.com"))
+        coEvery { relayPool.subscribeWithTimeout(any(), any(), any()) } returns emptyList()
+
+        val result = repository.getBookmarkList(TEST_VALID_NPUB)
+
+        assertTrue(result.isSuccess, "Result should be success")
+        val bookmarkList = result.getOrNull()
+        assertTrue(bookmarkList?.items.orEmpty().isEmpty(), "There should be no items")
+        assertFalse(bookmarkList?.hasMore == true, "hasMore should be false")
+      }
+
+  @Test
   fun `createBookmarkEvent stamps the event with the clock time in epoch seconds`() {
     val event =
         repository.createBookmarkEvent(
