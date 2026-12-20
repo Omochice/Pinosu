@@ -11,7 +11,7 @@ class ErrorTypesTest {
   /** Test that LoginError.Nip55SignerNotInstalled can be created */
   @Test
   fun `create LoginError Nip55SignerNotInstalled`() {
-    val error = LoginError.Nip55SignerNotInstalled
+    val error = LoginError.Nip55SignerNotInstalled()
 
     assertTrue(error is LoginError)
     assertTrue(error is LoginError.Nip55SignerNotInstalled)
@@ -20,7 +20,7 @@ class ErrorTypesTest {
   /** Test that LoginError.UserRejected can be created */
   @Test
   fun `create LoginError UserRejected`() {
-    val error = LoginError.UserRejected
+    val error = LoginError.UserRejected()
 
     assertTrue(error is LoginError)
     assertTrue(error is LoginError.UserRejected)
@@ -29,7 +29,7 @@ class ErrorTypesTest {
   /** Test that LoginError.Timeout can be created */
   @Test
   fun `create LoginError Timeout`() {
-    val error = LoginError.Timeout
+    val error = LoginError.Timeout()
 
     assertTrue(error is LoginError)
     assertTrue(error is LoginError.Timeout)
@@ -62,11 +62,11 @@ class ErrorTypesTest {
   fun `LoginError sealed class allows exhaustive when`() {
     val errors: List<LoginError> =
         listOf(
-            LoginError.Nip55SignerNotInstalled,
-            LoginError.UserRejected,
-            LoginError.Timeout,
+            LoginError.Nip55SignerNotInstalled(),
+            LoginError.UserRejected(),
+            LoginError.Timeout(),
             LoginError.NetworkError("test"),
-            LoginError.InvalidPubkey,
+            LoginError.InvalidPubkey(),
             LoginError.InvalidSignerResponse("test"),
             LoginError.UnknownError(RuntimeException()),
         )
@@ -153,7 +153,7 @@ class ErrorTypesTest {
   /** Test Nip55Error.NotInstalled can be created */
   @Test
   fun `create Nip55Error NotInstalled`() {
-    val error = Nip55Error.NotInstalled
+    val error = Nip55Error.NotInstalled()
 
     assertTrue(error is Nip55Error)
     assertTrue(error is Nip55Error.NotInstalled)
@@ -162,7 +162,7 @@ class ErrorTypesTest {
   /** Test Nip55Error.UserRejected can be created */
   @Test
   fun `create Nip55Error UserRejected`() {
-    val error = Nip55Error.UserRejected
+    val error = Nip55Error.UserRejected()
 
     assertTrue(error is Nip55Error)
     assertTrue(error is Nip55Error.UserRejected)
@@ -171,7 +171,7 @@ class ErrorTypesTest {
   /** Test Nip55Error.Timeout can be created */
   @Test
   fun `create Nip55Error Timeout`() {
-    val error = Nip55Error.Timeout
+    val error = Nip55Error.Timeout()
 
     assertTrue(error is Nip55Error)
     assertTrue(error is Nip55Error.Timeout)
@@ -204,9 +204,9 @@ class ErrorTypesTest {
   fun `Nip55Error sealed class allows exhaustive when`() {
     val errors: List<Nip55Error> =
         listOf(
-            Nip55Error.NotInstalled,
-            Nip55Error.UserRejected,
-            Nip55Error.Timeout,
+            Nip55Error.NotInstalled(),
+            Nip55Error.UserRejected(),
+            Nip55Error.Timeout(),
             Nip55Error.InvalidResponse("test"),
             Nip55Error.IntentResolutionError("test"),
         )

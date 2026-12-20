@@ -8,13 +8,13 @@ package io.github.omochice.pinosu.feature.auth.domain.model.error
  */
 sealed class LoginError : Exception() {
   /** NIP-55 signer app is not installed */
-  data object Nip55SignerNotInstalled : LoginError()
+  class Nip55SignerNotInstalled : LoginError()
 
   /** User rejected login in NIP-55 signer */
-  data object UserRejected : LoginError()
+  class UserRejected : LoginError()
 
   /** Response from NIP-55 signer timed out */
-  data object Timeout : LoginError()
+  class Timeout : LoginError()
 
   /**
    * Network error occurred
@@ -24,7 +24,7 @@ sealed class LoginError : Exception() {
   data class NetworkError(override val message: String) : LoginError()
 
   /** Provided public key (npub) is invalid or unparsable */
-  data object InvalidPubkey : LoginError()
+  class InvalidPubkey : LoginError()
 
   /**
    * NIP-55 signer returned a response the app could not read

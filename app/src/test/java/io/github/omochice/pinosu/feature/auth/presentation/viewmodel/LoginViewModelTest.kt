@@ -256,7 +256,7 @@ class LoginViewModelTest {
   fun `processNip55Response should set NonRetryable error on UserRejected error`() = runTest {
     val mockIntent = mockk<android.content.Intent>(relaxed = true)
     val authRepository = mockk<AuthRepository>()
-    val error = io.github.omochice.pinosu.feature.auth.domain.model.error.LoginError.UserRejected
+    val error = io.github.omochice.pinosu.feature.auth.domain.model.error.LoginError.UserRejected()
     coEvery { authRepository.processNip55Response(any(), any()) } returns Result.failure(error)
     every { authRepository.checkNip55SignerInstalled() } returns true
     coEvery { authRepository.getLoginState() } returns null
@@ -283,7 +283,7 @@ class LoginViewModelTest {
   fun `processNip55Response should set Retryable error on Timeout error`() = runTest {
     val mockIntent = mockk<android.content.Intent>(relaxed = true)
     val authRepository = mockk<AuthRepository>()
-    val error = io.github.omochice.pinosu.feature.auth.domain.model.error.LoginError.Timeout
+    val error = io.github.omochice.pinosu.feature.auth.domain.model.error.LoginError.Timeout()
     coEvery { authRepository.processNip55Response(any(), any()) } returns Result.failure(error)
     every { authRepository.checkNip55SignerInstalled() } returns true
     coEvery { authRepository.getLoginState() } returns null
@@ -428,7 +428,7 @@ class LoginViewModelTest {
 
   @Test
   fun `onReadOnlyLoginSubmit with invalid npub should set error state`() = runTest {
-    coEvery { readOnlyLoginUseCase("invalid") } returns Result.failure(LoginError.InvalidPubkey)
+    coEvery { readOnlyLoginUseCase("invalid") } returns Result.failure(LoginError.InvalidPubkey())
 
     viewModel.onReadOnlyLoginSubmit("invalid")
     advanceUntilIdle()

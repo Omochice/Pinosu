@@ -200,7 +200,7 @@ class PresentationDomainIntegrationTest {
   @Test
   fun `error flow - when user rejected - should show error and allow retry`() = runTest {
     val mockIntent = mockk<android.content.Intent>(relaxed = true)
-    val error = LoginError.UserRejected
+    val error = LoginError.UserRejected()
     coEvery { authRepository.processNip55Response(any(), any()) } returns Result.failure(error)
     every { authRepository.checkNip55SignerInstalled() } returns true
 
@@ -231,7 +231,7 @@ class PresentationDomainIntegrationTest {
   @Test
   fun `error flow - when timeout - should show Retryable error`() = runTest {
     val mockIntent = mockk<android.content.Intent>(relaxed = true)
-    val error = LoginError.Timeout
+    val error = LoginError.Timeout()
     coEvery { authRepository.processNip55Response(any(), any()) } returns Result.failure(error)
 
     viewModel.processNip55Response(-1, mockIntent)

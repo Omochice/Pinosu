@@ -390,7 +390,7 @@ class FeedSubscriptionsViewModelTest {
   fun `a rejected signature is reported and nothing is published`() = runTest {
     coEvery { prepareChange.add(INPUT) } returns readyToSign()
     every { nip55SignerClient.handleSignEventResponse(any(), any()) } returns
-        Result.failure(Nip55Error.UserRejected)
+        Result.failure(Nip55Error.UserRejected())
     val viewModel = createViewModel()
     advanceUntilIdle()
     viewModel.add(INPUT)

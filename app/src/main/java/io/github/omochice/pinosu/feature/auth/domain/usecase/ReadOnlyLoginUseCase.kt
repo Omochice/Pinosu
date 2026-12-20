@@ -31,7 +31,7 @@ class ReadOnlyLoginUseCaseImpl @Inject constructor(private val authRepository: A
     ReadOnlyLoginUseCase {
 
   override suspend fun invoke(npub: String): Result<User> {
-    val pubkey = Pubkey.parse(npub) ?: return Result.failure(LoginError.InvalidPubkey)
+    val pubkey = Pubkey.parse(npub) ?: return Result.failure(LoginError.InvalidPubkey())
     val user = User(pubkey)
 
     return authRepository
