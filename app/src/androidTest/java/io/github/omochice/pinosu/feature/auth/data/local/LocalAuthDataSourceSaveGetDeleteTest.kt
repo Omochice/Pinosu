@@ -10,6 +10,7 @@ import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
 import io.github.omochice.pinosu.feature.auth.domain.model.User
 import java.io.File
 import java.time.Clock
+import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Ignore
@@ -32,7 +33,7 @@ class LocalAuthDataSourceSaveGetDeleteTest {
   @BeforeTest
   fun setup() {
     context = InstrumentationRegistry.getInstrumentation().targetContext
-    testFile = File(context.filesDir, "test_auth_data_${System.currentTimeMillis()}.pb")
+    testFile = File(context.filesDir, "test_auth_data_${UUID.randomUUID()}.pb")
     testDataStore =
         DataStoreFactory.create(serializer = TestAuthDataSerializer(), produceFile = { testFile })
 

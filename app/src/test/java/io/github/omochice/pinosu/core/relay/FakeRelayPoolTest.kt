@@ -187,7 +187,7 @@ class FakeRelayPoolTest {
       NostrEvent(
           id = "test-event-id",
           pubkey = "test-pubkey",
-          createdAt = System.currentTimeMillis() / 1000,
+          createdAt = 1_700_000_000L,
           kind = 1,
           tags = emptyList(),
           content = "Test content",
