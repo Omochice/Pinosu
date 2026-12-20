@@ -8,16 +8,19 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HttpDocumentFetcherTest {
 
   private val http = OkHttpStub()
-  private val fetcher = HttpDocumentFetcher(http.client)
+  private val fetcher = HttpDocumentFetcher(http.client, UnconfinedTestDispatcher())
 
   @Test
   fun `successful response gives the body, the charset, and the requested and final urls`() =

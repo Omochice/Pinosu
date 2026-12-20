@@ -6,12 +6,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HttpsDocumentFetcherTest {
 
   private val http = OkHttpStub()
-  private val fetcher = HttpsDocumentFetcher(HttpDocumentFetcher(http.client))
+  private val fetcher =
+      HttpsDocumentFetcher(HttpDocumentFetcher(http.client, UnconfinedTestDispatcher()))
 
   @Test
   fun `https url is fetched as is`() = runTest {

@@ -12,14 +12,17 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FeedLogoutCleanupTest {
 
   private val server = MockWebServer().apply { start() }
@@ -48,7 +51,9 @@ class FeedLogoutCleanupTest {
         server.enqueue(
             MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body("<rss/>").build()
         )
-        HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build()).fetch(url).getOrThrow()
+        HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build(), UnconfinedTestDispatcher())
+            .fetch(url)
+            .getOrThrow()
         val store = ArticleImageStore(storeFile.open())
         store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 

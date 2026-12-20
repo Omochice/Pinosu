@@ -1,5 +1,7 @@
 package io.github.omochice.pinosu.feature.feed.data.repository
 
+import io.github.omochice.pinosu.core.di.DefaultDispatcher
+import io.github.omochice.pinosu.core.di.IoDispatcher
 import io.github.omochice.pinosu.core.result.andThen
 import io.github.omochice.pinosu.feature.feed.data.discovery.FeedLinkDiscoverer
 import io.github.omochice.pinosu.feature.feed.data.http.FetchedDocument
@@ -12,7 +14,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedResolution
 import io.github.omochice.pinosu.feature.feed.domain.model.error.NoFeedFoundException
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedDiscoveryRepository
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -23,21 +25,25 @@ import okhttp3.OkHttpClient
  *
  * @param okHttpClient Client the pages and feeds are downloaded with
  * @param parser Parser of the downloaded feed documents
+ * @param ioDispatcher Dispatcher the blocking downloads run on
+ * @param defaultDispatcher Dispatcher the downloaded documents are parsed on
  */
 class HttpFeedDiscoveryRepository
 @Inject
 constructor(
     okHttpClient: OkHttpClient,
     private val parser: FeedParser,
+    @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : FeedDiscoveryRepository {
 
-  private val fetcher = HttpsDocumentFetcher(HttpDocumentFetcher(okHttpClient))
+  private val fetcher = HttpsDocumentFetcher(HttpDocumentFetcher(okHttpClient, ioDispatcher))
 
   override suspend fun resolve(input: String): Result<FeedResolution> =
       fetcher.fetch(input).andThen { resolveDocument(it) }
 
   private suspend fun resolveDocument(document: FetchedDocument): Result<FeedResolution> {
-    val parsed = withContext(Dispatchers.Default) { parseDirect(document) }
+    val parsed = withContext(defaultDispatcher) { parseDirect(document) }
     return if (parsed.exceptionOrNull() is UnsupportedFeedFormatException) {
       resolveCandidates(findAdvertisedFeeds(document), document.finalUrl)
     } else {
@@ -65,7 +71,7 @@ constructor(
       }
 
   private suspend fun fetchDirect(feedUrl: String): Result<FeedResolution> =
-      fetcher.fetch(feedUrl).andThen { withContext(Dispatchers.Default) { parseDirect(it) } }
+      fetcher.fetch(feedUrl).andThen { withContext(defaultDispatcher) { parseDirect(it) } }
 
   private fun parseDirect(document: FetchedDocument): Result<FeedResolution> =
       parser.parseFetched(document, document.requestedUrl).map {
@@ -73,7 +79,7 @@ constructor(
       }
 
   private suspend fun discover(document: FetchedDocument): List<FeedCandidate> =
-      withContext(Dispatchers.Default) {
+      withContext(defaultDispatcher) {
         document.openBody().use {
           FeedLinkDiscoverer.discover(it, document.charset, document.finalUrl)
         }

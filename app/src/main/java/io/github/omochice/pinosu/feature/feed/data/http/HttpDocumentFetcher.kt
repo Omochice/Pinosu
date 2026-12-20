@@ -1,7 +1,7 @@
 package io.github.omochice.pinosu.feature.feed.data.http
 
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient
@@ -9,8 +9,16 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
 
-/** Downloads a document with a GET request, refusing error statuses and oversized bodies */
-class HttpDocumentFetcher(private val okHttpClient: OkHttpClient) : DocumentFetcher {
+/**
+ * Downloads a document with a GET request, refusing error statuses and oversized bodies
+ *
+ * @param okHttpClient Client the document is downloaded with
+ * @param ioDispatcher Dispatcher the blocking download runs on
+ */
+class HttpDocumentFetcher(
+    private val okHttpClient: OkHttpClient,
+    private val ioDispatcher: CoroutineDispatcher,
+) : DocumentFetcher {
 
   /**
    * Download the document at [url]
@@ -23,7 +31,7 @@ class HttpDocumentFetcher(private val okHttpClient: OkHttpClient) : DocumentFetc
    *   when the transfer fails
    */
   override suspend fun fetch(url: String, cacheControl: CacheControl?): Result<FetchedDocument> =
-      withContext(Dispatchers.IO) {
+      withContext(ioDispatcher) {
         try {
           val request = request(url, cacheControl)
           okHttpClient.newCall(request).execute().use { read(request.url.toString(), it) }
