@@ -28,34 +28,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.omochice.pinosu.core.model.Pubkey
 import io.github.omochice.pinosu.core.navigation.Bookmark
-import io.github.omochice.pinosu.core.navigation.BookmarkDetail
 import io.github.omochice.pinosu.core.navigation.Feed
 import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.Route
-import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
-import io.github.omochice.pinosu.core.navigation.defaultExitTransition
-import io.github.omochice.pinosu.core.navigation.defaultPopEnterTransition
-import io.github.omochice.pinosu.core.navigation.defaultPopExitTransition
 import io.github.omochice.pinosu.core.navigation.navigateFromDrawer
 import io.github.omochice.pinosu.core.nip.nip55.Nip55SignerClient
 import io.github.omochice.pinosu.feature.appinfo.presentation.appInfoDestination
 import io.github.omochice.pinosu.feature.auth.presentation.loginDestination
 import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.LoginViewModel
 import io.github.omochice.pinosu.feature.bookmark.presentation.bookmarkDestination
-import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkDetailScreen
-import io.github.omochice.pinosu.feature.comment.presentation.ui.BookmarkInfo
-import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.BookmarkDetailViewModel
+import io.github.omochice.pinosu.feature.comment.presentation.bookmarkDetailDestination
 import io.github.omochice.pinosu.feature.feed.presentation.feedDestinations
 import io.github.omochice.pinosu.feature.license.presentation.licenseDestination
 import io.github.omochice.pinosu.feature.main.presentation.mainDestination
@@ -322,96 +311,11 @@ fun PinosuApp(
           userPubkey = { mainUiState.userPubkey },
       )
 
-      composable<BookmarkDetail>(
-          enterTransition = { defaultEnterTransition },
-          exitTransition = { defaultExitTransition },
-          popEnterTransition = { defaultPopEnterTransition },
-          popExitTransition = { defaultPopExitTransition },
-      ) { backStackEntry ->
-        val route = backStackEntry.toRoute<BookmarkDetail>()
-        val detailViewModel: BookmarkDetailViewModel = hiltViewModel()
-        val detailUiState by detailViewModel.uiState.collectAsStateWithLifecycle()
-
-        val signCommentLauncher =
-            rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.StartActivityForResult()
-            ) { result ->
-              detailViewModel.processSignedComment(result.resultCode, result.data)
-            }
-
-        LaunchedEffect(mainUiState.userPubkey) {
-          mainUiState.userPubkey
-              ?: navController.navigate(Login) {
-                popUpTo<BookmarkDetail> { inclusive = true }
-              }
-        }
-
-        val loadComments = {
-          detailViewModel.loadComments(
-              rootPubkey = route.authorPubkey,
-              identifier = route.identifier,
-              rootEventId = route.eventId,
-              authorContent = route.content,
-              authorCreatedAt = route.createdAt,
-          )
-        }
-
-        LaunchedEffect(route) { loadComments() }
-
-        LaunchedEffect(detailUiState.postSuccess) {
-          if (detailUiState.postSuccess) {
-            detailViewModel.resetPostSuccess()
-            loadComments()
-          }
-        }
-
-        BookmarkDetailScreen(
-            uiState = detailUiState,
-            bookmarkInfo =
-                BookmarkInfo(
-                    title = route.title,
-                    urls = route.urls,
-                    createdAt = route.createdAt,
-                    imageUrl = route.imageUrl,
-                    authorPubkey = route.authorPubkey,
-                ),
-            onCommentInputChange = { detailViewModel.updateCommentInput(it) },
-            onPostComment = {
-              detailViewModel.prepareSignCommentIntent(
-                  rootPubkey = route.authorPubkey,
-                  identifier = route.identifier,
-                  rootEventId = route.eventId,
-              ) { intent ->
-                intent?.let { signCommentLauncher.launch(it) }
-              }
-            },
-            onNavigateBack = { navController.navigateUp() },
-            onDismissError = { detailViewModel.dismissError() },
-            onOpenUrlFailed = { detailViewModel.onOpenUrlFailed() },
-            isReadOnly = mainUiState.isReadOnly,
-            onEditBookmark =
-                remember(mainUiState.isReadOnly, mainUiState.userPubkey, route) {
-                  if (
-                      !mainUiState.isReadOnly &&
-                          route.authorPubkey ==
-                              mainUiState.userPubkey?.let { Pubkey.parse(it)?.hex }
-                  ) {
-                    {
-                      navController.navigate(
-                          PostBookmark(
-                              editUrl = route.identifier,
-                              editTitle = route.title,
-                              editCategories = route.categories,
-                              editComment = route.content,
-                          )
-                      )
-                    }
-                  } else {
-                    null
-                  }
-                },
-        )
-      }
+      bookmarkDetailDestination(
+          navController = navController,
+          userPubkey = { mainUiState.userPubkey },
+          isReadOnly = { mainUiState.isReadOnly },
+      )
 
       licenseDestination(navController)
 
