@@ -7,7 +7,6 @@
     <ID>BooleanPropertyNaming:FeedUiState.kt:FeedUiState$val showsReadItems: Boolean = false</ID>
     <ID>BooleanPropertyNaming:NostrRelayMessage.kt:NostrRelayMessage.Ok$val accepted: Boolean</ID>
     <ID>BooleanPropertyNaming:NostrRelayMessage.kt:NostrRelayMessageSerializer$val accepted = (array[2] as? JsonPrimitive)?.booleanOrNull ?: throw SerializationException("OK accepted flag must be a boolean")</ID>
-    <ID>BooleanPropertyNaming:PostBookmarkUiState.kt:PostBookmarkUiState$val postSuccess: Boolean = false</ID>
     <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val read: Boolean = true</ID>
     <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val write: Boolean = true</ID>
     <ID>BooleanPropertyNaming:SettingsUiState.kt:SettingsUiState$val clientTagEnabled: Boolean = true</ID>

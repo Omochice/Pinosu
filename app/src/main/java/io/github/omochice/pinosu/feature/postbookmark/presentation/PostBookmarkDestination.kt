@@ -71,8 +71,8 @@ private fun PostBookmarkDestination(
     }
   }
 
-  LaunchedEffect(postBookmarkUiState.postSuccess) {
-    if (postBookmarkUiState.postSuccess) {
+  LaunchedEffect(postBookmarkUiState.isPosted) {
+    if (postBookmarkUiState.isPosted) {
       navController.navigateUp()
     }
   }

@@ -219,7 +219,7 @@ constructor(
     postBookmarkUseCase
         .publishSignedEvent(signedEventJson)
         .onSuccess {
-          _uiState.update { state -> state.copy(isSubmitting = false, postSuccess = true) }
+          _uiState.update { state -> state.copy(isSubmitting = false, isPosted = true) }
         }
         .onFailure { error ->
           _uiState.update {
