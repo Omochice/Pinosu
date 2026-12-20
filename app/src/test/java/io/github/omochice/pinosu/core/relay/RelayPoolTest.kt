@@ -206,7 +206,7 @@ class RelayPoolTest {
 
             if (currentListener != null && msg.startsWith("[\"EVENT\"")) {
               val jsonArray = Json.parseToJsonElement(msg).jsonArray
-              val eventId = jsonArray[1].jsonObject["id"]?.jsonPrimitive?.content ?: ""
+              val eventId = jsonArray[1].jsonObject["id"]?.jsonPrimitive?.content.orEmpty()
 
               executor.execute {
                 try {
@@ -225,7 +225,7 @@ class RelayPoolTest {
           {
             closed.set(true)
             val code = firstArg<Int>()
-            val reason = secondArg<String?>() ?: ""
+            val reason = secondArg<String?>().orEmpty()
             val currentListener = wsListener
             if (currentListener != null) {
               executor.execute {

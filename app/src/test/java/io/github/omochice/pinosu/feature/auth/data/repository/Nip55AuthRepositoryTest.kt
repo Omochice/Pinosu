@@ -181,7 +181,7 @@ class Nip55AuthRepositoryTest {
     assertTrue(result.isSuccess, "Should return success")
     val user = result.getOrNull()
     assertNotNull(user, "User should not be null")
-    assertEquals(pubkey, user?.pubkey?.npub, "Pubkey should match")
+    assertEquals(pubkey, user.pubkey.npub, "Pubkey should match")
     coVerify { localAuthDataSource.saveUser(any(), any()) }
   }
 

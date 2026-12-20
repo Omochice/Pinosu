@@ -138,7 +138,7 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
     val accepted =
         (array[2] as? JsonPrimitive)?.booleanOrNull
             ?: throw SerializationException("OK accepted flag must be a boolean")
-    val message = if (array.size > 3) (array[3] as? JsonPrimitive)?.contentOrNull ?: "" else ""
+    val message = if (array.size > 3) (array[3] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
     return NostrRelayMessage.Ok(eventId, accepted, message)
   }
 
@@ -159,7 +159,7 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
     val subscriptionId =
         array[1].jsonPrimitive.contentOrNull
             ?: throw SerializationException(ERROR_SUBSCRIPTION_ID_NOT_STRING)
-    val message = if (array.size > 2) array[2].jsonPrimitive.contentOrNull ?: "" else ""
+    val message = if (array.size > 2) array[2].jsonPrimitive.contentOrNull.orEmpty() else ""
     return NostrRelayMessage.Closed(subscriptionId, message)
   }
 }

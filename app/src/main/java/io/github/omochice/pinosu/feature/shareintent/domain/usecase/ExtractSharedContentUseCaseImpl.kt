@@ -22,7 +22,7 @@ class ExtractSharedContentUseCaseImpl @Inject constructor() : ExtractSharedConte
     if (intent.action != Intent.ACTION_SEND) return null
     if (
         !ClipDescription.compareMimeTypes(
-            intent.type?.substringBefore(';')?.trim() ?: "",
+            intent.type?.substringBefore(';')?.trim().orEmpty(),
             "text/plain",
         )
     ) {

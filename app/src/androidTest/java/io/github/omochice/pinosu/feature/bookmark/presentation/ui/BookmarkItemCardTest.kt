@@ -37,7 +37,7 @@ class BookmarkItemCardTest {
                   content = "hello",
                   author = "def",
                   createdAt = 1000L,
-                  tags = dTag?.let { listOf(listOf(NipB0.Tag.IDENTIFIER, it)) } ?: emptyList(),
+                  tags = dTag?.let { listOf(listOf(NipB0.Tag.IDENTIFIER, it)) }.orEmpty(),
               ),
       )
 

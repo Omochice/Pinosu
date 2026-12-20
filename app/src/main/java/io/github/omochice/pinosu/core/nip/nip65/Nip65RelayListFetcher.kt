@@ -88,7 +88,7 @@ constructor(
         resultChannel.close()
       }
 
-      val result = resultChannel.receiveCatching().getOrNull() ?: emptyList()
+      val result = resultChannel.receiveCatching().getOrNull().orEmpty()
       jobs.forEach { it.cancel() }
       result
     }

@@ -22,8 +22,6 @@
     <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val write: Boolean = true</ID>
     <ID>BooleanPropertyNaming:SettingsUiState.kt:SettingsUiState$val clientTagEnabled: Boolean = true</ID>
     <ID>BooleanPropertyNaming:Theme.kt:val darkTheme = when (themeMode) { ThemeMode.System -&gt; isSystemInDarkTheme() ThemeMode.Light -&gt; false ThemeMode.Dark -&gt; true }</ID>
-    <ID>CanBeNonNullable:FeedScreen.kt:pagerState: PagerState?</ID>
-    <ID>CanBeNonNullable:LoginViewModel.kt:LoginViewModel$user: User?</ID>
     <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$ </ID>
     <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$val</ID>
     <ID>ClassSignature:CachedRelayListProvider.kt:CachedRelayListProvider$)</ID>
@@ -167,7 +165,7 @@
     <ID>MultilineLambdaItParameter:BookmarkDetailViewModel.kt:BookmarkDetailViewModel${ it.copy( isSubmitting = false, error = error.message?.let { msg -&gt; UiText.DynamicString(msg) } ?: UiText.StringResource(R.string.error_comment_create_failed), ) }</ID>
     <ID>MultilineLambdaItParameter:BookmarkViewModel.kt:BookmarkViewModel${ it.copy( isLoading = false, isLoaded = true, items = emptyList(), error = "Not logged in", ) }</ID>
     <ID>MultilineLambdaItParameter:BookmarkViewModel.kt:BookmarkViewModel${ it.copy( isLoading = false, isLoadingMore = false, isLoaded = true, error = e.message ?: "Failed to load bookmarks", ) }</ID>
-    <ID>MultilineLambdaItParameter:BookmarkViewModel.kt:BookmarkViewModel${ it.copy( isLoading = false, isLoadingMore = false, isLoaded = true, items = bookmarkList?.items ?: emptyList(), hasMoreItems = bookmarkList?.hasMore ?: false, error = null, ) }</ID>
+    <ID>MultilineLambdaItParameter:BookmarkViewModel.kt:BookmarkViewModel${ it.copy( isLoading = false, isLoadingMore = false, isLoaded = true, items = bookmarkList?.items.orEmpty(), hasMoreItems = bookmarkList?.hasMore ?: false, error = null, ) }</ID>
     <ID>MultilineLambdaItParameter:FeedReadActions.kt:FeedReadActions${ if (it.showsReadItems == shows) { it } else { it.copy(showsReadItems = shows, hiddenItems = it.readItems) } }</ID>
     <ID>MultilineLambdaItParameter:FeedReadActions.kt:FeedReadActions${ it.copy( readItems = it.readItems + item.key, undoableRead = it.undoableRead - item.key, ) }</ID>
     <ID>MultilineLambdaItParameter:FeedReadActions.kt:FeedReadActions${ it.copy( readItems = it.readItems + item.key, undoableRead = setOf(item.key), ) }</ID>
@@ -195,7 +193,6 @@
     <ID>NoNameShadowing:BookmarkViewModel.kt:BookmarkViewModel${ it.copy(isLoadingMore = false) }</ID>
     <ID>NoNameShadowing:Nip55LogoutUseCase.kt:Nip55LogoutUseCase${ it.cleanUp() }</ID>
     <ID>NoNameShadowing:PostBookmarkViewModel.kt:PostBookmarkViewModel${ it.copy(isSubmitting = false, postSuccess = true) }</ID>
-    <ID>NullableBooleanCheck:MainActivity.kt:currentDestination?.hasRoute&lt;Login&gt;() ?: false</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>
@@ -213,20 +210,8 @@
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip78.kt:Nip78$30078</ID>
     <ID>UnderscoresInNumericLiterals:NipB0.kt:NipB0$39701</ID>
-    <ID>UnnecessaryLet:AtomReader.kt:AtomReader$let(LanguageTag::normalize)</ID>
-    <ID>UnsafeCallOnNullableType:Nip55AuthRepository.kt:Nip55AuthRepository$nip55Result.getOrNull()!!</ID>
     <ID>UnusedImport:BookmarkDetailScreen.kt:import kotlinx.serialization.encodeToString</ID>
     <ID>UnusedImport:Nip01ProfileFetcher.kt:import kotlinx.serialization.encodeToString</ID>
     <ID>UnusedImport:RelayCommentRepository.kt:import kotlinx.serialization.encodeToString</ID>
-    <ID>UseIfEmptyOrIfBlank:RelayBookmarkRepository.kt:RelayBookmarkRepository$isNotEmpty</ID>
-    <ID>UseOrEmpty:BookmarkViewModel.kt:BookmarkViewModel$bookmarkList?.items ?: emptyList()</ID>
-    <ID>UseOrEmpty:ExtractSharedContentUseCaseImpl.kt:ExtractSharedContentUseCaseImpl$intent.type?.substringBefore(';')?.trim() ?: ""</ID>
-    <ID>UseOrEmpty:FetchRelayListUseCase.kt:FetchRelayListUseCaseImpl$fetchResult.getOrNull() ?: emptyList()</ID>
-    <ID>UseOrEmpty:Nip65RelayListFetcher.kt:Nip65RelayListFetcherImpl$resultChannel.receiveCatching().getOrNull() ?: emptyList()</ID>
-    <ID>UseOrEmpty:NostrRelayMessage.kt:NostrRelayMessageSerializer$(array[3] as? JsonPrimitive)?.contentOrNull ?: ""</ID>
-    <ID>UseOrEmpty:NostrRelayMessage.kt:NostrRelayMessageSerializer$array[2].jsonPrimitive.contentOrNull ?: ""</ID>
-    <ID>UseOrEmpty:RelayBookmarkRepository.kt:RelayBookmarkRepository$hexPubkey?.let { ""","authors":["$it"]""" } ?: ""</ID>
-    <ID>UseOrEmpty:RelayBookmarkRepository.kt:RelayBookmarkRepository$until?.let { ""","until":$it""" } ?: ""</ID>
-    <ID>UseOrEmpty:RelayPool.kt:RelayPoolImpl$Json.parseToJsonElement(signedEventJson).jsonObject["id"]?.jsonPrimitive?.content ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

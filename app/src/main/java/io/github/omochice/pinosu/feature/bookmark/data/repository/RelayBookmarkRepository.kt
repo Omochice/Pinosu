@@ -64,10 +64,10 @@ constructor(
       if (authorPubkey != null && hexPubkey == null) {
         return Result.failure(IllegalArgumentException("Invalid npub format"))
       }
-      val authorsClause = hexPubkey?.let { ""","authors":["$it"]""" } ?: ""
+      val authorsClause = hexPubkey?.let { ""","authors":["$it"]""" }.orEmpty()
 
       val relays = relayListProvider.getRelays()
-      val untilClause = until?.let { ""","until":$it""" } ?: ""
+      val untilClause = until?.let { ""","until":$it""" }.orEmpty()
       val filter =
           """{"kinds":[${NipB0.KIND_BOOKMARK_LIST}],"limit":$PAGE_SIZE$authorsClause$untilClause}"""
       val events =
@@ -83,8 +83,7 @@ constructor(
         }
 
         val itemsWithEvents = allItems.sortedByDescending { it.event?.createdAt ?: 0L }
-        val encryptedContent =
-            if (mostRecentEvent.content.isNotEmpty()) mostRecentEvent.content else null
+        val encryptedContent = mostRecentEvent.content.ifEmpty { null }
 
         Result.success(
             BookmarkList(

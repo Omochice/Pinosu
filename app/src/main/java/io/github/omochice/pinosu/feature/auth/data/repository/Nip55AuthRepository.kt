@@ -83,7 +83,7 @@ constructor(
     val nip55Result = nip55SignerClient.handleNip55Response(resultCode, data)
 
     return if (nip55Result.isSuccess) {
-      val nip55Response = nip55Result.getOrNull()!!
+      val nip55Response = nip55Result.getOrThrow()
       val pubkey =
           Pubkey.parse(nip55Response.pubkey)
               ?: return Result.failure(

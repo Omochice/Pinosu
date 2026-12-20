@@ -1143,12 +1143,12 @@ class FeedScreenTest {
   fun `the actions of a read card are drawn as strongly as when it was unread`() {
     var uiState by mutableStateOf(loaded(item))
     composeTestRule.setContent { FeedScreen(uiState = uiState, onRefresh = {}) }
-    val unread = onBookmarkAction().captureToImage().toPixelMap().let(::contrastOf)
+    val unread = contrastOf(onBookmarkAction().captureToImage().toPixelMap())
 
     uiState = uiState.copy(readItems = setOf(item.key))
     composeTestRule.waitForIdle()
 
-    assertEquals(unread, onBookmarkAction().captureToImage().toPixelMap().let(::contrastOf))
+    assertEquals(unread, contrastOf(onBookmarkAction().captureToImage().toPixelMap()))
   }
 
   @Test
