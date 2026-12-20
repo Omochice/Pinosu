@@ -4,26 +4,6 @@
   <CurrentIssues>
     <ID>AbstractClassCanBeInterface:AuthEvent.kt:AuthEvent$AuthEvent</ID>
     <ID>AbstractClassCanBeInterface:NostrRelayMessage.kt:NostrRelayMessage$NostrRelayMessage</ID>
-    <ID>BlankLineBetweenWhenConditions:BookmarkScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedContent.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedItemList.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedItemReaderScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedParser.kt:JsoupFeedParser$ </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedSubscriptionsDialogs.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedSubscriptionsScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedSubscriptionsViewModel.kt:FeedSubscriptionsViewModel$ </ID>
-    <ID>BlankLineBetweenWhenConditions:HtmlBlock.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:HtmlText.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:LoadedSubscriptionList.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:LoginScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:LoginViewModel.kt:LoginViewModel$ </ID>
-    <ID>BlankLineBetweenWhenConditions:MarkFeedReadMessage.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:PrepareFeedSubscriptionChangeUseCaseImpl.kt:PrepareFeedSubscriptionChangeUseCaseImpl$ </ID>
-    <ID>BlankLineBetweenWhenConditions:RelayBookmarkRepository.kt:RelayBookmarkRepository$ </ID>
-    <ID>BlankLineBetweenWhenConditions:RelayFeedSubscriptionRepository.kt:RelayFeedSubscriptionRepository$ </ID>
-    <ID>BlankLineBetweenWhenConditions:RelayPool.kt:RelayPoolImpl.QueryListener$ </ID>
-    <ID>BlankLineBetweenWhenConditions:Theme.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$ </ID>
     <ID>BooleanPropertyNaming:BookmarkDetailUiState.kt:BookmarkDetailUiState$val postSuccess: Boolean = false</ID>
     <ID>BooleanPropertyNaming:BookmarkItemCard.kt:var showMenu by remember { mutableStateOf(false) }</ID>
     <ID>BooleanPropertyNaming:CommentCard.kt:var showMenu by remember { mutableStateOf(false) }</ID>
@@ -216,18 +196,6 @@
     <ID>NoNameShadowing:Nip55LogoutUseCase.kt:Nip55LogoutUseCase${ it.cleanUp() }</ID>
     <ID>NoNameShadowing:PostBookmarkViewModel.kt:PostBookmarkViewModel${ it.copy(isSubmitting = false, postSuccess = true) }</ID>
     <ID>NullableBooleanCheck:MainActivity.kt:currentDestination?.hasRoute&lt;Login&gt;() ?: false</ID>
-    <ID>NullableToStringCall:FetchRelayListUseCase.kt:FetchRelayListUseCaseImpl$${e.message}</ID>
-    <ID>NullableToStringCall:LocalAuthDataSource.kt:LocalAuthDataSource$${e.message}</ID>
-    <ID>NullableToStringCall:LoginViewModel.kt:LoginViewModel$${relayResult.exceptionOrNull()?.message}</ID>
-    <ID>NullableToStringCall:Nip55SignerClient.kt:Nip55SignerClient$$signedEventJson</ID>
-    <ID>NullableToStringCall:Nip55SignerClient.kt:Nip55SignerClient$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.&lt;no name provided&gt;$${t.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.QueryListener$${e.message}</ID>
-    <ID>NullableToStringCall:RelayPool.kt:RelayPoolImpl.QueryListener$${t.message}</ID>
-    <ID>NullableToStringCall:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$$contentType</ID>
-    <ID>NullableToStringCall:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$${e.message}</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>
@@ -235,23 +203,6 @@
     <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$NotInstalled : Nip55Error</ID>
     <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$Timeout : Nip55Error</ID>
     <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$UserRejected : Nip55Error</ID>
-    <ID>ReplaceSafeCallChainWithRun:ExtractSharedContentUseCaseImpl.kt:ExtractSharedContentUseCaseImpl$intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()</ID>
-    <ID>ReplaceSafeCallChainWithRun:ExtractSharedContentUseCaseImpl.kt:ExtractSharedContentUseCaseImpl$intent.type?.substringBefore(';')?.trim()</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedDestinations.kt:timelineEntry()?.savedStateHandle?.set(key, true)</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedElements.kt:firstChildNamed(name) ?.let { Jsoup.parse(it.htmlSource()).text() } ?.takeIf { it.isNotEmpty() }</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedElements.kt:firstChildNamed(name)?.text()?.takeIf { it.isNotEmpty() }</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedSubscription.kt:FeedSubscription.Companion$name?.trim()?.ifEmpty { null }</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedUiState.kt:FeedUiState$(contentIn(category) as? Content.Loaded) ?.items ?.map(FeedItem::key) ?.filterNot { it in readItems } ?.toSet()</ID>
-    <ID>ReplaceSafeCallChainWithRun:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$url.toHttpUrlOrNull()?.resolve("/")?.toString()?.takeIf { it != url }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LanguageTag.kt:LanguageTag$declared?.trim()?.replace('_', '-')?.takeIf { it.isNotEmpty() }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LoginViewModel.kt:LoginViewModel$user?.pubkey?.let { pubkey -&gt; val relayResult = fetchRelayListUseCase(pubkey.npub) if (relayResult.isFailure) { Log.w(TAG, "Failed to fetch NIP-65 relay list: ${relayResult.exceptionOrNull()?.message}") } }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LoginViewModel.kt:LoginViewModel$user?.pubkey?.npub</ID>
-    <ID>ReplaceSafeCallChainWithRun:MarkFeedReadMessage.kt:(outcome as? MarkFeedReadOutcome.Marked)?.items?.takeIf { it.isNotEmpty() }</ID>
-    <ID>ReplaceSafeCallChainWithRun:PagerSyncedTabIndicator.kt:coordinates?.positionInParent()?.x?.roundToInt()</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayPool.kt:RelayPoolImpl$Json.parseToJsonElement(signedEventJson).jsonObject["id"]?.jsonPrimitive?.content</ID>
-    <ID>ReplaceSafeCallChainWithRun:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { it.isNotBlank() }</ID>
-    <ID>ReplaceSafeCallChainWithRun:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$doc.selectFirst("meta[property=og:title]")?.attr("content")?.takeIf { it.isNotBlank() }</ID>
-    <ID>ReplaceSafeCallChainWithRun:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$doc.selectFirst("title")?.text()?.takeIf { it.isNotBlank() }</ID>
     <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { Log.w(TAG, "Failed to read login mode: ${e.message}") LoginMode.Nip55Signer }</ID>
     <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { Log.w(TAG, "Failed to read relay list: ${e.message}") null }</ID>
     <ID>SuspendFunSwallowedCancellation:LocalAuthDataSource.kt:LocalAuthDataSource$catch (e: IllegalStateException) { Log.w(TAG, "Failed to read user data: ${e.message}") null }</ID>

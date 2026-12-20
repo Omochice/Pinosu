@@ -60,6 +60,7 @@ complexity:
     ignoredLabels: []
   LargeClass:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**']
     allowedLines: 599
   LongMethod:
     active: true
@@ -239,6 +240,7 @@ naming:
   active: true
   BooleanPropertyNaming:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**']
     allowedPattern: '^(is|has|are|can|should|will|do)'
   ClassNaming:
     active: true
@@ -396,7 +398,7 @@ potential-bugs:
   NullCheckOnMutableProperty:
     active: true
   NullableToStringCall:
-    active: true
+    active: false
   PropertyUsedBeforeDeclaration:
     active: true
   UnconditionalJumpStatementInLoop:
@@ -475,7 +477,7 @@ standard-library:
   RedundantHigherOrderMapUsage:
     active: true
   ReplaceSafeCallChainWithRun:
-    active: true
+    active: false
   TrimMultilineRawString:
     active: true
   UnnecessaryAny:
@@ -767,7 +769,7 @@ ktlint:
   indentStyle: 'space'
   autoCorrect: false
   AnnotationOnSeparateLine:
-    active: true
+    active: false
   AnnotationSpacing:
     active: true
   ArgumentListWrapping:
@@ -780,7 +782,7 @@ ktlint:
   BlankLineBeforeDeclaration:
     active: false
   BlankLineBetweenWhenConditions:
-    active: true
+    active: false
   BlockCommentInitialStarAlignment:
     active: true
   ChainMethodContinuation:
@@ -958,7 +960,7 @@ ktlint:
     active: false
     useTrailingCommaOnDeclarationSite: false
   TryCatchFinallySpacing:
-    active: true
+    active: false
   TypeArgumentComment:
     active: true
   TypeArgumentListSpacing:

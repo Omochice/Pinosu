@@ -2,26 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>BlankLineBetweenWhenConditions:BookmarkScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedContent.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedItemList.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedItemReaderScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedParser.kt:JsoupFeedParser$ </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedSubscriptionsDialogs.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedSubscriptionsScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:FeedSubscriptionsViewModel.kt:FeedSubscriptionsViewModel$ </ID>
-    <ID>BlankLineBetweenWhenConditions:HtmlBlock.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:HtmlText.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:LoadedSubscriptionList.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:LoginScreen.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:LoginViewModel.kt:LoginViewModel$ </ID>
-    <ID>BlankLineBetweenWhenConditions:MarkFeedReadMessage.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:PrepareFeedSubscriptionChangeUseCaseImpl.kt:PrepareFeedSubscriptionChangeUseCaseImpl$ </ID>
-    <ID>BlankLineBetweenWhenConditions:RelayBookmarkRepository.kt:RelayBookmarkRepository$ </ID>
-    <ID>BlankLineBetweenWhenConditions:RelayFeedSubscriptionRepository.kt:RelayFeedSubscriptionRepository$ </ID>
-    <ID>BlankLineBetweenWhenConditions:RelayPool.kt:RelayPoolImpl.QueryListener$ </ID>
-    <ID>BlankLineBetweenWhenConditions:Theme.kt: </ID>
-    <ID>BlankLineBetweenWhenConditions:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$ </ID>
     <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$ </ID>
     <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$val</ID>
     <ID>ClassSignature:CachedRelayListProvider.kt:CachedRelayListProvider$)</ID>
@@ -145,7 +125,6 @@
     <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
-    <ID>TryCatchFinallySpacing:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$}</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>

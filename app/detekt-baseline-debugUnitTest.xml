@@ -2,24 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>BooleanPropertyNaming:AndThenTest.kt:AndThenTest$var called = false</ID>
-    <ID>BooleanPropertyNaming:FakeReadItemRepository.kt:FakeReadItemRepository$/** Whether [forgetDeparted] forgets at once every read item its timeline does not hold */ var forgetsAbsentItems = false</ID>
-    <ID>BooleanPropertyNaming:FakeReadItemRepository.kt:FakeReadItemRepository$/** Whether [markRead] and [markUnread] store nothing and report that, as a full device does */ var failsToStore = false</ID>
-    <ID>BooleanPropertyNaming:FeedSubscriptionsViewModelTest.kt:FeedSubscriptionsViewModelTest$var stopped = false</ID>
-    <ID>BooleanPropertyNaming:LocalSettingsDataSourceTest.kt:LocalSettingsDataSourceTest$val result = dataSource.getClientTagEnabled()</ID>
-    <ID>BooleanPropertyNaming:LoginUseCaseTest.kt:LoginUseCaseTest$val result = loginUseCase.checkNip55SignerInstalled()</ID>
-    <ID>BooleanPropertyNaming:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$val result = authRepository.checkNip55SignerInstalled()</ID>
-    <ID>BooleanPropertyNaming:Nip55SignerClientTest.kt:Nip55SignerClientTest$val result = nip55SignerClient.checkNip55SignerInstalled()</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat("")</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(TEST_VALID_NPUB)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(hexPubkey)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(nprofile)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(nsec)</ID>
-    <ID>BooleanPropertyNaming:PubkeyTest.kt:PubkeyTest$val result = Pubkey.isValidFormat(uppercaseNpub)</ID>
-    <ID>BooleanPropertyNaming:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$private val accepted: Boolean</ID>
-    <ID>BooleanPropertyNaming:ScriptedRelayWebSocket.kt:ScriptedRelayWebSocket$private val closeAfterScript: Boolean = false</ID>
-    <ID>BooleanPropertyNaming:WebLinkTest.kt:WebLinkTest$val result = openWebLink(RecordingUriHandler(opened), "https://example.com/a")</ID>
-    <ID>BooleanPropertyNaming:WebLinkTest.kt:WebLinkTest$val result = openWebLink(RecordingUriHandler(opened), "intent://scan/#Intent;end")</ID>
     <ID>FunctionExpressionBody:FakeRelayPoolTest.kt:FakeRelayPoolTest${</ID>
     <ID>FunctionExpressionBody:Nip65EventParserTest.kt:Nip65EventParserTest${</ID>
     <ID>FunctionExpressionBody:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest${</ID>
@@ -67,33 +49,9 @@
     <ID>NamedArguments:RelayBookmarkRepositoryTest.kt:RelayBookmarkRepositoryTest$RelayBookmarkRepository( relayPool, relayListProvider, urlMetadataFetcher, clientTagRepository, Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC), )</ID>
     <ID>NamedArguments:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$RelayCommentRepository( relayPool, relayListProvider, clientTagRepository, Clock.fixed(Instant.ofEpochSecond(NOW), ZoneOffset.UTC), )</ID>
     <ID>NamedArguments:SingleFeedTimelineViewModelTest.kt:SingleFeedTimelineViewModelTest$SingleFeedTimelineViewModel( SingleFeedTimeline(feedUrl = FEED_URL), loadFeedItems, loadedItems, ReadItemStores(readItems, readItemVisibility), observeDisplayMode, observeFeedTitles, )</ID>
-    <ID>NullableToStringCall:Nip19EventEncoderTest.kt:Nip19EventEncoderTest$$result</ID>
-    <ID>NullableToStringCall:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$$exception</ID>
-    <ID>NullableToStringCall:Nip55SignerClientTest.kt:Nip55SignerClientTest$error.toString()</ID>
-    <ID>ReplaceSafeCallChainWithRun:FeedSubscriptionListCodecTest.kt:FeedSubscriptionListCodecTest$codec.decode(event, AUTHOR)?.feeds?.map { it.url }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LoadFeedTimelineUseCaseTest.kt:LoadFeedTimelineUseCaseTest$result.getOrNull()?.items?.map { it.feedCategory }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LoadFeedTimelineUseCaseTest.kt:LoadFeedTimelineUseCaseTest$result.getOrNull()?.items?.map { it.id to it.feedCategory }</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)?.read</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)?.url</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(0)?.write</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)?.read</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)?.url</ID>
-    <ID>ReplaceSafeCallChainWithRun:LocalAuthDataSourceTest.kt:LocalAuthDataSourceTest$result?.get(1)?.write</ID>
-    <ID>ReplaceSafeCallChainWithRun:Nip55AuthRepositoryTest.kt:Nip55AuthRepositoryTest$user?.pubkey?.npub</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["A"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["E"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["K"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["P"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["a"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["e"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["k"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayCommentRepositoryTest.kt:RelayCommentRepositoryTest$tagMap["p"]?.first()?.get(1)</ID>
-    <ID>ReplaceSafeCallChainWithRun:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$jsonArray[1].jsonObject["id"]?.jsonPrimitive?.content</ID>
-    <ID>ReplaceSafeCallChainWithRun:ScriptedRelayWebSocket.kt:ScriptedRelayWebSocket$regex.find(reqMessage)?.groupValues?.get(1)</ID>
     <ID>StringShouldBeRawString:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$"\"authors\":[\"$hexPubkey\"]"</ID>
     <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
     <ID>SuspendFunWithCoroutineScopeReceiver:FeedViewModelReadElsewhereTest.kt:FeedViewModelReadElsewhereTest$suspend</ID>
-    <ID>TryCatchFinallySpacing:RelayPoolTest.kt:RelayPoolTest.MockPublishWebSocketState$}</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:PostBookmarkUseCaseTest.kt:PostBookmarkUseCaseTest$39701</ID>
