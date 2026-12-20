@@ -12,7 +12,10 @@ internal fun trimmedUrlRange(text: String, range: IntRange): IntRange =
 
 private fun trailingTrimmedEnd(text: String, range: IntRange): Int {
   var end = range.last
-  while (end > range.first && shouldDropTrailing(text[end], text, range.first, end)) {
+  while (
+      end > range.first &&
+          shouldDropTrailing(c = text[end], text = text, start = range.first, end = end)
+  ) {
     end--
   }
   return end

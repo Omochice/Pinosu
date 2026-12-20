@@ -36,7 +36,10 @@ class OgpArticleImageRepositoryTest {
   private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
   private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
-  @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
+  @AfterTest
+  fun tearDown() {
+    runBlocking { storeFile.delete() }
+  }
 
   /** A repository of a fresh run of the app, which knows only what earlier runs stored */
   private suspend fun repository() =

@@ -56,7 +56,9 @@ constructor(
 
   override suspend fun saveRelayList(
       relays: List<io.github.omochice.pinosu.core.relay.RelayConfig>
-  ) = localAuthDataSource.saveRelayList(relays)
+  ) {
+    localAuthDataSource.saveRelayList(relays)
+  }
 
   /**
    * Logout

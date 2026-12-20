@@ -343,9 +343,23 @@ class BookmarkViewModelTest {
         {
           val until = secondArg<Long?>()
           if (until == null) {
-            Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = initialBookmarks,
+                    createdAt = 0L,
+                    hasMore = true,
+                )
+            )
           } else {
-            Result.success(BookmarkList("test", olderBookmarks, 0L, hasMore = false))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = olderBookmarks,
+                    createdAt = 0L,
+                    hasMore = false,
+                )
+            )
           }
         }
 
@@ -376,9 +390,18 @@ class BookmarkViewModelTest {
         {
           val until = secondArg<Long?>()
           if (until == null) {
-            Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = initialBookmarks,
+                    createdAt = 0L,
+                    hasMore = true,
+                )
+            )
           } else {
-            Result.success(BookmarkList("test", emptyList(), 0L, hasMore = false))
+            Result.success(
+                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
+            )
           }
         }
 
@@ -406,11 +429,20 @@ class BookmarkViewModelTest {
         {
           val until = secondArg<Long?>()
           if (until == null) {
-            Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = initialBookmarks,
+                    createdAt = 0L,
+                    hasMore = true,
+                )
+            )
           } else {
             loadMoreCallCount++
             kotlinx.coroutines.delay(1000)
-            Result.success(BookmarkList("test", emptyList(), 0L, hasMore = false))
+            Result.success(
+                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
+            )
           }
         }
 
@@ -437,10 +469,19 @@ class BookmarkViewModelTest {
         {
           val until = secondArg<Long?>()
           if (until == null) {
-            Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = initialBookmarks,
+                    createdAt = 0L,
+                    hasMore = true,
+                )
+            )
           } else {
             loadMoreCallCount++
-            Result.success(BookmarkList("test", emptyList(), 0L, hasMore = false))
+            Result.success(
+                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
+            )
           }
         }
 
@@ -471,9 +512,23 @@ class BookmarkViewModelTest {
         {
           val until = secondArg<Long?>()
           if (until == null) {
-            Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = initialBookmarks,
+                    createdAt = 0L,
+                    hasMore = true,
+                )
+            )
           } else {
-            Result.success(BookmarkList("test", fewOlderBookmarks, 0L, hasMore = false))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = fewOlderBookmarks,
+                    createdAt = 0L,
+                    hasMore = false,
+                )
+            )
           }
         }
 
@@ -497,7 +552,14 @@ class BookmarkViewModelTest {
         {
           // Every page returns the same boundary events (shared oldest timestamp, inclusive until),
           // so the cursor never advances. Pagination must stop instead of refetching the same page.
-          Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+          Result.success(
+              BookmarkList(
+                  pubkey = "test",
+                  items = initialBookmarks,
+                  createdAt = 0L,
+                  hasMore = true,
+              )
+          )
         }
 
     viewModel.loadTab(BookmarkFilterMode.Local)
@@ -520,7 +582,9 @@ class BookmarkViewModelTest {
     val initialBookmarks = (1..10).map { i -> bookmark("id$i", 1_700_000_000L - i * 100) }
 
     coEvery { getBookmarkListUseCase(any(), any()) } returns
-        Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+        Result.success(
+            BookmarkList(pubkey = "test", items = initialBookmarks, createdAt = 0L, hasMore = true)
+        )
     coEvery { getLoginStateUseCase() } returns testUser
 
     viewModel.loadTab(BookmarkFilterMode.Local)
@@ -548,9 +612,18 @@ class BookmarkViewModelTest {
         {
           val until = secondArg<Long?>()
           if (until == null) {
-            Result.success(BookmarkList("test", initialBookmarks, 0L, hasMore = true))
+            Result.success(
+                BookmarkList(
+                    pubkey = "test",
+                    items = initialBookmarks,
+                    createdAt = 0L,
+                    hasMore = true,
+                )
+            )
           } else {
-            Result.success(BookmarkList("test", emptyList(), 0L, hasMore = false))
+            Result.success(
+                BookmarkList(pubkey = "test", items = emptyList(), createdAt = 0L, hasMore = false)
+            )
           }
         }
 

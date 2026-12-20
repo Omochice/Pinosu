@@ -21,7 +21,10 @@ class ArticleImageStoreTest {
 
   private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
 
-  @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
+  @AfterTest
+  fun tearDown() {
+    runBlocking { storeFile.delete() }
+  }
 
   @Test
   fun `a stored lookup is found by a later run of the app`() = runTest {
@@ -66,7 +69,8 @@ class ArticleImageStoreTest {
 
     assertNull(store.find("$LINK/0"), "the oldest lookup is forgotten")
     assertEquals(ArticleImageLookup(IMAGE, 1L), store.find("$LINK/1"))
-    assertEquals(ArticleImageStore.MAX_LOOKUPS, storeFile.open().data.first().lookups.size)
+    val stored = storeFile.open().data.first()
+    assertEquals(ArticleImageStore.MAX_LOOKUPS, stored.lookups.size)
   }
 
   @Test

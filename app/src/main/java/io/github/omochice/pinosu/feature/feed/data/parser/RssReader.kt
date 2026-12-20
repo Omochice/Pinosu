@@ -33,7 +33,10 @@ internal object RssReader {
         url = feedUrl,
         title = title,
         siteUrl = channel?.let { link(it, feedUrl) },
-        items = itemElements.map { readItem(it, feedUrl, title, language) },
+        items =
+            itemElements.map {
+              readItem(item = it, feedUrl = feedUrl, feedTitle = title, channelLanguage = language)
+            },
     )
   }
 
@@ -47,7 +50,13 @@ internal object RssReader {
     val link = link(item, feedUrl)
     val rawDate = item.childText("pubDate") ?: item.childText("dc:date")
     return FeedItem(
-        id = ItemIdentifier.choose(item.childText("guid"), link, title, rawDate),
+        id =
+            ItemIdentifier.choose(
+                declaredId = item.childText("guid"),
+                link = link,
+                title = title,
+                rawDate = rawDate,
+            ),
         feedUrl = feedUrl,
         feedTitle = feedTitle,
         title = title,
@@ -55,7 +64,13 @@ internal object RssReader {
         publishedAt = rawDate?.let(FeedDateParser::parse),
         summary = item.childPlainText(DESCRIPTION, CONTENT_ENCODED),
         contentHtml = item.childBodyHtml(BODY_NAMES, feedUrl, Element::htmlSource),
-        imageUrl = ItemImageFinder.find(item, feedUrl, BODY_NAMES, Element::htmlSource),
+        imageUrl =
+            ItemImageFinder.find(
+                item = item,
+                feedUrl = feedUrl,
+                bodyNames = BODY_NAMES,
+                htmlOf = Element::htmlSource,
+            ),
         language = LanguageTag.normalize(item.childText(DC_LANGUAGE) ?: channelLanguage),
     )
   }

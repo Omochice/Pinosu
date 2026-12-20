@@ -51,7 +51,13 @@ data class UnsignedNostrEvent(
    */
   fun calculateId(): String {
     val tagsArray = tags.map { it.toTypedArray() }.toTypedArray()
-    return EventHasher.hashId(pubkey, createdAt, kind, tagsArray, content)
+    return EventHasher.hashId(
+        pubKey = pubkey,
+        createdAt = createdAt,
+        kind = kind,
+        tags = tagsArray,
+        content = content,
+    )
   }
 
   /**
@@ -102,7 +108,13 @@ data class UnsignedNostrEvent(
     fun fromJson(json: String): UnsignedNostrEvent? =
         try {
           val dto = Json.decodeFromString<UnsignedEventDto>(json)
-          UnsignedNostrEvent(dto.pubkey, dto.createdAt, dto.kind, dto.tags, dto.content)
+          UnsignedNostrEvent(
+              pubkey = dto.pubkey,
+              createdAt = dto.createdAt,
+              kind = dto.kind,
+              tags = dto.tags,
+              content = dto.content,
+          )
         } catch (_: IllegalArgumentException) {
           null
         }

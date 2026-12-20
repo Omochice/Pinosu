@@ -38,7 +38,13 @@ internal object AtomReader {
     val link = alternateLink(entry, feedUrl)
     val rawDate = entry.childText("published") ?: entry.childText("updated")
     return FeedItem(
-        id = ItemIdentifier.choose(entry.childText("id"), link, title, rawDate),
+        id =
+            ItemIdentifier.choose(
+                declaredId = entry.childText("id"),
+                link = link,
+                title = title,
+                rawDate = rawDate,
+            ),
         feedUrl = feedUrl,
         feedTitle = feedTitle,
         title = title,
@@ -46,7 +52,13 @@ internal object AtomReader {
         publishedAt = rawDate?.let(FeedDateParser::parse),
         summary = entry.childPlainText(SUMMARY, CONTENT),
         contentHtml = entry.childBodyHtml(BODY_NAMES, feedUrl, ::textHtml),
-        imageUrl = ItemImageFinder.find(entry, feedUrl, BODY_NAMES, ::textHtml),
+        imageUrl =
+            ItemImageFinder.find(
+                item = entry,
+                feedUrl = feedUrl,
+                bodyNames = BODY_NAMES,
+                htmlOf = ::textHtml,
+            ),
         language = declaredLanguage(entry),
     )
   }

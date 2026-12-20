@@ -49,7 +49,12 @@ internal class OkHttpStub {
       code: Int = 200,
       finalUrl: String = url,
   ) {
-    respondWith(url, body.toResponseBody(contentType.toMediaType()), code, finalUrl)
+    respondWith(
+        url = url,
+        body = body.toResponseBody(contentType.toMediaType()),
+        code = code,
+        finalUrl = finalUrl,
+    )
   }
 
   fun respondWith(url: String, body: ResponseBody, code: Int = 200, finalUrl: String = url) {

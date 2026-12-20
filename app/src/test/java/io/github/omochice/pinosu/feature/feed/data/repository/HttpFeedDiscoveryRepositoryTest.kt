@@ -197,9 +197,9 @@ class HttpFeedDiscoveryRepositoryTest {
   fun `feed reached after a redirect keeps the requested url and resolves links against the final one`() =
       runTest {
         http.respond(
-            FEED_URL,
-            FeedFixtures.RSS,
-            FeedFixtures.RSS_CONTENT_TYPE,
+            url = FEED_URL,
+            body = FeedFixtures.RSS,
+            contentType = FeedFixtures.RSS_CONTENT_TYPE,
             finalUrl = "https://cdn.example.com/feeds/main.xml",
         )
 

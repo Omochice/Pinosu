@@ -139,9 +139,9 @@ class Nip01ProfileFetcherTest {
     coVerify {
       relayPool.subscribeWithTimeout(
           any(),
-          match {
-            it.single().contains(""""kinds":[0]""") &&
-                it.single().contains(""""authors":["aabb","ccdd"]""")
+          match { filters ->
+            filters.single().contains(""""kinds":[0]""") &&
+                filters.single().contains(""""authors":["aabb","ccdd"]""")
           },
           any(),
       )

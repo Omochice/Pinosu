@@ -37,10 +37,10 @@ internal class FeedReadActions(
    * @param item Item the user opened
    */
   fun markOpened(item: FeedItem) {
-    uiState.update {
-      it.copy(
-          readItems = it.readItems + item.key,
-          undoableRead = it.undoableRead - item.key,
+    uiState.update { state ->
+      state.copy(
+          readItems = state.readItems + item.key,
+          undoableRead = state.undoableRead - item.key,
       )
     }
     readItemWrites.markRead(setOf(item.key))
@@ -57,9 +57,9 @@ internal class FeedReadActions(
    * @param item Item the user marked
    */
   fun markRead(item: FeedItem) {
-    uiState.update {
-      it.copy(
-          readItems = it.readItems + item.key,
+    uiState.update { state ->
+      state.copy(
+          readItems = state.readItems + item.key,
           undoableRead = setOf(item.key),
       )
     }
@@ -80,10 +80,10 @@ internal class FeedReadActions(
   fun markTabRead() {
     val items = uiState.value.let { it.unreadIn(it.selectedCategory) }
     if (items.isEmpty()) return
-    uiState.update {
-      it.copy(
-          readItems = it.readItems + items,
-          hiddenItems = it.hiddenItems + items,
+    uiState.update { state ->
+      state.copy(
+          readItems = state.readItems + items,
+          hiddenItems = state.hiddenItems + items,
           undoableRead = items,
       )
     }
@@ -105,10 +105,10 @@ internal class FeedReadActions(
     val offered = uiState.value.undoableRead
     val marking = markingOnOffer
     if (marking != null && offered.isNotEmpty() && items.containsAll(offered)) {
-      uiState.update {
-        it.copy(
-            readItems = it.readItems - offered,
-            hiddenItems = it.hiddenItems - offered,
+      uiState.update { state ->
+        state.copy(
+            readItems = state.readItems - offered,
+            hiddenItems = state.hiddenItems - offered,
             undoableRead = emptySet(),
         )
       }
@@ -153,11 +153,11 @@ internal class FeedReadActions(
    * @param shows Whether timelines show read items
    */
   fun followShowsReadItems(shows: Boolean) {
-    uiState.update {
-      if (it.showsReadItems == shows) {
-        it
+    uiState.update { state ->
+      if (state.showsReadItems == shows) {
+        state
       } else {
-        it.copy(showsReadItems = shows, hiddenItems = it.readItems)
+        state.copy(showsReadItems = shows, hiddenItems = state.readItems)
       }
     }
   }

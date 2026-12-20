@@ -75,8 +75,8 @@ constructor(
             }
           }
           .onFailure {
-            _uiState.update {
-              it.copy(
+            _uiState.update { state ->
+              state.copy(
                   isLoading = false,
                   error = UiText.StringResource(R.string.error_comments_load_failed),
               )
@@ -133,8 +133,8 @@ constructor(
             onReady(intent)
           }
           .onFailure { error ->
-            _uiState.update {
-              it.copy(
+            _uiState.update { state ->
+              state.copy(
                   isSubmitting = false,
                   error =
                       error.message?.let { msg -> UiText.DynamicString(msg) }
@@ -163,8 +163,8 @@ constructor(
                     pendingUnsignedEvent,
                 )
             if (signedEventJson == null) {
-              _uiState.update {
-                it.copy(
+              _uiState.update { state ->
+                state.copy(
                     isSubmitting = false,
                     error = UiText.StringResource(R.string.error_signed_event_build_failed),
                 )
@@ -178,8 +178,8 @@ constructor(
                     }
                   }
                   .onFailure {
-                    _uiState.update {
-                      it.copy(
+                    _uiState.update { state ->
+                      state.copy(
                           isSubmitting = false,
                           error = UiText.StringResource(R.string.error_comment_post_failed),
                       )
@@ -189,8 +189,8 @@ constructor(
           }
         }
         .onFailure {
-          _uiState.update {
-            it.copy(
+          _uiState.update { state ->
+            state.copy(
                 isSubmitting = false,
                 error = UiText.StringResource(R.string.error_signing_cancelled),
             )

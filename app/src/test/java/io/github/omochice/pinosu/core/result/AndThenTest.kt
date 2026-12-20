@@ -27,9 +27,9 @@ class AndThenTest {
     var called = false
 
     val result =
-        Result.failure<Int>(error).andThen {
+        Result.failure<Int>(error).andThen { value ->
           called = true
-          Result.success(it)
+          Result.success(value)
         }
 
     assertSame(error, result.exceptionOrNull())

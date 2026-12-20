@@ -67,9 +67,9 @@ class Nip65RelayListFetcherTest {
     coVerify {
       relayPool.subscribeWithTimeout(
           any(),
-          match {
-            it.single().contains("\"kinds\":[10002]") &&
-                it.single().contains("\"authors\":[\"$hexPubkey\"]")
+          match { filters ->
+            filters.single().contains("\"kinds\":[10002]") &&
+                filters.single().contains("\"authors\":[\"$hexPubkey\"]")
           },
           any(),
       )

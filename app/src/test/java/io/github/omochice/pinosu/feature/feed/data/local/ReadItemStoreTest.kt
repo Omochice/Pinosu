@@ -19,7 +19,10 @@ class ReadItemStoreTest {
 
   private val storeFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
 
-  @AfterTest fun tearDown() = runBlocking { storeFile.delete() }
+  @AfterTest
+  fun tearDown() {
+    runBlocking { storeFile.delete() }
+  }
 
   @Test
   fun `what was stored is loaded by a later run of the app`() = runTest {

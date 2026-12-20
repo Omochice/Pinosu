@@ -62,12 +62,12 @@ class SingleFeedTimelineViewModelTest {
 
   private fun createViewModel() =
       SingleFeedTimelineViewModel(
-          SingleFeedTimeline(feedUrl = FEED_URL),
-          loadFeedItems,
-          loadedItems,
-          ReadItemStores(readItems, readItemVisibility),
-          observeDisplayMode,
-          observeFeedTitles,
+          route = SingleFeedTimeline(feedUrl = FEED_URL),
+          loadFeedItems = loadFeedItems,
+          loadedItems = loadedItems,
+          readItemStores = ReadItemStores(readItems, readItemVisibility),
+          observeDisplayMode = observeDisplayMode,
+          observeFeedTitles = observeFeedTitles,
       )
 
   private fun shownIn(viewModel: SingleFeedTimelineViewModel): List<FeedItem> =

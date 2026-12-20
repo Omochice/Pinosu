@@ -126,10 +126,10 @@ class FeedItemReaderCodeBlockTest {
     val text = layoutOf("Call main() first").layoutInput.text
     val codeStart = text.text.indexOf("main()")
     assertTrue(
-        text.spanStyles.any {
-          it.item.fontFamily == FontFamily.Monospace &&
-              it.start <= codeStart &&
-              it.end >= codeStart + "main()".length
+        text.spanStyles.any { span ->
+          span.item.fontFamily == FontFamily.Monospace &&
+              span.start <= codeStart &&
+              span.end >= codeStart + "main()".length
         },
         "spans were ${text.spanStyles}",
     )

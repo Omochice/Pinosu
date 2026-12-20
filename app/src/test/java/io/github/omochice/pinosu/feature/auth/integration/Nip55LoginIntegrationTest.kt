@@ -72,12 +72,12 @@ class Nip55LoginIntegrationTest {
 
     viewModel =
         LoginViewModel(
-            Nip55LoginUseCase(authRepository),
-            Nip55LogoutUseCase(authRepository, emptySet()),
-            Nip55GetLoginStateUseCase(authRepository),
-            authRepository,
-            fetchRelayListUseCase,
-            mockk<ReadOnlyLoginUseCase>(relaxed = true),
+            loginUseCase = Nip55LoginUseCase(authRepository),
+            logoutUseCase = Nip55LogoutUseCase(authRepository, emptySet()),
+            getLoginStateUseCase = Nip55GetLoginStateUseCase(authRepository),
+            authRepository = authRepository,
+            fetchRelayListUseCase = fetchRelayListUseCase,
+            readOnlyLoginUseCase = mockk<ReadOnlyLoginUseCase>(relaxed = true),
         )
   }
 

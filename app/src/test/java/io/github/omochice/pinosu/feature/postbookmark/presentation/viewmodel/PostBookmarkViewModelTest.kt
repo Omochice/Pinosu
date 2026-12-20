@@ -181,8 +181,14 @@ class PostBookmarkViewModelTest {
         )
     val mockIntent = mockk<Intent>()
 
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.success(realEvent)
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.success(realEvent)
     every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
 
     viewModel.updateUrl("example.com")
@@ -196,7 +202,12 @@ class PostBookmarkViewModelTest {
     advanceUntilIdle()
 
     coVerify {
-      postBookmarkUseCase.createUnsignedEvent("example.com", "Test", any(), "Test comment")
+      postBookmarkUseCase.createUnsignedEvent(
+          url = "example.com",
+          title = "Test",
+          categories = any(),
+          comment = "Test comment",
+      )
     }
     verify { nip55SignerClient.createSignEventIntent(any()) }
     assertEquals(mockIntent, receivedIntent, "callback should receive the intent")
@@ -204,8 +215,14 @@ class PostBookmarkViewModelTest {
 
   @Test
   fun `prepareSignEventIntent should set error on useCase failure`() = runTest {
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.failure(RuntimeException("Test error"))
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.failure(RuntimeException("Test error"))
 
     viewModel.updateUrl("example.com")
     advanceUntilIdle()
@@ -233,8 +250,14 @@ class PostBookmarkViewModelTest {
         PublishResult("event123", listOf("wss://relay.example.com"), emptyList())
     val mockIntent = mockk<Intent>()
 
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.success(realEvent)
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.success(realEvent)
     every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
     every { nip55SignerClient.handleSignEventResponse(any(), any()) } returns
         Result.success(SignedEventResponse(signedEventJson))
@@ -268,8 +291,14 @@ class PostBookmarkViewModelTest {
     val signatureOnlyResponse = "a".repeat(128)
     val mockIntent = mockk<Intent>()
 
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.success(realEvent)
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.success(realEvent)
     every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
     every { nip55SignerClient.handleSignEventResponse(any(), any()) } returns
         Result.success(SignedEventResponse(signatureOnlyResponse))
@@ -324,8 +353,14 @@ class PostBookmarkViewModelTest {
     val signedEventJson = """{"id":"event123","pubkey":"abc","sig":"xyz"}"""
     val mockIntent = mockk<Intent>()
 
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.success(realEvent)
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.success(realEvent)
     every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
     every { nip55SignerClient.handleSignEventResponse(any(), any()) } returns
         Result.success(SignedEventResponse(signedEventJson))
@@ -545,8 +580,14 @@ class PostBookmarkViewModelTest {
         )
     val mockIntent = mockk<Intent>()
 
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.success(realEvent)
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.success(realEvent)
     every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
 
     viewModel.initializeForEdit(
@@ -564,10 +605,10 @@ class PostBookmarkViewModelTest {
 
     coVerify {
       postBookmarkUseCase.createUnsignedEvent(
-          "example.com/article",
-          "Updated Title",
-          any(),
-          "Updated comment",
+          url = "example.com/article",
+          title = "Updated Title",
+          categories = any(),
+          comment = "Updated comment",
       )
     }
   }
@@ -584,8 +625,14 @@ class PostBookmarkViewModelTest {
         )
     val mockIntent = mockk<Intent>()
 
-    coEvery { postBookmarkUseCase.createUnsignedEvent(any(), any(), any(), any()) } returns
-        Result.success(realEvent)
+    coEvery {
+      postBookmarkUseCase.createUnsignedEvent(
+          url = any(),
+          title = any(),
+          categories = any(),
+          comment = any(),
+      )
+    } returns Result.success(realEvent)
     every { nip55SignerClient.createSignEventIntent(any()) } returns mockIntent
 
     viewModel.updateUrl("example.com")
@@ -597,10 +644,10 @@ class PostBookmarkViewModelTest {
 
     coVerify {
       postBookmarkUseCase.createUnsignedEvent(
-          any(),
-          any(),
-          match { it == listOf("tech", "kotlin", "android") },
-          any(),
+          url = any(),
+          title = any(),
+          categories = match { it == listOf("tech", "kotlin", "android") },
+          comment = any(),
       )
     }
   }
