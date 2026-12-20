@@ -29,7 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,6 +45,7 @@ import io.github.omochice.pinosu.core.nip.nip55.Nip55SignerClient
 import io.github.omochice.pinosu.feature.appinfo.presentation.appInfoDestination
 import io.github.omochice.pinosu.feature.auth.presentation.loginDestination
 import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.LoginViewModel
+import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.MainUiState
 import io.github.omochice.pinosu.feature.bookmark.presentation.bookmarkDestination
 import io.github.omochice.pinosu.feature.comment.presentation.bookmarkDetailDestination
 import io.github.omochice.pinosu.feature.feed.presentation.feedDestinations
@@ -212,8 +215,6 @@ fun PinosuApp(
   val mainUiState by viewModel.mainUiState.collectAsStateWithLifecycle()
   val loginUiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-  var showReadOnlyShareWarning by remember { mutableStateOf(false) }
-
   val nip55Launcher =
       rememberLauncherForActivityResult(
           contract = ActivityResultContracts.StartActivityForResult()
@@ -224,8 +225,62 @@ fun PinosuApp(
   val startupRoute = startupScreen.toRoute()
   val startDestination: Route = mainUiState.userPubkey?.let { startupRoute } ?: Login
 
-  LaunchedEffect(mainUiState.userPubkey) {
-    if (mainUiState.userPubkey != null) {
+  StartupNavigationOnLogin(
+      navController = navController,
+      userPubkey = { mainUiState.userPubkey },
+      startupRoute = startupRoute,
+  )
+
+  SharedContentHandler(
+      navController = navController,
+      pendingSharedContent = pendingSharedContent,
+      mainUiState = { mainUiState },
+      onSharedContentConsumed = onSharedContentConsumed,
+  )
+
+  ModalNavigationDrawer(
+      drawerState = drawerState,
+      gesturesEnabled = true,
+      drawerContent = {
+        AppDrawer(
+            onNavigate = { route -> navController.navigateFromDrawer(route) },
+            onLogout = { viewModel.onLogoutButtonClicked() },
+            onCloseDrawer = { scope.launch { drawerState.close() } },
+        )
+      },
+  ) {
+    NavHost(navController = navController, startDestination = startDestination) {
+      loginDestination(
+          viewModel = viewModel,
+          uiState = { loginUiState },
+          nip55SignerClient = nip55SignerClient,
+          nip55Launcher = nip55Launcher,
+      )
+
+      loggedInDestinations(
+          navController = navController,
+          mainUiState = { mainUiState },
+          onLogout = { viewModel.onLogoutButtonClicked() },
+          onOpenDrawer = { scope.launch { drawerState.open() } },
+      )
+
+      licenseDestination(navController)
+
+      appInfoDestination(navController)
+
+      settingsDestination(navController)
+    }
+  }
+}
+
+@Composable
+private fun StartupNavigationOnLogin(
+    navController: NavController,
+    userPubkey: () -> String?,
+    startupRoute: Route,
+) {
+  LaunchedEffect(userPubkey()) {
+    if (userPubkey() != null) {
       val currentDestination = navController.currentBackStackEntry?.destination
       if (currentDestination?.hasRoute<Login>() == true) {
         navController.navigate(startupRoute) {
@@ -235,11 +290,21 @@ fun PinosuApp(
       }
     }
   }
+}
 
-  LaunchedEffect(pendingSharedContent, mainUiState.userPubkey, mainUiState.isReadOnly) {
+@Composable
+private fun SharedContentHandler(
+    navController: NavController,
+    pendingSharedContent: SharedContent?,
+    mainUiState: () -> MainUiState,
+    onSharedContentConsumed: () -> Unit,
+) {
+  var showReadOnlyShareWarning by remember { mutableStateOf(false) }
+
+  LaunchedEffect(pendingSharedContent, mainUiState().userPubkey, mainUiState().isReadOnly) {
     val content = pendingSharedContent
-    if (content != null && mainUiState.userPubkey != null) {
-      if (mainUiState.isReadOnly) {
+    if (content != null && mainUiState().userPubkey != null) {
+      if (mainUiState().isReadOnly) {
         showReadOnlyShareWarning = true
         onSharedContentConsumed()
       } else {
@@ -265,65 +330,45 @@ fun PinosuApp(
         },
     )
   }
+}
 
-  ModalNavigationDrawer(
-      drawerState = drawerState,
-      gesturesEnabled = true,
-      drawerContent = {
-        AppDrawer(
-            onNavigate = { route -> navController.navigateFromDrawer(route) },
-            onLogout = { viewModel.onLogoutButtonClicked() },
-            onCloseDrawer = { scope.launch { drawerState.close() } },
-        )
-      },
-  ) {
-    NavHost(navController = navController, startDestination = startDestination) {
-      loginDestination(
-          viewModel = viewModel,
-          uiState = { loginUiState },
-          nip55SignerClient = nip55SignerClient,
-          nip55Launcher = nip55Launcher,
-      )
+private fun NavGraphBuilder.loggedInDestinations(
+    navController: NavController,
+    mainUiState: () -> MainUiState,
+    onLogout: () -> Unit,
+    onOpenDrawer: () -> Unit,
+) {
+  mainDestination(
+      navController = navController,
+      uiState = mainUiState,
+      onLogout = onLogout,
+      onOpenDrawer = onOpenDrawer,
+  )
 
-      mainDestination(
-          navController = navController,
-          uiState = { mainUiState },
-          onLogout = { viewModel.onLogoutButtonClicked() },
-          onOpenDrawer = { scope.launch { drawerState.open() } },
-      )
+  bookmarkDestination(
+      navController = navController,
+      userPubkey = { mainUiState().userPubkey },
+      isReadOnly = { mainUiState().isReadOnly },
+      onOpenDrawer = onOpenDrawer,
+  )
 
-      bookmarkDestination(
-          navController = navController,
-          userPubkey = { mainUiState.userPubkey },
-          isReadOnly = { mainUiState.isReadOnly },
-          onOpenDrawer = { scope.launch { drawerState.open() } },
-      )
+  feedDestinations(
+      navController = navController,
+      isLoggedIn = { mainUiState().userPubkey != null },
+      isReadOnly = { mainUiState().isReadOnly },
+      onOpenDrawer = onOpenDrawer,
+  )
 
-      feedDestinations(
-          navController = navController,
-          isLoggedIn = { mainUiState.userPubkey != null },
-          isReadOnly = { mainUiState.isReadOnly },
-          onOpenDrawer = { scope.launch { drawerState.open() } },
-      )
+  postBookmarkDestination(
+      navController = navController,
+      userPubkey = { mainUiState().userPubkey },
+  )
 
-      postBookmarkDestination(
-          navController = navController,
-          userPubkey = { mainUiState.userPubkey },
-      )
-
-      bookmarkDetailDestination(
-          navController = navController,
-          userPubkey = { mainUiState.userPubkey },
-          isReadOnly = { mainUiState.isReadOnly },
-      )
-
-      licenseDestination(navController)
-
-      appInfoDestination(navController)
-
-      settingsDestination(navController)
-    }
-  }
+  bookmarkDetailDestination(
+      navController = navController,
+      userPubkey = { mainUiState().userPubkey },
+      isReadOnly = { mainUiState().isReadOnly },
+  )
 }
 
 private fun StartupScreen.toRoute(): Route =
