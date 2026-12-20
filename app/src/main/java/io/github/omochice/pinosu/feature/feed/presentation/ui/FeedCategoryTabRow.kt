@@ -86,20 +86,20 @@ private fun FeedCategoryMenu(
     selectedCategory: String?,
     onSelect: (String?) -> Unit,
 ) {
-  var expanded by remember { mutableStateOf(false) }
+  var isMenuExpanded by remember { mutableStateOf(false) }
   Box {
-    IconButton(onClick = { expanded = true }) {
+    IconButton(onClick = { isMenuExpanded = true }) {
       Icon(
           imageVector = Icons.Default.MoreHoriz,
           contentDescription = stringResource(R.string.cd_show_all_categories),
       )
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
       tabs.forEach { category ->
         DropdownMenuItem(
             text = { Text(feedCategoryLabel(category)) },
             onClick = {
-              expanded = false
+              isMenuExpanded = false
               onSelect(category)
             },
             trailingIcon =

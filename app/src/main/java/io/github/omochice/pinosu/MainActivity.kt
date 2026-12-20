@@ -138,7 +138,7 @@ class MainActivity : ComponentActivity() {
 
       // Skip the initial emission to avoid unnecessary recreate() on launch;
       // attachBaseContext already applied the saved locale for API < 33.
-      var appliedLanguageOnce by remember { mutableStateOf(false) }
+      var hasAppliedLanguage by remember { mutableStateOf(false) }
       LaunchedEffect(languageMode) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
           val localeList =
@@ -149,10 +149,10 @@ class MainActivity : ComponentActivity() {
               }
           getSystemService(LocaleManager::class.java).applicationLocales = localeList
         } else {
-          if (appliedLanguageOnce) {
+          if (hasAppliedLanguage) {
             recreate()
           }
-          appliedLanguageOnce = true
+          hasAppliedLanguage = true
         }
       }
 
@@ -299,13 +299,13 @@ private fun SharedContentHandler(
     mainUiState: MainUiState,
     onSharedContentConsumed: () -> Unit,
 ) {
-  var showReadOnlyShareWarning by remember { mutableStateOf(false) }
+  var isReadOnlyShareWarningOpen by remember { mutableStateOf(false) }
 
   LaunchedEffect(pendingSharedContent, mainUiState.userPubkey, mainUiState.isReadOnly) {
     val content = pendingSharedContent
     if (content != null && mainUiState.userPubkey != null) {
       if (mainUiState.isReadOnly) {
-        showReadOnlyShareWarning = true
+        isReadOnlyShareWarningOpen = true
         onSharedContentConsumed()
       } else {
         navController.navigate(
@@ -318,13 +318,13 @@ private fun SharedContentHandler(
     }
   }
 
-  if (showReadOnlyShareWarning) {
+  if (isReadOnlyShareWarningOpen) {
     AlertDialog(
-        onDismissRequest = { showReadOnlyShareWarning = false },
+        onDismissRequest = { isReadOnlyShareWarningOpen = false },
         title = { Text(stringResource(R.string.dialog_title_read_only_share_warning)) },
         text = { Text(stringResource(R.string.dialog_message_read_only_share_warning)) },
         confirmButton = {
-          TextButton(onClick = { showReadOnlyShareWarning = false }) {
+          TextButton(onClick = { isReadOnlyShareWarningOpen = false }) {
             Text(stringResource(R.string.button_ok))
           }
         },

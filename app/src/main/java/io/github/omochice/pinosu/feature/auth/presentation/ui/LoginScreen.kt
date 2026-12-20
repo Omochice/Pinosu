@@ -93,7 +93,7 @@ private fun LoginContent(
     onLoginButtonClick: () -> Unit,
     onReadOnlyLoginSubmit: (String) -> Unit,
 ) {
-  var showBottomSheet by remember { mutableStateOf(false) }
+  var isBottomSheetOpen by remember { mutableStateOf(false) }
   var npubText by remember { mutableStateOf("") }
 
   Column(
@@ -133,7 +133,7 @@ private fun LoginContent(
     Spacer(modifier = Modifier.height(12.dp))
 
     OutlinedButton(
-        onClick = { showBottomSheet = true },
+        onClick = { isBottomSheetOpen = true },
         enabled = !isLoading,
         modifier = buttonModifier,
     ) {
@@ -141,11 +141,11 @@ private fun LoginContent(
     }
   }
 
-  if (showBottomSheet) {
+  if (isBottomSheetOpen) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     ModalBottomSheet(
-        onDismissRequest = { showBottomSheet = false },
+        onDismissRequest = { isBottomSheetOpen = false },
         sheetState = sheetState,
     ) {
       NpubInputSection(
