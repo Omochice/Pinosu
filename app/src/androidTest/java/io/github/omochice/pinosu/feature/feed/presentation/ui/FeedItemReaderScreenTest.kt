@@ -170,7 +170,7 @@ class FeedItemReaderScreenTest {
         item.copy(
             contentHtml =
                 "<p>Before the picture</p>" +
-                    "<img src=\"https://blog.example/body.png\" alt=\"Body picture\">" +
+                    """<img src="https://blog.example/body.png" alt="Body picture">""" +
                     "<p>After the picture</p>"
         )
     )
@@ -191,9 +191,9 @@ class FeedItemReaderScreenTest {
     setReader(
         item.copy(
             contentHtml =
-                "<img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\">" +
+                """<img src="https://blog.example/cover.png" alt="Cover in the body">""" +
                     "<p>Text</p>" +
-                    "<img src=\"https://blog.example/other.png\" alt=\"Other picture\">"
+                    """<img src="https://blog.example/other.png" alt="Other picture">"""
         ),
         imageUrl = "https://blog.example/cover.png",
     )
@@ -207,7 +207,7 @@ class FeedItemReaderScreenTest {
   fun `a body holding only the article image still shows it`() {
     setReader(
         item.copy(
-            contentHtml = "<img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\">"
+            contentHtml = """<img src="https://blog.example/cover.png" alt="Cover in the body">"""
         ),
         imageUrl = "https://blog.example/cover.png",
     )

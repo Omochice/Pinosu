@@ -16,9 +16,9 @@ import okhttp3.OkHttpClient
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
   @Provides
   @Singleton
+  @Suppress("MagicNumber")
   fun provideOkHttpClient(): OkHttpClient {
     return OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)

@@ -13,18 +13,8 @@
     <ID>NoEmptyFirstLineInMethodBlock:NavigationTest.kt:NavigationTest$ </ID>
     <ID>NoWildcardImports:ShareIntentNavigationTest.kt:import</ID>
     <ID>NoWildcardImports:UserFlowTest.kt:import</ID>
-    <ID>StringShouldBeRawString:BookmarkItemCardTest.kt:BookmarkItemCardTest$"{\"id\":\"abc\",\"kind\":39701}"</ID>
-    <ID>StringShouldBeRawString:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$"&lt;img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\"&gt;"</ID>
-    <ID>StringShouldBeRawString:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$"&lt;img src=\"https://blog.example/cover.png\" alt=\"Cover in the body\"&gt;" + "&lt;p&gt;Text&lt;/p&gt;" + "&lt;img src=\"https://blog.example/other.png\" alt=\"Other picture\"&gt;"</ID>
-    <ID>StringShouldBeRawString:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$"&lt;p&gt;Before the picture&lt;/p&gt;" + "&lt;img src=\"https://blog.example/body.png\" alt=\"Body picture\"&gt;" + "&lt;p&gt;After the picture&lt;/p&gt;"</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreenSwipeTest.kt:BookmarkScreenSwipeTest$39701</ID>
-    <ID>UnderscoresInNumericLiterals:ShareIntentNavigationTest.kt:ShareIntentNavigationTest$10000</ID>
-    <ID>UnderscoresInNumericLiterals:SingleFeedTimelineNavigationTest.kt:SingleFeedTimelineNavigationTest$10000</ID>
-    <ID>UnderscoresInNumericLiterals:StartupScreenNavigationTest.kt:StartupScreenNavigationTest$10000</ID>
     <ID>UnnecessaryParentheses:FeedItemReaderScreenTest.kt:FeedItemReaderScreenTest$(column.left - screen.left)</ID>
-    <ID>UnusedPrivateProperty:NavigationTest.kt:NavigationTest$private lateinit var viewModel: LoginViewModel</ID>
-    <ID>UnusedVariable:LocalAuthDataSourceSaveGetDeleteTest.kt:LocalAuthDataSourceSaveGetDeleteTest$val beforeSave = System.currentTimeMillis()</ID>
-    <ID>VarCouldBeVal:NavigationTest.kt:NavigationTest$private lateinit var viewModel: LoginViewModel</ID>
     <ID>WildcardImport:ShareIntentNavigationTest.kt:import androidx.compose.ui.test.*</ID>
     <ID>WildcardImport:UserFlowTest.kt:import androidx.compose.ui.test.*</ID>
   </CurrentIssues>

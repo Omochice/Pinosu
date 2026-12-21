@@ -52,7 +52,6 @@ import io.github.omochice.pinosu.core.timestamp.formatTimestamp
 import io.github.omochice.pinosu.feature.comment.domain.model.Comment
 import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.BookmarkDetailUiState
 import io.github.omochice.pinosu.ui.component.ErrorDialog
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 private val sharedJson = Json { prettyPrint = true }

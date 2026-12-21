@@ -115,7 +115,7 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
       array: JsonArray,
       jsonDecoder: JsonDecoder,
   ): NostrRelayMessage.Event {
-    if (array.size < 3) {
+    if (array.getOrNull(2) == null) {
       throw SerializationException("EVENT message requires at least 3 elements")
     }
     val subscriptionId =
@@ -126,7 +126,7 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
   }
 
   private fun deserializeOk(array: JsonArray): NostrRelayMessage.Ok {
-    if (array.size < 3) {
+    if (array.getOrNull(2) == null) {
       throw SerializationException("OK message requires at least 3 elements")
     }
     // Each field is read via `as? JsonPrimitive` rather than `jsonPrimitive`: a structured element
@@ -138,7 +138,7 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
     val accepted =
         (array[2] as? JsonPrimitive)?.booleanOrNull
             ?: throw SerializationException("OK accepted flag must be a boolean")
-    val message = if (array.size > 3) (array[3] as? JsonPrimitive)?.contentOrNull.orEmpty() else ""
+    val message = (array.getOrNull(index = 3) as? JsonPrimitive)?.contentOrNull.orEmpty()
     return NostrRelayMessage.Ok(eventId, accepted, message)
   }
 

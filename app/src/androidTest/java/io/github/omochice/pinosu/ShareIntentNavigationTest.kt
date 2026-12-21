@@ -135,7 +135,7 @@ class ShareIntentNavigationTest {
     val loginViewModel = ViewModelProvider(composeTestRule.activity)[LoginViewModel::class.java]
     loginViewModel.processNip55Response(Activity.RESULT_OK, Intent())
 
-    composeTestRule.waitUntil(timeoutMillis = 10000) {
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
       composeTestRule
           .onAllNodesWithText(getTestString(R.string.title_post_bookmark))
           .fetchSemanticsNodes()
@@ -250,7 +250,7 @@ class ShareIntentNavigationTest {
     composeTestRule.activityRule.scenario.onActivity { activity ->
       activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
-    composeTestRule.waitUntil(timeoutMillis = 10000) {
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
       composeTestRule.activity !== portraitActivity &&
           composeTestRule
               .onAllNodesWithText(getTestString(R.string.title_post_bookmark))

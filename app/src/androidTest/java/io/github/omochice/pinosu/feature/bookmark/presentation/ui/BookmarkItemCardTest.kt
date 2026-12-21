@@ -21,7 +21,7 @@ class BookmarkItemCardTest {
   @get:Rule val composeTestRule = createComposeRule()
 
   private fun bookmark(
-      rawJson: String? = "{\"id\":\"abc\",\"kind\":39701}",
+      rawJson: String? = """{"id":"abc","kind":39701}""",
       dTag: String? = "abc",
   ) =
       BookmarkItem(

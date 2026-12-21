@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import io.github.omochice.pinosu.feature.auth.presentation.viewmodel.LoginViewModel
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import org.junit.Rule
@@ -26,8 +25,6 @@ class NavigationTest {
   @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this)
 
   @get:Rule(order = 1) val composeTestRule = createAndroidComposeRule<MainActivity>()
-
-  private lateinit var viewModel: LoginViewModel
 
   @BeforeTest
   fun setup() {

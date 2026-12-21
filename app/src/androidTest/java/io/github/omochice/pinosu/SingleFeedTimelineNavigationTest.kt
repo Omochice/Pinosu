@@ -214,13 +214,13 @@ class SingleFeedTimelineNavigationTest {
   private fun screenTitle(text: String): SemanticsMatcher = hasText(text) and !hasClickAction()
 
   private fun waitUntilShown(matcher: SemanticsMatcher) {
-    composeTestRule.waitUntil(timeoutMillis = 10000) {
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
       composeTestRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
     }
   }
 
   private fun waitUntilGone(matcher: SemanticsMatcher) {
-    composeTestRule.waitUntil(timeoutMillis = 10000) {
+    composeTestRule.waitUntil(timeoutMillis = 10_000) {
       composeTestRule.onAllNodes(matcher).fetchSemanticsNodes().isEmpty()
     }
   }

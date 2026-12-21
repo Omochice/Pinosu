@@ -53,8 +53,6 @@ class LocalAuthDataSourceSaveGetDeleteTest {
   @Test
   fun `saveUser should set timestamps`() = runTest {
     val user = User(requireNotNull(Pubkey.parse("npub1" + "b".repeat(59))))
-    val beforeSave = System.currentTimeMillis()
-
     dataSource.saveUser(user, LoginMode.Nip55Signer)
 
     val savedUser = dataSource.getUser()
