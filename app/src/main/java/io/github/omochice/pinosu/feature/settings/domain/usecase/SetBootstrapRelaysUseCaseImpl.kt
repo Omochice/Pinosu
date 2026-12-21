@@ -10,7 +10,9 @@ import javax.inject.Inject
  */
 class SetBootstrapRelaysUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : SetBootstrapRelaysUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : SetBootstrapRelaysUseCase {
 
   override fun invoke(relays: Set<String>) {
     settingsRepository.setBootstrapRelays(relays)

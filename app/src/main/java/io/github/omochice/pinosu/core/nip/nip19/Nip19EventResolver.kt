@@ -19,15 +19,14 @@ class Nip19EventResolver @Inject constructor() {
    * @return List of hex-encoded event IDs (may contain duplicates if the same nevent appears
    *   multiple times)
    */
-  fun extractEventIds(content: String): List<String> {
-    return NEVENT_PATTERN.findAll(content)
-        .mapNotNull { match ->
-          val uri = match.value
-          val route = Nip19Parser.uriToRoute(uri)
-          (route?.entity as? NEvent)?.hex
-        }
-        .toList()
-  }
+  fun extractEventIds(content: String): List<String> =
+      NEVENT_PATTERN.findAll(content)
+          .mapNotNull { match ->
+            val uri = match.value
+            val route = Nip19Parser.uriToRoute(uri)
+            (route?.entity as? NEvent)?.hex
+          }
+          .toList()
 
   companion object {
     // The bech32 alphabet, not [a-z0-9]: the wider class would let the greedy match swallow

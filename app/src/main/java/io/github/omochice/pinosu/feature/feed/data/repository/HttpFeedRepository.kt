@@ -24,7 +24,10 @@ import okhttp3.OkHttpClient
  */
 class HttpFeedRepository
 @Inject
-constructor(@FeedHttp okHttpClient: OkHttpClient, private val parser: FeedParser) : FeedRepository {
+constructor(
+    @FeedHttp okHttpClient: OkHttpClient,
+    private val parser: FeedParser,
+) : FeedRepository {
 
   private val fetcher =
       HttpsDocumentFetcher(StaleCacheFallbackFetcher(HttpDocumentFetcher(okHttpClient)))

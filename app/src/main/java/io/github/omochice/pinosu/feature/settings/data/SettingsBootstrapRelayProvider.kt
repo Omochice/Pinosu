@@ -15,7 +15,9 @@ import javax.inject.Singleton
 @Singleton
 class SettingsBootstrapRelayProvider
 @Inject
-constructor(private val localSettingsDataSource: LocalSettingsDataSource) : BootstrapRelayProvider {
+constructor(
+    private val localSettingsDataSource: LocalSettingsDataSource,
+) : BootstrapRelayProvider {
 
   override fun getBootstrapRelays(): List<RelayConfig> {
     val urls =

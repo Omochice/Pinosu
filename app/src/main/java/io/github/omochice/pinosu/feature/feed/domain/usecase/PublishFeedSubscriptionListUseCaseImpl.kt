@@ -7,8 +7,9 @@ import javax.inject.Inject
 /** Implementation of [PublishFeedSubscriptionListUseCase] */
 class PublishFeedSubscriptionListUseCaseImpl
 @Inject
-constructor(private val subscriptionRepository: FeedSubscriptionRepository) :
-    PublishFeedSubscriptionListUseCase {
+constructor(
+    private val subscriptionRepository: FeedSubscriptionRepository,
+) : PublishFeedSubscriptionListUseCase {
 
   override suspend fun invoke(signedEventJson: String): Result<PublishResult> =
       subscriptionRepository.publishSubscriptionList(signedEventJson)

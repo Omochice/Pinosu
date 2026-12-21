@@ -82,9 +82,7 @@ private fun FeedList(
     }
     items(items, key = ::feedItemKey) { item ->
       val isRead = item.key in readItems
-      FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
-          imageUrl,
-          actions ->
+      FeedListItem(item, articleImages, callbacks) { imageUrl, actions ->
         FeedItemCard(
             item = item,
             imageUrl = imageUrl,
@@ -131,9 +129,7 @@ private fun FeedGrid(
     }
     items(items, key = ::feedItemKey) { item ->
       val isRead = item.key in readItems
-      FeedListItem(item = item, articleImages = articleImages, callbacks = callbacks) {
-          imageUrl,
-          actions ->
+      FeedListItem(item, articleImages, callbacks) { imageUrl, actions ->
         FeedItemGridCard(
             item = item,
             imageUrl = imageUrl,

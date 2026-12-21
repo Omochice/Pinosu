@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 /** Implementation of [ObserveFeedTitlesUseCase] */
 class ObserveFeedTitlesUseCaseImpl
 @Inject
-constructor(private val titleRepository: FeedTitleRepository) : ObserveFeedTitlesUseCase {
+constructor(
+    private val titleRepository: FeedTitleRepository,
+) : ObserveFeedTitlesUseCase {
 
   override fun invoke(): Flow<List<FeedTitle>> = titleRepository.observe()
 }

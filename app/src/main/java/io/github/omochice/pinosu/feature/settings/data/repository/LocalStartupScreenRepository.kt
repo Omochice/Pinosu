@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 @Singleton
 class LocalStartupScreenRepository
 @Inject
-constructor(private val localStartupScreenDataSource: LocalStartupScreenDataSource) :
-    StartupScreenRepository {
+constructor(
+    private val localStartupScreenDataSource: LocalStartupScreenDataSource,
+) : StartupScreenRepository {
 
   override val startupScreenFlow: StateFlow<StartupScreen> =
       localStartupScreenDataSource.startupScreenFlow

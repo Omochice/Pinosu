@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class ObserveBootstrapRelaysUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : ObserveBootstrapRelaysUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : ObserveBootstrapRelaysUseCase {
 
   override fun invoke(): StateFlow<Set<String>> = settingsRepository.bootstrapRelaysFlow
 }

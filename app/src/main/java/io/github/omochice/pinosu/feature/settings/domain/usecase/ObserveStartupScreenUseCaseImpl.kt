@@ -12,8 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class ObserveStartupScreenUseCaseImpl
 @Inject
-constructor(private val startupScreenRepository: StartupScreenRepository) :
-    ObserveStartupScreenUseCase {
+constructor(
+    private val startupScreenRepository: StartupScreenRepository,
+) : ObserveStartupScreenUseCase {
 
   override fun invoke(): StateFlow<StartupScreen> = startupScreenRepository.startupScreenFlow
 }

@@ -17,17 +17,15 @@ sealed class UiText {
   class StringResource(@param:StringRes val resId: Int, vararg val args: Any) : UiText()
 
   @Composable
-  fun asString(): String {
-    return when (this) {
-      is DynamicString -> value
-      is StringResource -> stringResource(resId, *args)
-    }
-  }
+  fun asString(): String =
+      when (this) {
+        is DynamicString -> value
+        is StringResource -> stringResource(resId, *args)
+      }
 
-  fun asString(context: Context): String {
-    return when (this) {
-      is DynamicString -> value
-      is StringResource -> context.getString(resId, *args)
-    }
-  }
+  fun asString(context: Context): String =
+      when (this) {
+        is DynamicString -> value
+        is StringResource -> context.getString(resId, *args)
+      }
 }

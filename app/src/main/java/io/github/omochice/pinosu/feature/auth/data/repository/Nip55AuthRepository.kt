@@ -43,14 +43,13 @@ constructor(
    * @param loginMode How the user authenticated
    * @return Success on success, Failure(StorageError) on failure
    */
-  override suspend fun saveLoginState(user: User, loginMode: LoginMode): Result<Unit> {
-    return try {
-      localAuthDataSource.saveUser(user, loginMode)
-      Result.success(Unit)
-    } catch (e: StorageError) {
-      Result.failure(e)
-    }
-  }
+  override suspend fun saveLoginState(user: User, loginMode: LoginMode): Result<Unit> =
+      try {
+        localAuthDataSource.saveUser(user, loginMode)
+        Result.success(Unit)
+      } catch (e: StorageError) {
+        Result.failure(e)
+      }
 
   override suspend fun getLoginMode(): LoginMode = localAuthDataSource.getLoginMode()
 
@@ -65,14 +64,13 @@ constructor(
    *
    * @return Success on success, Failure(LogoutError) on failure
    */
-  override suspend fun logout(): Result<Unit> {
-    return try {
-      localAuthDataSource.clearLoginState()
-      Result.success(Unit)
-    } catch (e: StorageError) {
-      Result.failure(LogoutError.StorageError(e.message ?: "Failed to clear login state"))
-    }
-  }
+  override suspend fun logout(): Result<Unit> =
+      try {
+        localAuthDataSource.clearLoginState()
+        Result.success(Unit)
+      } catch (e: StorageError) {
+        Result.failure(LogoutError.StorageError(e.message ?: "Failed to clear login state"))
+      }
 
   /**
    * Process NIP-55 signer response and set user to logged-in state

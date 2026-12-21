@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class ObserveClientTagEnabledUseCaseImpl
 @Inject
-constructor(private val clientTagRepository: ClientTagRepository) : ObserveClientTagEnabledUseCase {
+constructor(
+    private val clientTagRepository: ClientTagRepository,
+) : ObserveClientTagEnabledUseCase {
 
   override fun invoke(): StateFlow<Boolean> = clientTagRepository.clientTagEnabledFlow
 }

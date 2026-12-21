@@ -32,10 +32,7 @@ private data class ParentScopeCommentFilter(
     @SerialName("#" + Nip22.Tag.ADDRESS) val parentAddress: List<String>,
 )
 
-@Serializable
-private data class EventIdFilter(
-    val ids: List<String>,
-)
+@Serializable private data class EventIdFilter(val ids: List<String>)
 
 /**
  * Relay-based implementation of CommentRepository
@@ -61,42 +58,42 @@ constructor(
   override suspend fun getCommentsForBookmark(
       rootPubkey: String,
       identifier: String,
-  ): Result<List<Comment>> {
-    return try {
-      val relays = relayListProvider.getRelays()
-      val addressTagValue = NipB0.createAddress(rootPubkey, identifier)
-      // Match the bookmark address in either the uppercase root scope (#A) or the lowercase parent
-      // scope (#a). A single relay filter ANDs distinct tag keys, so the two scopes are supplied as
-      // separate filters in one REQ (logical OR); RelayPool deduplicates the merged events by id.
-      val kinds = listOf(Nip22.KIND_COMMENT)
-      val filters =
-          listOf(
-              Json.encodeToString(RootScopeCommentFilter(kinds, listOf(addressTagValue))),
-              Json.encodeToString(ParentScopeCommentFilter(kinds, listOf(addressTagValue))),
+  ): Result<List<Comment>> =
+      try {
+        val relays = relayListProvider.getRelays()
+        val addressTagValue = NipB0.createAddress(rootPubkey, identifier)
+        // Match the bookmark address in either the uppercase root scope (#A) or the lowercase
+        // parent scope (#a). A single relay filter ANDs distinct tag keys, so the two scopes are
+        // supplied as separate filters in one REQ (logical OR); RelayPool deduplicates the merged
+        // events by id.
+        val kinds = listOf(Nip22.KIND_COMMENT)
+        val filters =
+            listOf(
+                Json.encodeToString(RootScopeCommentFilter(kinds, listOf(addressTagValue))),
+                Json.encodeToString(ParentScopeCommentFilter(kinds, listOf(addressTagValue))),
+            )
+
+        val events = relayPool.subscribeWithTimeout(relays, filters, RelayPool.PER_RELAY_TIMEOUT_MS)
+
+        val comments = events.map { event ->
+          Comment(
+              id = event.id,
+              content = event.content,
+              authorPubkey = event.pubkey,
+              createdAt = event.createdAt,
+              kind = event.kind,
+              event = event,
           )
+        }
 
-      val events = relayPool.subscribeWithTimeout(relays, filters, RelayPool.PER_RELAY_TIMEOUT_MS)
-
-      val comments = events.map { event ->
-        Comment(
-            id = event.id,
-            content = event.content,
-            authorPubkey = event.pubkey,
-            createdAt = event.createdAt,
-            kind = event.kind,
-            event = event,
-        )
+        Result.success(comments)
+      } catch (e: IOException) {
+        Log.e(TAG, "Error getting comments", e)
+        Result.failure(e)
+      } catch (e: IllegalArgumentException) {
+        Log.e(TAG, "Error getting comments", e)
+        Result.failure(e)
       }
-
-      Result.success(comments)
-    } catch (e: IOException) {
-      Log.e(TAG, "Error getting comments", e)
-      Result.failure(e)
-    } catch (e: IllegalArgumentException) {
-      Log.e(TAG, "Error getting comments", e)
-      Result.failure(e)
-    }
-  }
 
   override fun createCommentEvent(
       hexPubkey: String,
@@ -148,18 +145,17 @@ constructor(
     }
   }
 
-  override suspend fun publishComment(signedEventJson: String): Result<PublishResult> {
-    return try {
-      val relays = relayListProvider.getRelays()
-      relayPool.publishEvent(relays, signedEventJson, RelayPool.PER_RELAY_TIMEOUT_MS)
-    } catch (e: IOException) {
-      Log.e(TAG, "Error publishing comment", e)
-      Result.failure(e)
-    } catch (e: IllegalArgumentException) {
-      Log.e(TAG, "Error publishing comment", e)
-      Result.failure(e)
-    }
-  }
+  override suspend fun publishComment(signedEventJson: String): Result<PublishResult> =
+      try {
+        val relays = relayListProvider.getRelays()
+        relayPool.publishEvent(relays, signedEventJson, RelayPool.PER_RELAY_TIMEOUT_MS)
+      } catch (e: IOException) {
+        Log.e(TAG, "Error publishing comment", e)
+        Result.failure(e)
+      } catch (e: IllegalArgumentException) {
+        Log.e(TAG, "Error publishing comment", e)
+        Result.failure(e)
+      }
 
   companion object {
     private const val TAG = "RelayCommentRepository"

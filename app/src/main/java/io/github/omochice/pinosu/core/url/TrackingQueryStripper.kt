@@ -41,7 +41,9 @@ private const val TRACKING_KEY_PREFIX = "utm_"
 fun stripTrackingQueryParameters(url: String): String {
   val hashIndex = url.indexOf('#')
   val queryIndex = url.indexOf('?')
-  if (queryIndex == -1 || hashIndex != -1 && hashIndex < queryIndex) {
+  val hasNoQuery = queryIndex == -1
+  val isQuestionMarkInFragment = hashIndex != -1 && hashIndex < queryIndex
+  if (hasNoQuery || isQuestionMarkInFragment) {
     return url
   }
   val queryEnd = if (hashIndex == -1) url.length else hashIndex

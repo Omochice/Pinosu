@@ -154,11 +154,8 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
       val failed = allResults.filter { it.second != "OK" }.map { Pair(it.first, it.second) }
 
       if (successful.isEmpty()) {
-        Result.failure(
-            Exception(
-                "Failed to publish to any relay: ${failed.joinToString { "${it.first}: ${it.second}" }}"
-            )
-        )
+        val failures = failed.joinToString { "${it.first}: ${it.second}" }
+        Result.failure(Exception("Failed to publish to any relay: $failures"))
       } else {
         Result.success(PublishResult(eventId, successful, failed))
       }

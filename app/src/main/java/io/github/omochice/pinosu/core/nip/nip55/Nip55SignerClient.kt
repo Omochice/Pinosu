@@ -16,27 +16,28 @@ import javax.inject.Singleton
 @Singleton
 class Nip55SignerClient
 @Inject
-constructor(@param:ApplicationContext private val context: Context) {
+constructor(
+    @param:ApplicationContext private val context: Context,
+) {
 
   /**
    * Check if NIP-55 signer app is installed
    *
    * @return true if NIP-55 signer is installed, false otherwise
    */
-  fun checkNip55SignerInstalled(): Boolean {
-    return try {
-      context.packageManager.getPackageInfo(
-          NIP55_SIGNER_PACKAGE_NAME,
-          PackageManager.GET_ACTIVITIES,
-      )
-      true
-    } catch (_: PackageManager.NameNotFoundException) {
-      false
-    } catch (e: SecurityException) {
-      Log.w(TAG, "Security exception checking NIP-55 signer: ${e.message}")
-      false
-    }
-  }
+  fun checkNip55SignerInstalled(): Boolean =
+      try {
+        context.packageManager.getPackageInfo(
+            NIP55_SIGNER_PACKAGE_NAME,
+            PackageManager.GET_ACTIVITIES,
+        )
+        true
+      } catch (_: PackageManager.NameNotFoundException) {
+        false
+      } catch (e: SecurityException) {
+        Log.w(TAG, "Security exception checking NIP-55 signer: ${e.message}")
+        false
+      }
 
   /**
    * Create Intent for NIP-55 public key retrieval request

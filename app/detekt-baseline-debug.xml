@@ -22,90 +22,6 @@
     <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val write: Boolean = true</ID>
     <ID>BooleanPropertyNaming:SettingsUiState.kt:SettingsUiState$val clientTagEnabled: Boolean = true</ID>
     <ID>BooleanPropertyNaming:Theme.kt:val darkTheme = when (themeMode) { ThemeMode.System -&gt; isSystemInDarkTheme() ThemeMode.Light -&gt; false ThemeMode.Dark -&gt; true }</ID>
-    <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$ </ID>
-    <ID>ClassSignature:AppInfoUiState.kt:AppInfoUiState$val</ID>
-    <ID>ClassSignature:CachedRelayListProvider.kt:CachedRelayListProvider$)</ID>
-    <ID>ClassSignature:CachedRelayListProvider.kt:CachedRelayListProvider$private</ID>
-    <ID>ClassSignature:FeedItemReaderViewModel.kt:FeedItemReaderViewModel$)</ID>
-    <ID>ClassSignature:FeedItemReaderViewModel.kt:FeedItemReaderViewModel$@</ID>
-    <ID>ClassSignature:FeedItemReaderViewModel.kt:FeedItemReaderViewModel$loadedItems</ID>
-    <ID>ClassSignature:GetBookmarkListUseCaseImpl.kt:GetBookmarkListUseCaseImpl$)</ID>
-    <ID>ClassSignature:GetBookmarkListUseCaseImpl.kt:GetBookmarkListUseCaseImpl$private</ID>
-    <ID>ClassSignature:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$)</ID>
-    <ID>ClassSignature:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$okHttpClient</ID>
-    <ID>ClassSignature:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$private</ID>
-    <ID>ClassSignature:HttpFeedRepository.kt:HttpFeedRepository$)</ID>
-    <ID>ClassSignature:HttpFeedRepository.kt:HttpFeedRepository$@</ID>
-    <ID>ClassSignature:HttpFeedRepository.kt:HttpFeedRepository$private</ID>
-    <ID>ClassSignature:LocalAuthDataSource.kt:LocalAuthDataSource$)</ID>
-    <ID>ClassSignature:LocalAuthDataSource.kt:LocalAuthDataSource$private</ID>
-    <ID>ClassSignature:LocalClientTagRepository.kt:LocalClientTagRepository$)</ID>
-    <ID>ClassSignature:LocalClientTagRepository.kt:LocalClientTagRepository$private</ID>
-    <ID>ClassSignature:LocalReadItemRepository.kt:LocalReadItemRepository$)</ID>
-    <ID>ClassSignature:LocalReadItemRepository.kt:LocalReadItemRepository$private</ID>
-    <ID>ClassSignature:LocalReadItemVisibilityRepository.kt:LocalReadItemVisibilityRepository$)</ID>
-    <ID>ClassSignature:LocalReadItemVisibilityRepository.kt:LocalReadItemVisibilityRepository$@</ID>
-    <ID>ClassSignature:LocalSettingsDataSource.kt:LocalSettingsDataSource$)</ID>
-    <ID>ClassSignature:LocalSettingsDataSource.kt:LocalSettingsDataSource$@</ID>
-    <ID>ClassSignature:LocalSettingsRepository.kt:LocalSettingsRepository$)</ID>
-    <ID>ClassSignature:LocalSettingsRepository.kt:LocalSettingsRepository$private</ID>
-    <ID>ClassSignature:LocalStartupScreenDataSource.kt:LocalStartupScreenDataSource$)</ID>
-    <ID>ClassSignature:LocalStartupScreenDataSource.kt:LocalStartupScreenDataSource$@</ID>
-    <ID>ClassSignature:LocalStartupScreenRepository.kt:LocalStartupScreenRepository$)</ID>
-    <ID>ClassSignature:LocalStartupScreenRepository.kt:LocalStartupScreenRepository$StartupScreenRepository</ID>
-    <ID>ClassSignature:LocalStartupScreenRepository.kt:LocalStartupScreenRepository$private</ID>
-    <ID>ClassSignature:Nip01ProfileFetcher.kt:Nip01ProfileFetcherImpl.ProfileFilter$ </ID>
-    <ID>ClassSignature:Nip01ProfileFetcher.kt:Nip01ProfileFetcherImpl.ProfileFilter$val</ID>
-    <ID>ClassSignature:Nip55SignerClient.kt:Nip55SignerClient$)</ID>
-    <ID>ClassSignature:Nip55SignerClient.kt:Nip55SignerClient$@</ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Closed$ </ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Closed$val</ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Eose$ </ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Eose$val</ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Event$ </ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Event$val</ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Ok$ </ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Ok$NostrRelayMessage</ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Ok$val</ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Unknown$ </ID>
-    <ID>ClassSignature:NostrRelayMessage.kt:NostrRelayMessage.Unknown$val</ID>
-    <ID>ClassSignature:ObserveBootstrapRelaysUseCaseImpl.kt:ObserveBootstrapRelaysUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveBootstrapRelaysUseCaseImpl.kt:ObserveBootstrapRelaysUseCaseImpl$private</ID>
-    <ID>ClassSignature:ObserveClientTagEnabledUseCaseImpl.kt:ObserveClientTagEnabledUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveClientTagEnabledUseCaseImpl.kt:ObserveClientTagEnabledUseCaseImpl$private</ID>
-    <ID>ClassSignature:ObserveDisplayModeUseCaseImpl.kt:ObserveDisplayModeUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveDisplayModeUseCaseImpl.kt:ObserveDisplayModeUseCaseImpl$private</ID>
-    <ID>ClassSignature:ObserveFeedTitlesUseCaseImpl.kt:ObserveFeedTitlesUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveFeedTitlesUseCaseImpl.kt:ObserveFeedTitlesUseCaseImpl$private</ID>
-    <ID>ClassSignature:ObserveLanguageModeUseCaseImpl.kt:ObserveLanguageModeUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveLanguageModeUseCaseImpl.kt:ObserveLanguageModeUseCaseImpl$private</ID>
-    <ID>ClassSignature:ObserveStartupScreenUseCaseImpl.kt:ObserveStartupScreenUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveStartupScreenUseCaseImpl.kt:ObserveStartupScreenUseCaseImpl$ObserveStartupScreenUseCase</ID>
-    <ID>ClassSignature:ObserveStartupScreenUseCaseImpl.kt:ObserveStartupScreenUseCaseImpl$private</ID>
-    <ID>ClassSignature:ObserveThemeModeUseCaseImpl.kt:ObserveThemeModeUseCaseImpl$)</ID>
-    <ID>ClassSignature:ObserveThemeModeUseCaseImpl.kt:ObserveThemeModeUseCaseImpl$private</ID>
-    <ID>ClassSignature:PublishFeedSubscriptionListUseCaseImpl.kt:PublishFeedSubscriptionListUseCaseImpl$)</ID>
-    <ID>ClassSignature:PublishFeedSubscriptionListUseCaseImpl.kt:PublishFeedSubscriptionListUseCaseImpl$PublishFeedSubscriptionListUseCase</ID>
-    <ID>ClassSignature:PublishFeedSubscriptionListUseCaseImpl.kt:PublishFeedSubscriptionListUseCaseImpl$private</ID>
-    <ID>ClassSignature:RelayCommentRepository.kt:EventIdFilter$ </ID>
-    <ID>ClassSignature:RelayCommentRepository.kt:EventIdFilter$val</ID>
-    <ID>ClassSignature:SetBootstrapRelaysUseCaseImpl.kt:SetBootstrapRelaysUseCaseImpl$)</ID>
-    <ID>ClassSignature:SetBootstrapRelaysUseCaseImpl.kt:SetBootstrapRelaysUseCaseImpl$private</ID>
-    <ID>ClassSignature:SetClientTagEnabledUseCaseImpl.kt:SetClientTagEnabledUseCaseImpl$)</ID>
-    <ID>ClassSignature:SetClientTagEnabledUseCaseImpl.kt:SetClientTagEnabledUseCaseImpl$private</ID>
-    <ID>ClassSignature:SetDisplayModeUseCaseImpl.kt:SetDisplayModeUseCaseImpl$)</ID>
-    <ID>ClassSignature:SetDisplayModeUseCaseImpl.kt:SetDisplayModeUseCaseImpl$private</ID>
-    <ID>ClassSignature:SetLanguageModeUseCaseImpl.kt:SetLanguageModeUseCaseImpl$)</ID>
-    <ID>ClassSignature:SetLanguageModeUseCaseImpl.kt:SetLanguageModeUseCaseImpl$private</ID>
-    <ID>ClassSignature:SetStartupScreenUseCaseImpl.kt:SetStartupScreenUseCaseImpl$)</ID>
-    <ID>ClassSignature:SetStartupScreenUseCaseImpl.kt:SetStartupScreenUseCaseImpl$SetStartupScreenUseCase</ID>
-    <ID>ClassSignature:SetStartupScreenUseCaseImpl.kt:SetStartupScreenUseCaseImpl$private</ID>
-    <ID>ClassSignature:SetThemeModeUseCaseImpl.kt:SetThemeModeUseCaseImpl$)</ID>
-    <ID>ClassSignature:SetThemeModeUseCaseImpl.kt:SetThemeModeUseCaseImpl$private</ID>
-    <ID>ClassSignature:SettingsBootstrapRelayProvider.kt:SettingsBootstrapRelayProvider$)</ID>
-    <ID>ClassSignature:SettingsBootstrapRelayProvider.kt:SettingsBootstrapRelayProvider$private</ID>
-    <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$ </ID>
-    <ID>ClassSignature:UrlMetadataFetcher.kt:UrlMetadata$val</ID>
     <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>Deprecation:AppInfoScreen.kt:LocalClipboardManager</ID>
@@ -114,23 +30,6 @@
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
     <ID>Deprecation:LoginScreen.kt:rememberModalBottomSheetState</ID>
-    <ID>FunctionExpressionBody:CachedRelayListProvider.kt:CachedRelayListProvider${</ID>
-    <ID>FunctionExpressionBody:LocalAuthDataSource.kt:LocalAuthDataSource${</ID>
-    <ID>FunctionExpressionBody:MainScreen.kt:{</ID>
-    <ID>FunctionExpressionBody:NetworkModule.kt:NetworkModule${</ID>
-    <ID>FunctionExpressionBody:Nip19EventResolver.kt:Nip19EventResolver${</ID>
-    <ID>FunctionExpressionBody:Nip55AuthRepository.kt:Nip55AuthRepository${</ID>
-    <ID>FunctionExpressionBody:Nip55SignerClient.kt:Nip55SignerClient${</ID>
-    <ID>FunctionExpressionBody:NostrRelayMessage.kt:NostrRelayMessageSerializer${</ID>
-    <ID>FunctionExpressionBody:PostBookmarkViewModel.kt:{</ID>
-    <ID>FunctionExpressionBody:RelayBookmarkRepository.kt:RelayBookmarkRepository${</ID>
-    <ID>FunctionExpressionBody:RelayBookmarkRepository.kt:RelayBookmarkRepository.Companion${</ID>
-    <ID>FunctionExpressionBody:RelayCommentRepository.kt:RelayCommentRepository${</ID>
-    <ID>FunctionExpressionBody:UiText.kt:UiText${</ID>
-    <ID>FunctionLiteral:FeedDestinations.kt: </ID>
-    <ID>FunctionLiteral:FeedItemList.kt:-&gt;</ID>
-    <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl${</ID>
-    <ID>FunctionLiteral:RelayPool.kt:RelayPoolImpl$}</ID>
     <ID>InjectDispatcher:FeedLogoutCleanup.kt:FeedLogoutCleanup$IO</ID>
     <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
     <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>
@@ -139,7 +38,6 @@
     <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>LongParameterList:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
-    <ID>MixedConditionOperators:TrackingQueryStripper.kt:queryIndex</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
     <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>

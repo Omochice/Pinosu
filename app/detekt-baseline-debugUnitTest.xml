@@ -2,11 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>FunctionExpressionBody:FakeRelayPoolTest.kt:FakeRelayPoolTest${</ID>
-    <ID>FunctionExpressionBody:Nip65EventParserTest.kt:Nip65EventParserTest${</ID>
-    <ID>FunctionExpressionBody:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest${</ID>
     <ID>InjectDispatcher:DataStoreFile.kt:DataStoreFile$IO</ID>
-    <ID>StringTemplate:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$test-event-id-</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:PostBookmarkUseCaseTest.kt:PostBookmarkUseCaseTest$39701</ID>

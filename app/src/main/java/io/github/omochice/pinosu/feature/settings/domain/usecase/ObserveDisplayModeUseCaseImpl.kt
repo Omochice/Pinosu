@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class ObserveDisplayModeUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : ObserveDisplayModeUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : ObserveDisplayModeUseCase {
 
   override fun invoke(): StateFlow<BookmarkDisplayMode> = settingsRepository.displayModeFlow
 }

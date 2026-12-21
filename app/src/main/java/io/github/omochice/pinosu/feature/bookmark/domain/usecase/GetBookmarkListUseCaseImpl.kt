@@ -13,7 +13,9 @@ import javax.inject.Inject
  */
 class GetBookmarkListUseCaseImpl
 @Inject
-constructor(private val bookmarkRepository: BookmarkRepository) : GetBookmarkListUseCase {
+constructor(
+    private val bookmarkRepository: BookmarkRepository,
+) : GetBookmarkListUseCase {
 
   /**
    * Retrieve a bookmark list, optionally constrained to a single author

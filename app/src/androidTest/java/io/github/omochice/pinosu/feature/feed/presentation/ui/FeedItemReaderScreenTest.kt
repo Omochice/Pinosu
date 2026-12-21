@@ -117,7 +117,7 @@ class FeedItemReaderScreenTest {
     val column = composeTestRule.onNodeWithTag("readerArticle").getUnclippedBoundsInRoot()
     assertTrue(column.right - column.left <= 640.dp, "column was ${column.right - column.left}")
     assertTrue(
-        abs(((column.left - screen.left) - (screen.right - column.right)).value) < 1f,
+        abs((column.left - screen.left - (screen.right - column.right)).value) < 1f,
         "the column should be centered",
     )
     assertTrue(button.left >= column.left, "the content should be inside the column")

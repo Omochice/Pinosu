@@ -11,7 +11,9 @@ import javax.inject.Inject
  */
 class SetThemeModeUseCaseImpl
 @Inject
-constructor(private val settingsRepository: SettingsRepository) : SetThemeModeUseCase {
+constructor(
+    private val settingsRepository: SettingsRepository,
+) : SetThemeModeUseCase {
 
   override fun invoke(mode: ThemeMode) {
     settingsRepository.setThemeMode(mode)

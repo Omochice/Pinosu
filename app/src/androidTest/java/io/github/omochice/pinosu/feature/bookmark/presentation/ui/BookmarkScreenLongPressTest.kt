@@ -31,7 +31,8 @@ class BookmarkScreenLongPressTest {
           url = "https://example.com",
           urls = listOf("https://example.com"),
           rawJson =
-              """{"id":"abc","pubkey":"64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924","created_at":1000,"kind":39701,"tags":[],"content":"hello","sig":"xyz"}""",
+              """{"id":"abc","pubkey":"64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924",""" +
+                  """"created_at":1000,"kind":39701,"tags":[],"content":"hello","sig":"xyz"}""",
           event =
               BookmarkedEvent(
                   kind = NipB0.KIND_BOOKMARK_LIST,

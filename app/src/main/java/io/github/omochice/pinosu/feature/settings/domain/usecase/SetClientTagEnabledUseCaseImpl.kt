@@ -10,7 +10,9 @@ import javax.inject.Inject
  */
 class SetClientTagEnabledUseCaseImpl
 @Inject
-constructor(private val clientTagRepository: ClientTagRepository) : SetClientTagEnabledUseCase {
+constructor(
+    private val clientTagRepository: ClientTagRepository,
+) : SetClientTagEnabledUseCase {
 
   override fun invoke(enabled: Boolean) {
     clientTagRepository.setClientTagEnabled(enabled)

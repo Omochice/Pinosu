@@ -28,50 +28,36 @@ sealed class NostrRelayMessage {
    *
    * Format: `["EVENT", subscriptionId, eventObject]`
    */
-  data class Event(
-      val subscriptionId: String,
-      val event: NostrEvent,
-  ) : NostrRelayMessage()
+  data class Event(val subscriptionId: String, val event: NostrEvent) : NostrRelayMessage()
 
   /**
    * OK message indicating the result of publishing an event
    *
    * Format: `["OK", eventId, accepted, message?]`
    */
-  data class Ok(
-      val eventId: String,
-      val accepted: Boolean,
-      val message: String = "",
-  ) : NostrRelayMessage()
+  data class Ok(val eventId: String, val accepted: Boolean, val message: String = "") :
+      NostrRelayMessage()
 
   /**
    * EOSE (End of Stored Events) message
    *
    * Format: `["EOSE", subscriptionId]`
    */
-  data class Eose(
-      val subscriptionId: String,
-  ) : NostrRelayMessage()
+  data class Eose(val subscriptionId: String) : NostrRelayMessage()
 
   /**
    * CLOSED message indicating subscription was closed
    *
    * Format: `["CLOSED", subscriptionId, message?]`
    */
-  data class Closed(
-      val subscriptionId: String,
-      val message: String = "",
-  ) : NostrRelayMessage()
+  data class Closed(val subscriptionId: String, val message: String = "") : NostrRelayMessage()
 
   /**
    * Unknown message type
    *
    * Used for unrecognized message types to allow forward compatibility.
    */
-  data class Unknown(
-      val type: String,
-      val raw: JsonArray,
-  ) : NostrRelayMessage()
+  data class Unknown(val type: String, val raw: JsonArray) : NostrRelayMessage()
 }
 
 /**
@@ -84,9 +70,8 @@ internal object NostrRelayMessageSerializer : KSerializer<NostrRelayMessage> {
 
   override val descriptor: SerialDescriptor = buildClassSerialDescriptor("NostrRelayMessage")
 
-  override fun serialize(encoder: Encoder, value: NostrRelayMessage) {
-    throw SerializationException("Serialization of NostrRelayMessage is not supported")
-  }
+  override fun serialize(encoder: Encoder, value: NostrRelayMessage): Unit =
+      throw SerializationException("Serialization of NostrRelayMessage is not supported")
 
   override fun deserialize(decoder: Decoder): NostrRelayMessage {
     val jsonDecoder =

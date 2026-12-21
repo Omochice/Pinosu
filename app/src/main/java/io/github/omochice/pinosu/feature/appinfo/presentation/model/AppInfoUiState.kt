@@ -6,10 +6,7 @@ package io.github.omochice.pinosu.feature.appinfo.presentation.model
  * @property versionName Application version name from BuildConfig
  * @property commitHash Git commit hash from BuildConfig
  */
-data class AppInfoUiState(
-    val versionName: String,
-    val commitHash: String,
-) {
+data class AppInfoUiState(val versionName: String, val commitHash: String) {
   /** Formatted version text that appends the commit hash when available. */
   val versionDisplayText: String
     get() =

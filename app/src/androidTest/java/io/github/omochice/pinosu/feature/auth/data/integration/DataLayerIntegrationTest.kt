@@ -76,7 +76,6 @@ class DataLayerIntegrationTest {
    */
   @Test
   fun `checkNip55SignerInstalled should use Nip55SignerClient`() {
-
     val isInstalled = authRepository.checkNip55SignerInstalled()
 
     assertTrue(isInstalled || !isInstalled, "checkNip55SignerInstalled should return boolean")

@@ -187,15 +187,14 @@ class Nip65EventParserTest {
     assertTrue(relay.write, "write should be true for unknown marker")
   }
 
-  private fun createNip65Event(tags: List<List<String>>): NostrEvent {
-    return NostrEvent(
-        id = "test-event-id",
-        pubkey = "test-pubkey",
-        createdAt = 1_234_567_890L,
-        kind = 10002,
-        tags = tags,
-        content = "",
-        sig = "dummy-sig",
-    )
-  }
+  private fun createNip65Event(tags: List<List<String>>): NostrEvent =
+      NostrEvent(
+          id = "test-event-id",
+          pubkey = "test-pubkey",
+          createdAt = 1_234_567_890L,
+          kind = 10002,
+          tags = tags,
+          content = "",
+          sig = "dummy-sig",
+      )
 }

@@ -58,51 +58,50 @@ constructor(
    * @param until Unix timestamp upper bound for pagination (inclusive per NIP-01), null for latest
    * @return Success(BookmarkList) if found, Success(null) if no bookmarks, Failure on error
    */
-  override suspend fun getBookmarkList(authorPubkey: String?, until: Long?): Result<BookmarkList?> {
-    return try {
-      val hexPubkey = authorPubkey?.let { Pubkey.parse(it)?.hex }
-      if (authorPubkey != null && hexPubkey == null) {
-        return Result.failure(IllegalArgumentException("Invalid npub format"))
-      }
-      val authorsClause = hexPubkey?.let { ""","authors":["$it"]""" }.orEmpty()
-
-      val relays = relayListProvider.getRelays()
-      val untilClause = until?.let { ""","until":$it""" }.orEmpty()
-      val filter =
-          """{"kinds":[${NipB0.KIND_BOOKMARK_LIST}],"limit":$PAGE_SIZE$authorsClause$untilClause}"""
-      val events =
-          relayPool.subscribeWithTimeout(relays, listOf(filter), RelayPool.PER_RELAY_TIMEOUT_MS)
-
-      if (events.isEmpty()) {
-        Result.success(null)
-      } else {
-        val mostRecentEvent = events.maxBy { it.createdAt }
-
-        val allItems = coroutineScope {
-          events.map { event -> async { buildBookmarkItem(event) } }.awaitAll().filterNotNull()
+  override suspend fun getBookmarkList(authorPubkey: String?, until: Long?): Result<BookmarkList?> =
+      try {
+        val hexPubkey = authorPubkey?.let { Pubkey.parse(it)?.hex }
+        if (authorPubkey != null && hexPubkey == null) {
+          return Result.failure(IllegalArgumentException("Invalid npub format"))
         }
+        val authorsClause = hexPubkey?.let { ""","authors":["$it"]""" }.orEmpty()
 
-        val itemsWithEvents = allItems.sortedByDescending { it.event?.createdAt ?: 0L }
-        val encryptedContent = mostRecentEvent.content.ifEmpty { null }
+        val relays = relayListProvider.getRelays()
+        val untilClause = until?.let { ""","until":$it""" }.orEmpty()
+        val filter =
+            """{"kinds":[${NipB0.KIND_BOOKMARK_LIST}],"limit":$PAGE_SIZE$authorsClause$untilClause}"""
+        val events =
+            relayPool.subscribeWithTimeout(relays, listOf(filter), RelayPool.PER_RELAY_TIMEOUT_MS)
 
-        Result.success(
-            BookmarkList(
-                pubkey = mostRecentEvent.pubkey,
-                items = itemsWithEvents,
-                createdAt = mostRecentEvent.createdAt,
-                encryptedContent = encryptedContent,
-                hasMore = events.size >= PAGE_SIZE,
-            )
-        )
+        if (events.isEmpty()) {
+          Result.success(null)
+        } else {
+          val mostRecentEvent = events.maxBy { it.createdAt }
+
+          val allItems = coroutineScope {
+            events.map { event -> async { buildBookmarkItem(event) } }.awaitAll().filterNotNull()
+          }
+
+          val itemsWithEvents = allItems.sortedByDescending { it.event?.createdAt ?: 0L }
+          val encryptedContent = mostRecentEvent.content.ifEmpty { null }
+
+          Result.success(
+              BookmarkList(
+                  pubkey = mostRecentEvent.pubkey,
+                  items = itemsWithEvents,
+                  createdAt = mostRecentEvent.createdAt,
+                  encryptedContent = encryptedContent,
+                  hasMore = events.size >= PAGE_SIZE,
+              )
+          )
+        }
+      } catch (e: IOException) {
+        Log.e(TAG, "Error getting bookmark list", e)
+        Result.failure(e)
+      } catch (e: IllegalArgumentException) {
+        Log.e(TAG, "Error getting bookmark list", e)
+        Result.failure(e)
       }
-    } catch (e: IOException) {
-      Log.e(TAG, "Error getting bookmark list", e)
-      Result.failure(e)
-    } catch (e: IllegalArgumentException) {
-      Log.e(TAG, "Error getting bookmark list", e)
-      Result.failure(e)
-    }
-  }
 
   /**
    * Create an unsigned bookmark event
@@ -212,15 +211,14 @@ constructor(
    * @param signedEventJson Signed event as JSON string
    * @return Result containing PublishResult on success or error on failure
    */
-  override suspend fun publishBookmark(signedEventJson: String): Result<PublishResult> {
-    return try {
-      val relays = relayListProvider.getRelays()
-      relayPool.publishEvent(relays, signedEventJson, RelayPool.PER_RELAY_TIMEOUT_MS)
-    } catch (e: IOException) {
-      Log.e(TAG, "Error publishing bookmark", e)
-      Result.failure(e)
-    }
-  }
+  override suspend fun publishBookmark(signedEventJson: String): Result<PublishResult> =
+      try {
+        val relays = relayListProvider.getRelays()
+        relayPool.publishEvent(relays, signedEventJson, RelayPool.PER_RELAY_TIMEOUT_MS)
+      } catch (e: IOException) {
+        Log.e(TAG, "Error publishing bookmark", e)
+        Result.failure(e)
+      }
 
   companion object {
     private const val TAG = "RelayBookmarkRepository"
@@ -228,13 +226,12 @@ constructor(
     private const val SCHEME_HTTPS = "https://"
     private const val SCHEME_HTTP = "http://"
 
-    private fun isValidUrl(url: String): Boolean {
-      return try {
-        val uri = URI(url)
-        uri.scheme in listOf("http", "https") && uri.host != null
-      } catch (_: URISyntaxException) {
-        false
-      }
-    }
+    private fun isValidUrl(url: String): Boolean =
+        try {
+          val uri = URI(url)
+          uri.scheme in listOf("http", "https") && uri.host != null
+        } catch (_: URISyntaxException) {
+          false
+        }
   }
 }

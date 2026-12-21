@@ -17,10 +17,7 @@ import org.jsoup.Jsoup
  * @property title og:title or HTML title
  * @property imageUrl og:image URL
  */
-data class UrlMetadata(
-    val title: String? = null,
-    val imageUrl: String? = null,
-)
+data class UrlMetadata(val title: String? = null, val imageUrl: String? = null)
 
 /** Fetches URL metadata (Open Graph tags) */
 interface UrlMetadataFetcher {
