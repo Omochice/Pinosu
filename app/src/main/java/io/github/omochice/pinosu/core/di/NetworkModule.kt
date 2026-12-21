@@ -16,14 +16,13 @@ import okhttp3.OkHttpClient
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-  private const val TIMEOUT_SECONDS = 10L
-
   @Provides
   @Singleton
+  @Suppress("MagicNumber")
   fun provideOkHttpClient(): OkHttpClient {
     return OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
         .build()
   }
 }
