@@ -70,17 +70,13 @@ constructor(
    * @return Stored login mode
    */
   suspend fun getLoginMode(): io.github.omochice.pinosu.feature.auth.domain.model.LoginMode =
-      try {
-        activeDataStore.data.first().loginMode
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: IOException) {
-        Log.w(TAG, "Failed to read login mode: ${e.message}")
-        LoginMode.Nip55Signer
-      } catch (e: IllegalStateException) {
-        Log.w(TAG, "Failed to read login mode: ${e.message}")
-        LoginMode.Nip55Signer
-      }
+      storageResult {
+            activeDataStore.data.first().loginMode
+          }
+          .getOrElse { e ->
+            Log.w(TAG, "Failed to read login mode: ${e.message}")
+            LoginMode.Nip55Signer
+          }
 
   /**
    * Retrieve saved user information
@@ -88,18 +84,14 @@ constructor(
    * @return Saved user, null if not exists or invalid
    */
   suspend fun getUser(): User? =
-      try {
-        val data = activeDataStore.data.first()
-        data.userPubkey?.let { Pubkey.parse(it) }?.let { User(it) }
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: IOException) {
-        Log.w(TAG, "Failed to read user data: ${e.message}")
-        null
-      } catch (e: IllegalStateException) {
-        Log.w(TAG, "Failed to read user data: ${e.message}")
-        null
-      }
+      storageResult {
+            val data = activeDataStore.data.first()
+            data.userPubkey?.let { Pubkey.parse(it) }?.let { User(it) }
+          }
+          .getOrElse { e ->
+            Log.w(TAG, "Failed to read user data: ${e.message}")
+            null
+          }
 
   /**
    * Save relay list
@@ -117,17 +109,13 @@ constructor(
    * @return Saved relay list, null if not exists
    */
   suspend fun getRelayList(): List<RelayConfig>? =
-      try {
-        activeDataStore.data.first().relayList
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: IOException) {
-        Log.w(TAG, "Failed to read relay list: ${e.message}")
-        null
-      } catch (e: IllegalStateException) {
-        Log.w(TAG, "Failed to read relay list: ${e.message}")
-        null
-      }
+      storageResult {
+            activeDataStore.data.first().relayList
+          }
+          .getOrElse { e ->
+            Log.w(TAG, "Failed to read relay list: ${e.message}")
+            null
+          }
 
   /**
    * Clear login state
@@ -138,21 +126,24 @@ constructor(
     updateOrFail("Failed to clear login state") { AuthData.DEFAULT }
   }
 
-  @Suppress("ThrowsCount")
   private suspend fun updateOrFail(
       failureMessage: String,
       transform: suspend (AuthData) -> AuthData,
   ) {
-    try {
-      activeDataStore.updateData(transform)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: IOException) {
-      throw StorageError.WriteError("$failureMessage: ${e.message}", e)
-    } catch (e: IllegalStateException) {
-      throw StorageError.WriteError("$failureMessage: ${e.message}", e)
-    }
+    storageResult { activeDataStore.updateData(transform) }
+        .onFailure { e -> throw StorageError.WriteError("$failureMessage: ${e.message}", e) }
   }
+
+  private suspend fun <T> storageResult(access: suspend () -> T): Result<T> =
+      try {
+        Result.success(access())
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: IOException) {
+        Result.failure(e)
+      } catch (e: IllegalStateException) {
+        Result.failure(e)
+      }
 
   companion object {
     private const val TAG = "LocalAuthDataSource"
