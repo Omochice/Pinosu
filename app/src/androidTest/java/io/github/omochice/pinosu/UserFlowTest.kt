@@ -140,6 +140,16 @@ class UserFlowTest {
   }
 
   @Test
+  fun `logout flow step2 should leave the app on back from the login screen`() {
+    logOutFromBookmarks()
+    val activity = composeTestRule.activity
+
+    composeTestRule.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+
+    composeTestRule.waitUntil(timeoutMillis = 3000) { activity.isFinishing }
+  }
+
+  @Test
   fun `app restart when logged in should display bookmark screen`() {
     val testUser =
         User(
