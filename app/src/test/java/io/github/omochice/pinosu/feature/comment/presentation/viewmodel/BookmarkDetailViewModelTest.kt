@@ -77,7 +77,7 @@ class BookmarkDetailViewModelTest {
         assertTrue(state.comments.isEmpty())
         assertEquals("", state.commentInput)
         assertNull(state.error)
-        assertFalse(state.postSuccess)
+        assertFalse(state.isPosted)
       }
 
   @Test
@@ -255,7 +255,7 @@ class BookmarkDetailViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.first()
-        assertTrue(state.postSuccess)
+        assertTrue(state.isPosted)
         assertFalse(state.isSubmitting)
       }
 

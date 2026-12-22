@@ -39,7 +39,7 @@ constructor(
           FeedSubscriptionLoadResult.Reason.NO_USER_RELAYS
       )
     }
-    val relays = userRelays.filter { it.write }.ifEmpty { userRelays }
+    val relays = userRelays.filter { it.isWriteRelay }.ifEmpty { userRelays }
     val results =
         relayPool.queryEachRelay(
             relays,

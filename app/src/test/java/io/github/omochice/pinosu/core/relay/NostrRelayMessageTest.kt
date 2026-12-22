@@ -24,7 +24,7 @@ class NostrRelayMessageTest {
 
     val ok = message as NostrRelayMessage.Ok
     assertEquals("event-id", ok.eventId)
-    assertTrue(ok.accepted, "accepted should reflect the boolean true")
+    assertTrue(ok.isAccepted, "isAccepted should reflect the boolean true")
     assertEquals("stored", ok.message)
   }
 

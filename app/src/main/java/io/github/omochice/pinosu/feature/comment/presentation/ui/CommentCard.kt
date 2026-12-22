@@ -50,7 +50,7 @@ internal fun CommentCard(
     onCopyRawJson: (() -> Unit)? = null,
     onCopyNostrLink: (() -> Unit)? = null,
 ) {
-  var showMenu by remember { mutableStateOf(false) }
+  var isMenuExpanded by remember { mutableStateOf(false) }
   var pressOffset by remember { mutableStateOf(Offset.Zero) }
 
   Box {
@@ -60,7 +60,7 @@ internal fun CommentCard(
               detectTapGestures(
                   onLongPress = { offset ->
                     pressOffset = offset
-                    showMenu = true
+                    isMenuExpanded = true
                   }
               )
             },
@@ -71,12 +71,12 @@ internal fun CommentCard(
     }
 
     Box(modifier = Modifier.offset { IntOffset(pressOffset.x.toInt(), pressOffset.y.toInt()) }) {
-      DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+      DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.menu_copy_content)) },
             onClick = {
               onCopyContent(comment.content)
-              showMenu = false
+              isMenuExpanded = false
             },
         )
         onCopyRawJson?.let { handler ->
@@ -84,7 +84,7 @@ internal fun CommentCard(
               text = { Text(stringResource(R.string.menu_copy_raw_json)) },
               onClick = {
                 handler()
-                showMenu = false
+                isMenuExpanded = false
               },
           )
         }
@@ -93,7 +93,7 @@ internal fun CommentCard(
               text = { Text(stringResource(R.string.menu_copy_nostr_link)) },
               onClick = {
                 handler()
-                showMenu = false
+                isMenuExpanded = false
               },
           )
         }

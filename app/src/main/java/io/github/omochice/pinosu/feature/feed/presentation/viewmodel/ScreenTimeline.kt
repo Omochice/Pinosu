@@ -32,7 +32,9 @@ internal class ScreenTimeline(
 ) {
 
   private val _uiState =
-      MutableStateFlow(FeedUiState(showsReadItems = readItemStores.visibility.showsReadItems.value))
+      MutableStateFlow(
+          FeedUiState(areReadItemsShown = readItemStores.visibility.showsReadItems.value)
+      )
 
   val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
 

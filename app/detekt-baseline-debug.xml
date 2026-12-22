@@ -4,24 +4,6 @@
   <CurrentIssues>
     <ID>AbstractClassCanBeInterface:AuthEvent.kt:AuthEvent$AuthEvent</ID>
     <ID>AbstractClassCanBeInterface:NostrRelayMessage.kt:NostrRelayMessage$NostrRelayMessage</ID>
-    <ID>BooleanPropertyNaming:BookmarkDetailUiState.kt:BookmarkDetailUiState$val postSuccess: Boolean = false</ID>
-    <ID>BooleanPropertyNaming:BookmarkItemCard.kt:var showMenu by remember { mutableStateOf(false) }</ID>
-    <ID>BooleanPropertyNaming:CommentCard.kt:var showMenu by remember { mutableStateOf(false) }</ID>
-    <ID>BooleanPropertyNaming:FeedCategoryTabRow.kt:var expanded by remember { mutableStateOf(false) }</ID>
-    <ID>BooleanPropertyNaming:FeedUiState.kt:FeedUiState$val showsReadItems: Boolean = false</ID>
-    <ID>BooleanPropertyNaming:HtmlBlock.kt:val holdsImage = node is Element &amp;&amp; node.selectFirst(IMAGE) != null</ID>
-    <ID>BooleanPropertyNaming:LoginScreen.kt:var showBottomSheet by remember { mutableStateOf(false) }</ID>
-    <ID>BooleanPropertyNaming:MainActivity.kt:MainActivity$@androidx.annotation.VisibleForTesting internal var contentConsumed = false</ID>
-    <ID>BooleanPropertyNaming:MainActivity.kt:MainActivity$var appliedLanguageOnce by remember { mutableStateOf(false) }</ID>
-    <ID>BooleanPropertyNaming:MainActivity.kt:var showReadOnlyShareWarning by remember { mutableStateOf(false) }</ID>
-    <ID>BooleanPropertyNaming:Nip55SignerClient.kt:Nip55SignerClient$val rejected = intent.getBooleanExtra("rejected", false)</ID>
-    <ID>BooleanPropertyNaming:NostrRelayMessage.kt:NostrRelayMessage.Ok$val accepted: Boolean</ID>
-    <ID>BooleanPropertyNaming:NostrRelayMessage.kt:NostrRelayMessageSerializer$val accepted = (array[2] as? JsonPrimitive)?.booleanOrNull ?: throw SerializationException("OK accepted flag must be a boolean")</ID>
-    <ID>BooleanPropertyNaming:PostBookmarkUiState.kt:PostBookmarkUiState$val postSuccess: Boolean = false</ID>
-    <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val read: Boolean = true</ID>
-    <ID>BooleanPropertyNaming:RelayConfig.kt:RelayConfig$val write: Boolean = true</ID>
-    <ID>BooleanPropertyNaming:SettingsUiState.kt:SettingsUiState$val clientTagEnabled: Boolean = true</ID>
-    <ID>BooleanPropertyNaming:Theme.kt:val darkTheme = when (themeMode) { ThemeMode.System -&gt; isSystemInDarkTheme() ThemeMode.Light -&gt; false ThemeMode.Dark -&gt; true }</ID>
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>

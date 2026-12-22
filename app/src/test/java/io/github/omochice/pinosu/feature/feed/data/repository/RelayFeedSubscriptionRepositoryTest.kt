@@ -68,8 +68,10 @@ class RelayFeedSubscriptionRepositoryTest {
 
   @Test
   fun `load queries only the write relays when any relay is marked write`() = runTest {
-    val readOnly = RelayConfig(url = "wss://read.example.com", read = true, write = false)
-    val writeOnly = RelayConfig(url = "wss://write.example.com", read = false, write = true)
+    val readOnly =
+        RelayConfig(url = "wss://read.example.com", isReadRelay = true, isWriteRelay = false)
+    val writeOnly =
+        RelayConfig(url = "wss://write.example.com", isReadRelay = false, isWriteRelay = true)
     coEvery { relayListProvider.getUserRelays() } returns listOf(readOnly, writeOnly)
 
     repository.loadSubscriptionList(AUTHOR)
@@ -79,8 +81,10 @@ class RelayFeedSubscriptionRepositoryTest {
 
   @Test
   fun `load queries every user relay when none is marked write`() = runTest {
-    val first = RelayConfig(url = "wss://first.example.com", read = true, write = false)
-    val second = RelayConfig(url = "wss://second.example.com", read = true, write = false)
+    val first =
+        RelayConfig(url = "wss://first.example.com", isReadRelay = true, isWriteRelay = false)
+    val second =
+        RelayConfig(url = "wss://second.example.com", isReadRelay = true, isWriteRelay = false)
     coEvery { relayListProvider.getUserRelays() } returns listOf(first, second)
 
     repository.loadSubscriptionList(AUTHOR)

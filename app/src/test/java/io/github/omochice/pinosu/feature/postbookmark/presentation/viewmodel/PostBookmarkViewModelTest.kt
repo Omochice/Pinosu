@@ -67,7 +67,7 @@ class PostBookmarkViewModelTest {
     assertEquals("", state.comment, "comment should be empty")
     assertFalse(state.isSubmitting, "isSubmitting should be false")
     assertNull(state.errorMessage, "errorMessage should be null")
-    assertFalse(state.postSuccess, "postSuccess should be false")
+    assertFalse(state.isPosted, "isPosted should be false")
   }
 
   @Test
@@ -274,7 +274,7 @@ class PostBookmarkViewModelTest {
     advanceUntilIdle()
 
     val state = viewModel.uiState.first()
-    assertTrue(state.postSuccess, "postSuccess should be true")
+    assertTrue(state.isPosted, "isPosted should be true")
     assertFalse(state.isSubmitting, "isSubmitting should be false")
   }
 
@@ -319,7 +319,7 @@ class PostBookmarkViewModelTest {
     advanceUntilIdle()
 
     val state = revivedViewModel.uiState.first()
-    assertTrue(state.postSuccess, "revived ViewModel should rebuild and publish the signed event")
+    assertTrue(state.isPosted, "revived ViewModel should rebuild and publish the signed event")
     assertNull(state.errorMessage, "no build failure should be reported after process death")
     coVerify { postBookmarkUseCase.publishSignedEvent(any()) }
   }
@@ -337,7 +337,7 @@ class PostBookmarkViewModelTest {
     val state = viewModel.uiState.first()
     assertNotNull(state.errorMessage, "errorMessage should be set")
     assertFalse(state.isSubmitting, "isSubmitting should be false")
-    assertFalse(state.postSuccess, "postSuccess should be false")
+    assertFalse(state.isPosted, "isPosted should be false")
   }
 
   @Test
@@ -379,7 +379,7 @@ class PostBookmarkViewModelTest {
     val state = viewModel.uiState.first()
     assertNotNull(state.errorMessage, "errorMessage should be set")
     assertFalse(state.isSubmitting, "isSubmitting should be false")
-    assertFalse(state.postSuccess, "postSuccess should be false")
+    assertFalse(state.isPosted, "isPosted should be false")
   }
 
   @Test

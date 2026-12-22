@@ -174,7 +174,7 @@ constructor(
                   .publishSignedEvent(signedEventJson)
                   .onSuccess {
                     _uiState.update { state ->
-                      state.copy(isSubmitting = false, postSuccess = true, commentInput = "")
+                      state.copy(isSubmitting = false, isPosted = true, commentInput = "")
                     }
                   }
                   .onFailure {
@@ -200,7 +200,7 @@ constructor(
 
   /** Reset post success state */
   fun resetPostSuccess() {
-    _uiState.update { it.copy(postSuccess = false) }
+    _uiState.update { it.copy(isPosted = false) }
   }
 
   /** Report URL open failure */

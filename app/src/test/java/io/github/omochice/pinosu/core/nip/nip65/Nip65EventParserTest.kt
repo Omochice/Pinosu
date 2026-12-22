@@ -25,8 +25,8 @@ class Nip65EventParserTest {
     assertEquals(1, result.size, "Should return one relay")
     val relay = result.first()
     assertEquals("wss://relay.example.com", relay.url, "URL should match")
-    assertTrue(relay.read, "read should be true when no marker")
-    assertTrue(relay.write, "write should be true when no marker")
+    assertTrue(relay.isReadRelay, "isReadRelay should be true when no marker")
+    assertTrue(relay.isWriteRelay, "isWriteRelay should be true when no marker")
   }
 
   @Test
@@ -38,8 +38,8 @@ class Nip65EventParserTest {
     assertEquals(1, result.size, "Should return one relay")
     val relay = result.first()
     assertEquals("wss://read-relay.example.com", relay.url, "URL should match")
-    assertTrue(relay.read, "read should be true for read marker")
-    assertEquals(false, relay.write, "write should be false for read marker")
+    assertTrue(relay.isReadRelay, "isReadRelay should be true for read marker")
+    assertEquals(false, relay.isWriteRelay, "isWriteRelay should be false for read marker")
   }
 
   @Test
@@ -51,8 +51,8 @@ class Nip65EventParserTest {
     assertEquals(1, result.size, "Should return one relay")
     val relay = result.first()
     assertEquals("wss://write-relay.example.com", relay.url, "URL should match")
-    assertEquals(false, relay.read, "read should be false for write marker")
-    assertTrue(relay.write, "write should be true for write marker")
+    assertEquals(false, relay.isReadRelay, "isReadRelay should be false for write marker")
+    assertTrue(relay.isWriteRelay, "isWriteRelay should be true for write marker")
   }
 
   @Test
@@ -75,24 +75,24 @@ class Nip65EventParserTest {
             result.find { it.url == "wss://relay1.example.com" },
             "relay1 should be present",
         )
-    assertTrue(relay1.read, "relay1 should have read=true")
-    assertTrue(relay1.write, "relay1 should have write=true")
+    assertTrue(relay1.isReadRelay, "relay1 should have isReadRelay=true")
+    assertTrue(relay1.isWriteRelay, "relay1 should have isWriteRelay=true")
 
     val relay2 =
         assertNotNull(
             result.find { it.url == "wss://relay2.example.com" },
             "relay2 should be present",
         )
-    assertTrue(relay2.read, "relay2 should have read=true")
-    assertEquals(false, relay2.write, "relay2 should have write=false")
+    assertTrue(relay2.isReadRelay, "relay2 should have isReadRelay=true")
+    assertEquals(false, relay2.isWriteRelay, "relay2 should have isWriteRelay=false")
 
     val relay3 =
         assertNotNull(
             result.find { it.url == "wss://relay3.example.com" },
             "relay3 should be present",
         )
-    assertEquals(false, relay3.read, "relay3 should have read=false")
-    assertTrue(relay3.write, "relay3 should have write=true")
+    assertEquals(false, relay3.isReadRelay, "relay3 should have isReadRelay=false")
+    assertTrue(relay3.isWriteRelay, "relay3 should have isWriteRelay=true")
   }
 
   @Test
@@ -183,8 +183,8 @@ class Nip65EventParserTest {
 
     assertEquals(1, result.size, "Should return one relay")
     val relay = result.first()
-    assertTrue(relay.read, "read should be true for unknown marker")
-    assertTrue(relay.write, "write should be true for unknown marker")
+    assertTrue(relay.isReadRelay, "isReadRelay should be true for unknown marker")
+    assertTrue(relay.isWriteRelay, "isWriteRelay should be true for unknown marker")
   }
 
   private fun createNip65Event(tags: List<List<String>>): NostrEvent =

@@ -41,7 +41,7 @@ import org.junit.runner.RunWith
  *   immediately.
  * - Running app receives a share intent via [MainActivity.onNewIntent] and navigates to
  *   PostBookmark.
- * - Consumed shared content sets the contentConsumed flag, which is persisted via
+ * - Consumed shared content sets the isContentConsumed flag, which is persisted via
  *   savedInstanceState to prevent re-extraction on configuration change (e.g. rotation).
  * - The post form opened from a share intent keeps what the user typed when the screen rotates.
  */
@@ -213,7 +213,7 @@ class ShareIntentNavigationTest {
     }
     composeTestRule.onNodeWithText(getTestString(R.string.title_post_bookmark)).assertIsDisplayed()
 
-    // Wait for onSharedContentConsumed to set contentConsumed = true
+    // Wait for onSharedContentConsumed to set isContentConsumed = true
     composeTestRule.waitUntil(timeoutMillis = 5000) {
       var consumed = false
       composeTestRule.activityRule.scenario.onActivity { activity ->
@@ -222,14 +222,14 @@ class ShareIntentNavigationTest {
       consumed
     }
 
-    // Verify contentConsumed is true after consumption — onSaveInstanceState
+    // Verify isContentConsumed is true after consumption — onSaveInstanceState
     // will persist this flag, so a subsequent onCreate (rotation) skips extraction.
     // A second recreate() is not used because ActivityScenario.recreate() hangs
     // when Compose navigation has PostBookmark on the back stack.
     composeTestRule.activityRule.scenario.onActivity { activity ->
       assertTrue(
-          activity.contentConsumed,
-          "contentConsumed should be true after shared content is consumed",
+          activity.isContentConsumed,
+          "isContentConsumed should be true after shared content is consumed",
       )
     }
   }

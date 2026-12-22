@@ -93,7 +93,7 @@ private fun BookmarkCardShell(
 ) {
   val hasUrls = bookmark.urls.isNotEmpty()
   val hasMenuItems = onLongPress != null || onCopyNostrLink != null
-  var showMenu by remember { mutableStateOf(false) }
+  var isMenuExpanded by remember { mutableStateOf(false) }
   var pressOffset by remember { mutableStateOf(Offset.Zero) }
   val interactionSource = remember { MutableInteractionSource() }
 
@@ -107,7 +107,7 @@ private fun BookmarkCardShell(
 
   val onLongClickHandler: (() -> Unit)? =
       if (hasMenuItems) {
-        { showMenu = true }
+        { isMenuExpanded = true }
       } else {
         null
       }
@@ -142,8 +142,8 @@ private fun BookmarkCardShell(
 
     Box(modifier = Modifier.offset { IntOffset(pressOffset.x.toInt(), pressOffset.y.toInt()) }) {
       BookmarkLongPressMenu(
-          expanded = showMenu,
-          onDismiss = { showMenu = false },
+          expanded = isMenuExpanded,
+          onDismiss = { isMenuExpanded = false },
           onCopyRawJson = onLongPress?.let { handler -> { handler(bookmark) } },
           onCopyNostrLink = onCopyNostrLink?.let { handler -> { handler(bookmark) } },
       )

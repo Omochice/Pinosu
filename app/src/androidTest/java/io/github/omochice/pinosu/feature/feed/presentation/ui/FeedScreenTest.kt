@@ -473,7 +473,7 @@ class FeedScreenTest {
   fun `a read item is shown as read when read items are shown`() {
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).hiding(item).copy(showsReadItems = true),
+          uiState = loaded(item, secondItem).hiding(item).copy(areReadItemsShown = true),
           onRefresh = {},
       )
     }
@@ -520,7 +520,7 @@ class FeedScreenTest {
     var taps = 0
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item).copy(showsReadItems = true),
+          uiState = loaded(item).copy(areReadItemsShown = true),
           onRefresh = {},
           readCallbacks = FeedReadCallbacks(onToggleReadItems = { taps++ }),
       )
@@ -602,7 +602,8 @@ class FeedScreenTest {
   fun `marking the articles on screen read is disabled when every one of them is read`() {
     composeTestRule.setContent {
       FeedScreen(
-          uiState = loaded(item, secondItem).copy(showsReadItems = true).hiding(item, secondItem),
+          uiState =
+              loaded(item, secondItem).copy(areReadItemsShown = true).hiding(item, secondItem),
           onRefresh = {},
       )
     }
@@ -853,7 +854,7 @@ class FeedScreenTest {
   @Test
   fun `a read card does not offer to mark the item read`() {
     composeTestRule.setContent {
-      FeedScreen(uiState = loaded(item).hiding(item).copy(showsReadItems = true), onRefresh = {})
+      FeedScreen(uiState = loaded(item).hiding(item).copy(areReadItemsShown = true), onRefresh = {})
     }
 
     onReadCard("Hello feeds").assertIsDisplayed()
@@ -864,7 +865,7 @@ class FeedScreenTest {
   @Test
   fun `a read grid card does not offer to mark the item read`() {
     composeTestRule.setContent {
-      FeedScreen(uiState = grid(item).hiding(item).copy(showsReadItems = true), onRefresh = {})
+      FeedScreen(uiState = grid(item).hiding(item).copy(areReadItemsShown = true), onRefresh = {})
     }
 
     onMarkReadAction().assertDoesNotExist()

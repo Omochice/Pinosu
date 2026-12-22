@@ -10,11 +10,12 @@ class RelayConfigTest {
 
   @Test
   fun `constructor with all parameters should set values correctly`() {
-    val config = RelayConfig(url = "wss://relay.example.com", read = true, write = false)
+    val config =
+        RelayConfig(url = "wss://relay.example.com", isReadRelay = true, isWriteRelay = false)
 
     assertEquals("wss://relay.example.com", config.url, "URL should match")
-    assertTrue(config.read, "read should be true")
-    assertFalse(config.write, "write should be false")
+    assertTrue(config.isReadRelay, "isReadRelay should be true")
+    assertFalse(config.isWriteRelay, "isWriteRelay should be false")
   }
 
   @Test
@@ -22,7 +23,7 @@ class RelayConfigTest {
     val config = RelayConfig(url = "wss://relay.example.com")
 
     assertEquals("wss://relay.example.com", config.url, "URL should match")
-    assertTrue(config.read, "read should default to true")
-    assertTrue(config.write, "write should default to true")
+    assertTrue(config.isReadRelay, "isReadRelay should default to true")
+    assertTrue(config.isWriteRelay, "isWriteRelay should default to true")
   }
 }

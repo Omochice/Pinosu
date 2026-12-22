@@ -57,7 +57,7 @@ class Nip65EventParserImpl @Inject constructor() : Nip65EventParser {
           else -> Pair(true, true)
         }
 
-    return RelayConfig(url = url, read = read, write = write)
+    return RelayConfig(url = url, isReadRelay = read, isWriteRelay = write)
   }
 
   /** Validate relay URL has WebSocket scheme (wss:// or ws://) */

@@ -12,7 +12,7 @@ import io.github.omochice.pinosu.feature.comment.domain.model.Comment
  * @property commentInput Current text in the comment input field
  * @property isSubmitting Whether a comment is being posted
  * @property error Error to display, or null
- * @property postSuccess Whether the comment was posted successfully
+ * @property isPosted Whether the comment was posted successfully
  * @property profiles Map of pubkey to user profile for displaying avatars
  */
 data class BookmarkDetailUiState(
@@ -21,6 +21,6 @@ data class BookmarkDetailUiState(
     val commentInput: String = "",
     val isSubmitting: Boolean = false,
     val error: UiText? = null,
-    val postSuccess: Boolean = false,
+    val isPosted: Boolean = false,
     val profiles: Map<String, UserProfile> = emptyMap(),
 )

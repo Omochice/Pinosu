@@ -258,8 +258,8 @@ class RelayPoolTest {
   fun `publishEvent should return failure when no write-enabled relays`() = runBlocking {
     val relays =
         listOf(
-            RelayConfig(url = "wss://relay1.example.com", write = false),
-            RelayConfig(url = "wss://relay2.example.com", write = false),
+            RelayConfig(url = "wss://relay1.example.com", isWriteRelay = false),
+            RelayConfig(url = "wss://relay2.example.com", isWriteRelay = false),
         )
 
     val signedEventJson = """{"id":"test123","pubkey":"abc","kind":39701,"content":"test"}"""
@@ -275,7 +275,7 @@ class RelayPoolTest {
 
   @Test
   fun `publishEvent should return failure when event id is missing`() = runBlocking {
-    val relays = listOf(RelayConfig(url = "wss://relay.example.com", write = true))
+    val relays = listOf(RelayConfig(url = "wss://relay.example.com", isWriteRelay = true))
 
     val jsonWithoutId = """{"pubkey":"abc","kind":39701,"content":"test"}"""
 
@@ -290,7 +290,7 @@ class RelayPoolTest {
 
   @Test
   fun `publishEvent should return failure when event id is blank`() = runBlocking {
-    val relays = listOf(RelayConfig(url = "wss://relay.example.com", write = true))
+    val relays = listOf(RelayConfig(url = "wss://relay.example.com", isWriteRelay = true))
 
     val jsonWithBlankId = """{"id":"","pubkey":"abc","kind":39701,"content":"test"}"""
 
@@ -305,7 +305,7 @@ class RelayPoolTest {
 
   @Test
   fun `publishEvent should return failure when signedEventJson is invalid JSON`() = runBlocking {
-    val relays = listOf(RelayConfig(url = "wss://relay.example.com", write = true))
+    val relays = listOf(RelayConfig(url = "wss://relay.example.com", isWriteRelay = true))
 
     val invalidJson = "not valid json"
 
@@ -330,7 +330,7 @@ class RelayPoolTest {
           publishState.ws
         }
 
-    val relays = listOf(RelayConfig(url = "wss://relay.example.com", write = true))
+    val relays = listOf(RelayConfig(url = "wss://relay.example.com", isWriteRelay = true))
     val signedEventJson =
         """{"id":"event123","pubkey":"abc","created_at":1234567890,"kind":39701,"tags":[],"content":"test","sig":"xyz"}"""
 
@@ -360,7 +360,7 @@ class RelayPoolTest {
           publishState.ws
         }
 
-    val relays = listOf(RelayConfig(url = "wss://relay.example.com", write = true))
+    val relays = listOf(RelayConfig(url = "wss://relay.example.com", isWriteRelay = true))
     val signedEventJson =
         """{"id":"event123","pubkey":"abc","created_at":1234567890,"kind":39701,"tags":[],"content":"test","sig":"xyz"}"""
 
@@ -389,8 +389,8 @@ class RelayPoolTest {
 
     val relays =
         listOf(
-            RelayConfig(url = "wss://read-only-relay.example.com", write = false),
-            RelayConfig(url = "wss://write-relay.example.com", write = true),
+            RelayConfig(url = "wss://read-only-relay.example.com", isWriteRelay = false),
+            RelayConfig(url = "wss://write-relay.example.com", isWriteRelay = true),
         )
 
     val signedEventJson =
@@ -435,8 +435,8 @@ class RelayPoolTest {
 
     val relays =
         listOf(
-            RelayConfig(url = "wss://accepting.example.com", write = true),
-            RelayConfig(url = "wss://rejecting.example.com", write = true),
+            RelayConfig(url = "wss://accepting.example.com", isWriteRelay = true),
+            RelayConfig(url = "wss://rejecting.example.com", isWriteRelay = true),
         )
 
     val signedEventJson =

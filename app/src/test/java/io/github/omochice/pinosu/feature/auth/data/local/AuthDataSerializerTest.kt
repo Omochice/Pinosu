@@ -2,9 +2,11 @@ package io.github.omochice.pinosu.feature.auth.data.local
 
 import androidx.datastore.core.CorruptionException
 import com.google.crypto.tink.Aead
+import io.github.omochice.pinosu.core.relay.RelayConfig
 import io.github.omochice.pinosu.feature.auth.domain.model.LoginMode
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -122,6 +124,48 @@ class AuthDataSerializerTest {
   }
 
   @Test
+  fun `readFrom decodes a relay list stored in the persisted json shape`() = runTest {
+    val encryptedBytes = "encrypted_data".toByteArray()
+    val associatedData = "pinosu_auth_data".toByteArray()
+    every { mockAead.decrypt(encryptedBytes, associatedData) } returns
+        STORED_RELAY_LIST_JSON.encodeToByteArray()
+
+    val result = serializer.readFrom(ByteArrayInputStream(encryptedBytes))
+
+    assertEquals(STORED_RELAY_LIST, result.relayList)
+  }
+
+  @Test
+  fun `readFrom decodes relay flags that were written out explicitly`() = runTest {
+    val encryptedBytes = "encrypted_data".toByteArray()
+    val associatedData = "pinosu_auth_data".toByteArray()
+    every { mockAead.decrypt(encryptedBytes, associatedData) } returns
+        """{"relayList":[{"url":"wss://relay.example.com","read":true,"write":false}]}"""
+            .encodeToByteArray()
+
+    val result = serializer.readFrom(ByteArrayInputStream(encryptedBytes))
+
+    assertEquals(
+        listOf(
+            RelayConfig(url = "wss://relay.example.com", isReadRelay = true, isWriteRelay = false)
+        ),
+        result.relayList,
+    )
+  }
+
+  @Test
+  fun `writeTo encodes a relay list in the persisted json shape`() = runTest {
+    val associatedData = "pinosu_auth_data".toByteArray()
+    val plaintext = slot<ByteArray>()
+    every { mockAead.encrypt(capture(plaintext), associatedData) } returns
+        "encrypted_output".toByteArray()
+
+    serializer.writeTo(AuthData(relayList = STORED_RELAY_LIST), ByteArrayOutputStream())
+
+    assertEquals(STORED_RELAY_LIST_JSON, plaintext.captured.decodeToString())
+  }
+
+  @Test
   fun `AuthData with ReadOnly loginMode should serialize and deserialize correctly`() = runTest {
     val authData = AuthData(userPubkey = "npub1test", loginMode = LoginMode.ReadOnly)
 
@@ -136,5 +180,27 @@ class AuthDataSerializerTest {
     val authData = AuthData()
 
     assertEquals(LoginMode.Nip55Signer, authData.loginMode)
+  }
+
+  private companion object {
+    val STORED_RELAY_LIST =
+        listOf(
+            RelayConfig(url = "wss://both.example.com"),
+            RelayConfig(url = "wss://read.example.com", isWriteRelay = false),
+            RelayConfig(url = "wss://write.example.com", isReadRelay = false),
+            RelayConfig(
+                url = "wss://neither.example.com",
+                isReadRelay = false,
+                isWriteRelay = false,
+            ),
+        )
+
+    const val STORED_RELAY_LIST_JSON =
+        """{"relayList":[""" +
+            """{"url":"wss://both.example.com"},""" +
+            """{"url":"wss://read.example.com","write":false},""" +
+            """{"url":"wss://write.example.com","read":false},""" +
+            """{"url":"wss://neither.example.com","read":false,"write":false}""" +
+            """]}"""
   }
 }

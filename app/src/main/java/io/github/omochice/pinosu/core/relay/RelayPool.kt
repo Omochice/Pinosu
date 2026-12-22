@@ -122,7 +122,7 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
       signedEventJson: String,
       timeoutMs: Long,
   ): Result<PublishResult> {
-    val writeRelays = relays.filter { it.write }
+    val writeRelays = relays.filter { it.isWriteRelay }
     if (writeRelays.isEmpty()) {
       return Result.failure(Exception("No write-enabled relays available"))
     }
@@ -213,7 +213,8 @@ class RelayPoolImpl @Inject constructor(private val okHttpClient: OkHttpClient) 
                 if (message !is NostrRelayMessage.Ok) return
                 webSocket.close(NORMAL_CLOSURE_CODE, "OK received")
                 if (!continuation.isActive) return
-                val result = if (message.accepted) "OK" else message.message.ifEmpty { "Rejected" }
+                val result =
+                    if (message.isAccepted) "OK" else message.message.ifEmpty { "Rejected" }
                 continuation.resume(Pair(relayUrl, result))
               } catch (e: SerializationException) {
                 Log.e(TAG, "Error parsing OK response from $relayUrl: $text", e)

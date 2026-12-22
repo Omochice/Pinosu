@@ -196,7 +196,7 @@ class FeedViewModelReadTimingTest {
 
     timeline.readActions.showReadItems(true)
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
     assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
@@ -207,7 +207,7 @@ class FeedViewModelReadTimingTest {
     timeline.readActions.toggleReadItems()
     timeline.readActions.toggleReadItems()
 
-    assertFalse(timeline.uiState.value.showsReadItems)
+    assertFalse(timeline.uiState.value.areReadItemsShown)
     assertFalse(readItemVisibility.showsReadItems.value)
   }
 
@@ -230,7 +230,7 @@ class FeedViewModelReadTimingTest {
 
     timeline.readActions.toggleReadItems()
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
     assertTrue(readItemVisibility.showsReadItems.value, "the choice outlives the screen")
     assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
@@ -244,7 +244,7 @@ class FeedViewModelReadTimingTest {
 
     timeline.readActions.toggleReadItems()
 
-    assertTrue(timeline.uiState.value.showsReadItems)
+    assertTrue(timeline.uiState.value.areReadItemsShown)
   }
 
   @Test

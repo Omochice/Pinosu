@@ -81,10 +81,10 @@ private fun collectBlocks(parent: Element, blocks: MutableList<HtmlBlock<String>
     inlineRun.clear()
   }
   parent.childNodes().forEach { node ->
-    val holdsImage = node is Element && node.selectFirst(IMAGE) != null
-    if (node is Element && (node.normalName() in BLOCK_TAGS || holdsImage)) {
+    val hasImage = node is Element && node.selectFirst(IMAGE) != null
+    if (node is Element && (node.normalName() in BLOCK_TAGS || hasImage)) {
       flushInlineRun()
-      addBlock(node, holdsImage, blocks)
+      addBlock(node, hasImage, blocks)
     } else {
       inlineRun += node
     }
@@ -94,13 +94,13 @@ private fun collectBlocks(parent: Element, blocks: MutableList<HtmlBlock<String>
 
 private fun addBlock(
     element: Element,
-    holdsImage: Boolean,
+    hasImage: Boolean,
     blocks: MutableList<HtmlBlock<String>>,
 ) {
   when {
     element.normalName() == IMAGE -> blocks += ImageBlock(element.attr("src"), element.attr("alt"))
     element.normalName() == TABLE -> addTable(element, blocks)
-    holdsImage -> collectBlocks(element, blocks)
+    hasImage -> collectBlocks(element, blocks)
     element.normalName() == PRE -> addPreformatted(element, blocks)
     element.normalName() == DIV && element.children().any { it.normalName() in BLOCK_TAGS } ->
         collectBlocks(element, blocks)

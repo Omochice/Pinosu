@@ -65,8 +65,8 @@ class LocalAuthDataSourceTest {
   fun `saveAndGetRelayList round trip should preserve data`() = runTest {
     val relays =
         listOf(
-            RelayConfig(url = "wss://relay1.example.com", read = true, write = true),
-            RelayConfig(url = "wss://relay2.example.com", read = true, write = false),
+            RelayConfig(url = "wss://relay1.example.com", isReadRelay = true, isWriteRelay = true),
+            RelayConfig(url = "wss://relay2.example.com", isReadRelay = true, isWriteRelay = false),
         )
 
     localAuthDataSource.saveRelayList(relays)
@@ -75,19 +75,19 @@ class LocalAuthDataSourceTest {
     assertNotNull(result, "Expected relay_list to be retrieved")
     assertEquals(2, result.size)
     assertEquals("wss://relay1.example.com", result[0].url)
-    assertEquals(true, result[0].read)
-    assertEquals(true, result[0].write)
+    assertEquals(true, result[0].isReadRelay)
+    assertEquals(true, result[0].isWriteRelay)
     assertEquals("wss://relay2.example.com", result[1].url)
-    assertEquals(true, result[1].read)
-    assertEquals(false, result[1].write)
+    assertEquals(true, result[1].isReadRelay)
+    assertEquals(false, result[1].isWriteRelay)
   }
 
   @Test
   fun `getRelayList when saved should return relays`() = runTest {
     val relays =
         listOf(
-            RelayConfig(url = "wss://relay1.example.com", read = true, write = true),
-            RelayConfig(url = "wss://relay2.example.com", read = true, write = false),
+            RelayConfig(url = "wss://relay1.example.com", isReadRelay = true, isWriteRelay = true),
+            RelayConfig(url = "wss://relay2.example.com", isReadRelay = true, isWriteRelay = false),
         )
     dataFlow.value = AuthData(relayList = relays)
 
@@ -95,11 +95,11 @@ class LocalAuthDataSourceTest {
 
     assertEquals(2, result?.size)
     assertEquals("wss://relay1.example.com", result?.get(0)?.url)
-    assertEquals(true, result?.get(0)?.read)
-    assertEquals(true, result?.get(0)?.write)
+    assertEquals(true, result?.get(0)?.isReadRelay)
+    assertEquals(true, result?.get(0)?.isWriteRelay)
     assertEquals("wss://relay2.example.com", result?.get(1)?.url)
-    assertEquals(true, result?.get(1)?.read)
-    assertEquals(false, result?.get(1)?.write)
+    assertEquals(true, result?.get(1)?.isReadRelay)
+    assertEquals(false, result?.get(1)?.isWriteRelay)
   }
 
   @Test
@@ -112,7 +112,9 @@ class LocalAuthDataSourceTest {
   @Test
   fun `clearLoginState should clear relay list`() = runTest {
     dataFlow.value =
-        AuthData(relayList = listOf(RelayConfig(url = "test", read = true, write = true)))
+        AuthData(
+            relayList = listOf(RelayConfig(url = "test", isReadRelay = true, isWriteRelay = true))
+        )
 
     localAuthDataSource.clearLoginState()
 

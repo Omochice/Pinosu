@@ -59,7 +59,7 @@ class FakeRelayPoolTest {
 
     val result =
         fakeRelayPool.publishEvent(
-            relays = listOf(RelayConfig("wss://relay.example.com", write = true)),
+            relays = listOf(RelayConfig("wss://relay.example.com", isWriteRelay = true)),
             signedEventJson = """{"id":"abc123"}""",
             timeoutMs = 1000,
         )
@@ -70,7 +70,7 @@ class FakeRelayPoolTest {
 
   @Test
   fun publishEvent_recordsCallArguments() = runTest {
-    val relays = listOf(RelayConfig("wss://relay.example.com", write = true))
+    val relays = listOf(RelayConfig("wss://relay.example.com", isWriteRelay = true))
     val signedEventJson = """{"id":"test","pubkey":"pk","content":"test"}"""
     val timeoutMs = 3000L
 
@@ -90,7 +90,7 @@ class FakeRelayPoolTest {
 
     val result =
         fakeRelayPool.publishEvent(
-            relays = listOf(RelayConfig("wss://relay.example.com", write = true)),
+            relays = listOf(RelayConfig("wss://relay.example.com", isWriteRelay = true)),
             signedEventJson = """{"id":"abc123"}""",
             timeoutMs = 1000,
         )

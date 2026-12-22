@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
   @androidx.annotation.VisibleForTesting
   internal var pendingSharedContent by mutableStateOf<SharedContent?>(null)
 
-  @androidx.annotation.VisibleForTesting internal var contentConsumed = false
+  @androidx.annotation.VisibleForTesting internal var isContentConsumed = false
 
   override fun attachBaseContext(newBase: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -126,8 +126,8 @@ class MainActivity : ComponentActivity() {
 
     loginViewModel.checkLoginState()
 
-    contentConsumed = savedInstanceState?.getBoolean(KEY_CONTENT_CONSUMED) == true
-    if (!contentConsumed) {
+    isContentConsumed = savedInstanceState?.getBoolean(KEY_CONTENT_CONSUMED) == true
+    if (!isContentConsumed) {
       pendingSharedContent = extractSharedContentUseCase(intent)
     }
 
@@ -138,7 +138,7 @@ class MainActivity : ComponentActivity() {
 
       // Skip the initial emission to avoid unnecessary recreate() on launch;
       // attachBaseContext already applied the saved locale for API < 33.
-      var appliedLanguageOnce by remember { mutableStateOf(false) }
+      var hasAppliedLanguage by remember { mutableStateOf(false) }
       LaunchedEffect(languageMode) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
           val localeList =
@@ -149,10 +149,10 @@ class MainActivity : ComponentActivity() {
               }
           getSystemService(LocaleManager::class.java).applicationLocales = localeList
         } else {
-          if (appliedLanguageOnce) {
+          if (hasAppliedLanguage) {
             recreate()
           }
-          appliedLanguageOnce = true
+          hasAppliedLanguage = true
         }
       }
 
@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
             pendingSharedContent = pendingSharedContent,
             onSharedContentConsumed = {
               pendingSharedContent = null
-              contentConsumed = true
+              isContentConsumed = true
             },
         )
       }
@@ -173,13 +173,13 @@ class MainActivity : ComponentActivity() {
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
-    outState.putBoolean(KEY_CONTENT_CONSUMED, contentConsumed)
+    outState.putBoolean(KEY_CONTENT_CONSUMED, isContentConsumed)
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    contentConsumed = false
+    isContentConsumed = false
     pendingSharedContent = extractSharedContentUseCase(intent)
   }
 
@@ -299,13 +299,13 @@ private fun SharedContentHandler(
     mainUiState: MainUiState,
     onSharedContentConsumed: () -> Unit,
 ) {
-  var showReadOnlyShareWarning by remember { mutableStateOf(false) }
+  var isReadOnlyShareWarningOpen by remember { mutableStateOf(false) }
 
   LaunchedEffect(pendingSharedContent, mainUiState.userPubkey, mainUiState.isReadOnly) {
     val content = pendingSharedContent
     if (content != null && mainUiState.userPubkey != null) {
       if (mainUiState.isReadOnly) {
-        showReadOnlyShareWarning = true
+        isReadOnlyShareWarningOpen = true
         onSharedContentConsumed()
       } else {
         navController.navigate(
@@ -318,13 +318,13 @@ private fun SharedContentHandler(
     }
   }
 
-  if (showReadOnlyShareWarning) {
+  if (isReadOnlyShareWarningOpen) {
     AlertDialog(
-        onDismissRequest = { showReadOnlyShareWarning = false },
+        onDismissRequest = { isReadOnlyShareWarningOpen = false },
         title = { Text(stringResource(R.string.dialog_title_read_only_share_warning)) },
         text = { Text(stringResource(R.string.dialog_message_read_only_share_warning)) },
         confirmButton = {
-          TextButton(onClick = { showReadOnlyShareWarning = false }) {
+          TextButton(onClick = { isReadOnlyShareWarningOpen = false }) {
             Text(stringResource(R.string.button_ok))
           }
         },
