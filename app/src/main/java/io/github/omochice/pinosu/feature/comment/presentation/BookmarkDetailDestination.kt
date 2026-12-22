@@ -14,7 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.github.omochice.pinosu.core.model.Pubkey
 import io.github.omochice.pinosu.core.navigation.BookmarkDetail
-import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultExitTransition
@@ -30,8 +29,7 @@ import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.Bookmark
  * The login state is passed as functions because the navigation graph outlives a single
  * composition, so a plain value would go stale.
  *
- * @param navController Controller used to leave the screen, to edit the bookmark, and to return to
- *   login
+ * @param navController Controller used to leave the screen and to edit the bookmark
  * @param userPubkey Public key of the logged-in user, or null once the user logs out
  * @param isReadOnly Whether the user logged in read-only, which hides every action that publishes
  */
@@ -71,12 +69,6 @@ private fun BookmarkDetailDestination(
       ) { result ->
         detailViewModel.processSignedComment(result.resultCode, result.data)
       }
-
-  LaunchedEffect(userPubkey) {
-    if (userPubkey == null) {
-      navController.navigate(Login) { popUpTo<BookmarkDetail> { inclusive = true } }
-    }
-  }
 
   val loadComments = {
     detailViewModel.loadComments(
