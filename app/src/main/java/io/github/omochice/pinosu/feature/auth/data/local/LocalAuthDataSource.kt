@@ -138,23 +138,19 @@ constructor(
     updateOrFail("Failed to clear login state") { AuthData.DEFAULT }
   }
 
+  @Suppress("ThrowsCount")
   private suspend fun updateOrFail(
       failureMessage: String,
       transform: suspend (AuthData) -> AuthData,
   ) {
-    val failure =
-        try {
-          activeDataStore.updateData(transform)
-          null
-        } catch (e: CancellationException) {
-          throw e
-        } catch (e: IOException) {
-          e
-        } catch (e: IllegalStateException) {
-          e
-        }
-    if (failure != null) {
-      throw StorageError.WriteError("$failureMessage: ${failure.message}", failure)
+    try {
+      activeDataStore.updateData(transform)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: IOException) {
+      throw StorageError.WriteError("$failureMessage: ${e.message}", e)
+    } catch (e: IllegalStateException) {
+      throw StorageError.WriteError("$failureMessage: ${e.message}", e)
     }
   }
 
