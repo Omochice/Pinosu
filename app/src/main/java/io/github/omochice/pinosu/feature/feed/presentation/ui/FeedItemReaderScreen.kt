@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -207,7 +208,7 @@ private fun FeedItemArticle(
           )
           item.link?.let { link ->
             Spacer(modifier = Modifier.height(8.dp))
-            OpenInBrowserButton(link = link, onOpenLink = onOpenLink)
+            DisableSelection { OpenInBrowserButton(link = link, onOpenLink = onOpenLink) }
           }
           Spacer(modifier = Modifier.height(16.dp))
           FeedItemBody(item = item, imageUrl = imageUrl, onOpenLink = onOpenLink)
