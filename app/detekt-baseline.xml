@@ -2,10 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>

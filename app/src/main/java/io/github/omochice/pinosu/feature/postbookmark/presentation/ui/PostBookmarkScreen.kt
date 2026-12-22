@@ -2,6 +2,7 @@ package io.github.omochice.pinosu.feature.postbookmark.presentation.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,46 +41,18 @@ import io.github.omochice.pinosu.ui.component.ErrorDialog
  * Post bookmark screen
  *
  * @param uiState Current UI state
- * @param onUrlChange Callback when URL changes
- * @param onTitleChange Callback when title changes
- * @param onCategoriesChange Callback when categories change
- * @param onCommentChange Callback when comment changes
- * @param onPostClick Callback when post button is clicked
- * @param onNavigateBack Callback to navigate back
- * @param onDismissError Callback to dismiss error dialog
+ * @param callbacks Callbacks for user interactions
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostBookmarkScreen(
     uiState: PostBookmarkUiState,
-    onUrlChange: (String) -> Unit,
-    onTitleChange: (String) -> Unit,
-    onCategoriesChange: (String) -> Unit,
-    onCommentChange: (String) -> Unit,
-    onPostClick: () -> Unit,
-    onNavigateBack: () -> Unit,
-    onDismissError: () -> Unit,
+    callbacks: PostBookmarkCallbacks,
 ) {
   Scaffold(
       topBar = {
-        TopAppBar(
-            title = {
-              val titleRes =
-                  if (uiState.isEditMode) {
-                    R.string.title_edit_bookmark
-                  } else {
-                    R.string.title_post_bookmark
-                  }
-              Text(stringResource(titleRes))
-            },
-            navigationIcon = {
-              IconButton(onClick = onNavigateBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_up),
-                )
-              }
-            },
+        PostBookmarkTopBar(
+            isEditMode = uiState.isEditMode,
+            onNavigateBack = callbacks.onNavigateBack,
         )
       }
   ) { paddingValues ->
@@ -94,93 +67,143 @@ fun PostBookmarkScreen(
         )
       }
     } else {
-      Column(
-          modifier =
-              Modifier.fillMaxSize()
-                  .padding(paddingValues)
-                  .padding(horizontal = 16.dp)
-                  .verticalScroll(rememberScrollState())
-      ) {
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "URL",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-              text = "https://",
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          Spacer(modifier = Modifier.width(4.dp))
-          OutlinedTextField(
-              value = uiState.url,
-              onValueChange = onUrlChange,
-              modifier = Modifier.weight(1f).testTag(URL_FIELD_TEST_TAG),
-              singleLine = true,
-              readOnly = uiState.isEditMode,
-              placeholder = { Text("example.com/path") },
-          )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = uiState.title,
-            onValueChange = onTitleChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.label_title)) },
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.hint_bookmark_title)) },
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = uiState.categories,
-            onValueChange = onCategoriesChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.label_categories)) },
-            singleLine = true,
-            placeholder = { Text("tech, programming, kotlin") },
-            supportingText = { Text(stringResource(R.string.hint_categories_help)) },
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = uiState.comment,
-            onValueChange = onCommentChange,
-            modifier = Modifier.fillMaxWidth().height(120.dp),
-            label = { Text(stringResource(R.string.label_comment)) },
-            placeholder = { Text(stringResource(R.string.hint_bookmark_comment)) },
-            maxLines = 5,
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = onPostClick,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = uiState.url.isNotBlank(),
-        ) {
-          Text(stringResource(R.string.button_submit_bookmark))
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-      }
+      PostBookmarkForm(uiState = uiState, callbacks = callbacks, paddingValues = paddingValues)
     }
 
     if (uiState.errorMessage != null) {
-      ErrorDialog(message = uiState.errorMessage, onDismiss = onDismissError)
+      ErrorDialog(message = uiState.errorMessage, onDismiss = callbacks.onDismissError)
     }
   }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PostBookmarkTopBar(isEditMode: Boolean, onNavigateBack: () -> Unit) {
+  TopAppBar(
+      title = {
+        val titleRes =
+            if (isEditMode) {
+              R.string.title_edit_bookmark
+            } else {
+              R.string.title_post_bookmark
+            }
+        Text(stringResource(titleRes))
+      },
+      navigationIcon = {
+        IconButton(onClick = onNavigateBack) {
+          Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.cd_navigate_up),
+          )
+        }
+      },
+  )
+}
+
+@Composable
+private fun PostBookmarkForm(
+    uiState: PostBookmarkUiState,
+    callbacks: PostBookmarkCallbacks,
+    paddingValues: PaddingValues,
+) {
+  Column(
+      modifier =
+          Modifier.fillMaxSize()
+              .padding(paddingValues)
+              .padding(horizontal = 16.dp)
+              .verticalScroll(rememberScrollState())
+  ) {
+    Spacer(modifier = Modifier.height(16.dp))
+
+    UrlField(
+        url = uiState.url,
+        isEditMode = uiState.isEditMode,
+        onUrlChange = callbacks.onUrlChange,
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    TitleCategoriesCommentFields(uiState = uiState, callbacks = callbacks)
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    Button(
+        onClick = callbacks.onPostClick,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = uiState.url.isNotBlank(),
+    ) {
+      Text(stringResource(R.string.button_submit_bookmark))
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
+  }
+}
+
+@Composable
+private fun UrlField(url: String, isEditMode: Boolean, onUrlChange: (String) -> Unit) {
+  Text(
+      text = "URL",
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  Spacer(modifier = Modifier.height(4.dp))
+  Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+        text = "https://",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(modifier = Modifier.width(4.dp))
+    OutlinedTextField(
+        value = url,
+        onValueChange = onUrlChange,
+        modifier = Modifier.weight(1f).testTag(URL_FIELD_TEST_TAG),
+        singleLine = true,
+        readOnly = isEditMode,
+        placeholder = { Text("example.com/path") },
+    )
+  }
+}
+
+@Composable
+private fun TitleCategoriesCommentFields(
+    uiState: PostBookmarkUiState,
+    callbacks: PostBookmarkCallbacks,
+) {
+  OutlinedTextField(
+      value = uiState.title,
+      onValueChange = callbacks.onTitleChange,
+      modifier = Modifier.fillMaxWidth(),
+      label = { Text(stringResource(R.string.label_title)) },
+      singleLine = true,
+      placeholder = { Text(stringResource(R.string.hint_bookmark_title)) },
+  )
+
+  Spacer(modifier = Modifier.height(16.dp))
+
+  OutlinedTextField(
+      value = uiState.categories,
+      onValueChange = callbacks.onCategoriesChange,
+      modifier = Modifier.fillMaxWidth(),
+      label = { Text(stringResource(R.string.label_categories)) },
+      singleLine = true,
+      placeholder = { Text("tech, programming, kotlin") },
+      supportingText = { Text(stringResource(R.string.hint_categories_help)) },
+  )
+
+  Spacer(modifier = Modifier.height(16.dp))
+
+  OutlinedTextField(
+      value = uiState.comment,
+      onValueChange = callbacks.onCommentChange,
+      modifier = Modifier.fillMaxWidth().height(120.dp),
+      label = { Text(stringResource(R.string.label_comment)) },
+      placeholder = { Text(stringResource(R.string.hint_bookmark_comment)) },
+      maxLines = 5,
+  )
 }
 
 @Preview(showBackground = true)
@@ -188,13 +211,7 @@ fun PostBookmarkScreen(
 private fun PostBookmarkScreenPreview() {
   PostBookmarkScreen(
       uiState = PostBookmarkUiState(),
-      onUrlChange = {},
-      onTitleChange = {},
-      onCategoriesChange = {},
-      onCommentChange = {},
-      onPostClick = {},
-      onNavigateBack = {},
-      onDismissError = {},
+      callbacks = previewCallbacks,
   )
 }
 
@@ -209,13 +226,7 @@ private fun PostBookmarkFilledPreview() {
               categories = "tech, kotlin",
               comment = "This is a great article about Kotlin",
           ),
-      onUrlChange = {},
-      onTitleChange = {},
-      onCategoriesChange = {},
-      onCommentChange = {},
-      onPostClick = {},
-      onNavigateBack = {},
-      onDismissError = {},
+      callbacks = previewCallbacks,
   )
 }
 
@@ -224,15 +235,20 @@ private fun PostBookmarkFilledPreview() {
 private fun PostBookmarkLoadingPreview() {
   PostBookmarkScreen(
       uiState = PostBookmarkUiState(isSubmitting = true),
-      onUrlChange = {},
-      onTitleChange = {},
-      onCategoriesChange = {},
-      onCommentChange = {},
-      onPostClick = {},
-      onNavigateBack = {},
-      onDismissError = {},
+      callbacks = previewCallbacks,
   )
 }
+
+private val previewCallbacks =
+    PostBookmarkCallbacks(
+        onUrlChange = {},
+        onTitleChange = {},
+        onCategoriesChange = {},
+        onCommentChange = {},
+        onPostClick = {},
+        onNavigateBack = {},
+        onDismissError = {},
+    )
 
 /** Test tag for the URL input field */
 const val URL_FIELD_TEST_TAG = "url_field"
