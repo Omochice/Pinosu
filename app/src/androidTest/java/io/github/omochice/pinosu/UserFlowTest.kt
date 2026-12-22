@@ -93,8 +93,8 @@ class UserFlowTest {
         .assertIsDisplayed()
   }
 
-  @Test
-  fun `logout flow step1 should navigate to login screen on logout`() {
+  /** Start the app logged in and log out from the drawer, ending on the login screen */
+  private fun logOutFromBookmarks() {
     val testUser =
         User(
             pubkey =
@@ -128,6 +128,12 @@ class UserFlowTest {
           .fetchSemanticsNodes()
           .isNotEmpty()
     }
+  }
+
+  @Test
+  fun `logout flow step1 should navigate to login screen on logout`() {
+    logOutFromBookmarks()
+
     composeTestRule
         .onNodeWithText(getTestString(R.string.button_login_with_nip55))
         .assertIsDisplayed()
