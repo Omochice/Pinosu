@@ -44,7 +44,7 @@ fun NavGraphBuilder.postBookmarkDestination(
     PostBookmarkDestination(
         navController = navController,
         route = backStackEntry.toRoute<PostBookmark>(),
-        userPubkey = userPubkey,
+        userPubkey = userPubkey(),
     )
   }
 }
@@ -53,7 +53,7 @@ fun NavGraphBuilder.postBookmarkDestination(
 private fun PostBookmarkDestination(
     navController: NavController,
     route: PostBookmark,
-    userPubkey: () -> String?,
+    userPubkey: String?,
 ) {
   val postBookmarkViewModel: PostBookmarkViewModel = hiltViewModel()
   val postBookmarkUiState by postBookmarkViewModel.uiState.collectAsStateWithLifecycle()
@@ -65,8 +65,8 @@ private fun PostBookmarkDestination(
         postBookmarkViewModel.processSignedEvent(result.resultCode, result.data)
       }
 
-  LaunchedEffect(userPubkey()) {
-    if (userPubkey() == null) {
+  LaunchedEffect(userPubkey) {
+    if (userPubkey == null) {
       navController.navigate(Login) { popUpTo<PostBookmark> { inclusive = true } }
     }
   }

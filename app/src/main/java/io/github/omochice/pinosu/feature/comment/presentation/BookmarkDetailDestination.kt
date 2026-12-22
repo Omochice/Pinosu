@@ -49,8 +49,8 @@ fun NavGraphBuilder.bookmarkDetailDestination(
     BookmarkDetailDestination(
         navController = navController,
         route = backStackEntry.toRoute<BookmarkDetail>(),
-        userPubkey = userPubkey,
-        isReadOnly = isReadOnly,
+        userPubkey = userPubkey(),
+        isReadOnly = isReadOnly(),
     )
   }
 }
@@ -59,8 +59,8 @@ fun NavGraphBuilder.bookmarkDetailDestination(
 private fun BookmarkDetailDestination(
     navController: NavController,
     route: BookmarkDetail,
-    userPubkey: () -> String?,
-    isReadOnly: () -> Boolean,
+    userPubkey: String?,
+    isReadOnly: Boolean,
 ) {
   val detailViewModel: BookmarkDetailViewModel = hiltViewModel()
   val detailUiState by detailViewModel.uiState.collectAsStateWithLifecycle()
@@ -72,8 +72,8 @@ private fun BookmarkDetailDestination(
         detailViewModel.processSignedComment(result.resultCode, result.data)
       }
 
-  LaunchedEffect(userPubkey()) {
-    if (userPubkey() == null) {
+  LaunchedEffect(userPubkey) {
+    if (userPubkey == null) {
       navController.navigate(Login) { popUpTo<BookmarkDetail> { inclusive = true } }
     }
   }
@@ -113,13 +113,13 @@ private fun BookmarkDetailDestination(
       onNavigateBack = { navController.navigateUp() },
       onDismissError = { detailViewModel.dismissError() },
       onOpenUrlFailed = { detailViewModel.onOpenUrlFailed() },
-      isReadOnly = isReadOnly(),
+      isReadOnly = isReadOnly,
       onEditBookmark =
           rememberEditBookmark(
               navController = navController,
               route = route,
-              isReadOnly = isReadOnly(),
-              userPubkey = userPubkey(),
+              isReadOnly = isReadOnly,
+              userPubkey = userPubkey,
           ),
   )
 }

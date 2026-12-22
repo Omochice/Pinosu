@@ -227,14 +227,14 @@ fun PinosuApp(
 
   StartupNavigationOnLogin(
       navController = navController,
-      userPubkey = { mainUiState.userPubkey },
+      userPubkey = mainUiState.userPubkey,
       startupRoute = startupRoute,
   )
 
   SharedContentHandler(
       navController = navController,
       pendingSharedContent = pendingSharedContent,
-      mainUiState = { mainUiState },
+      mainUiState = mainUiState,
       onSharedContentConsumed = onSharedContentConsumed,
   )
 
@@ -276,11 +276,11 @@ fun PinosuApp(
 @Composable
 private fun StartupNavigationOnLogin(
     navController: NavController,
-    userPubkey: () -> String?,
+    userPubkey: String?,
     startupRoute: Route,
 ) {
-  LaunchedEffect(userPubkey()) {
-    if (userPubkey() != null) {
+  LaunchedEffect(userPubkey) {
+    if (userPubkey != null) {
       val currentDestination = navController.currentBackStackEntry?.destination
       if (currentDestination?.hasRoute<Login>() == true) {
         navController.navigate(startupRoute) {
@@ -296,15 +296,15 @@ private fun StartupNavigationOnLogin(
 private fun SharedContentHandler(
     navController: NavController,
     pendingSharedContent: SharedContent?,
-    mainUiState: () -> MainUiState,
+    mainUiState: MainUiState,
     onSharedContentConsumed: () -> Unit,
 ) {
   var showReadOnlyShareWarning by remember { mutableStateOf(false) }
 
-  LaunchedEffect(pendingSharedContent, mainUiState().userPubkey, mainUiState().isReadOnly) {
+  LaunchedEffect(pendingSharedContent, mainUiState.userPubkey, mainUiState.isReadOnly) {
     val content = pendingSharedContent
-    if (content != null && mainUiState().userPubkey != null) {
-      if (mainUiState().isReadOnly) {
+    if (content != null && mainUiState.userPubkey != null) {
+      if (mainUiState.isReadOnly) {
         showReadOnlyShareWarning = true
         onSharedContentConsumed()
       } else {
