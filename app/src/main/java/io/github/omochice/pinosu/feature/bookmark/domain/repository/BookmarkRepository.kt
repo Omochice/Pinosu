@@ -16,9 +16,10 @@ interface BookmarkRepository {
    * @param authorPubkey Nostr public key (Bech32-encoded format, starts with npub1) to constrain
    *   the query to a single author (Local tab), or null to query all authors (Global tab)
    * @param until Unix timestamp upper bound for pagination (inclusive per NIP-01), null for latest
-   * @return Success(BookmarkList) if found, Success(null) if no bookmarks, Failure on error
+   * @return Success with the fetched page, whose items are empty when there are no bookmarks, or
+   *   Failure on error
    */
-  suspend fun getBookmarkList(authorPubkey: String?, until: Long? = null): Result<BookmarkList?>
+  suspend fun getBookmarkList(authorPubkey: String?, until: Long? = null): Result<BookmarkList>
 
   /**
    * Create an unsigned bookmark event

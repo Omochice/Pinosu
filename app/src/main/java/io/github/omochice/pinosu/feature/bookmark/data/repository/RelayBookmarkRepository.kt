@@ -56,9 +56,10 @@ constructor(
    * @param authorPubkey Nostr public key (Bech32-encoded format, starts with npub1) to constrain
    *   the query to a single author (Local tab), or null to query all authors (Global tab)
    * @param until Unix timestamp upper bound for pagination (inclusive per NIP-01), null for latest
-   * @return Success(BookmarkList) if found, Success(null) if no bookmarks, Failure on error
+   * @return Success with the fetched page, whose items are empty when there are no bookmarks, or
+   *   Failure on error
    */
-  override suspend fun getBookmarkList(authorPubkey: String?, until: Long?): Result<BookmarkList?> =
+  override suspend fun getBookmarkList(authorPubkey: String?, until: Long?): Result<BookmarkList> =
       try {
         val hexPubkey = authorPubkey?.let { Pubkey.parse(it)?.hex }
         if (authorPubkey != null && hexPubkey == null) {
@@ -73,28 +74,16 @@ constructor(
         val events =
             relayPool.subscribeWithTimeout(relays, listOf(filter), RelayPool.PER_RELAY_TIMEOUT_MS)
 
-        if (events.isEmpty()) {
-          Result.success(null)
-        } else {
-          val mostRecentEvent = events.maxBy { it.createdAt }
-
-          val allItems = coroutineScope {
-            events.map { event -> async { buildBookmarkItem(event) } }.awaitAll().filterNotNull()
-          }
-
-          val itemsWithEvents = allItems.sortedByDescending { it.event?.createdAt ?: 0L }
-          val encryptedContent = mostRecentEvent.content.ifEmpty { null }
-
-          Result.success(
-              BookmarkList(
-                  pubkey = mostRecentEvent.pubkey,
-                  items = itemsWithEvents,
-                  createdAt = mostRecentEvent.createdAt,
-                  encryptedContent = encryptedContent,
-                  hasMore = events.size >= PAGE_SIZE,
-              )
-          )
+        val allItems = coroutineScope {
+          events.map { event -> async { buildBookmarkItem(event) } }.awaitAll().filterNotNull()
         }
+
+        Result.success(
+            BookmarkList(
+                items = allItems.sortedByDescending { it.event?.createdAt ?: 0L },
+                hasMore = events.size >= PAGE_SIZE,
+            )
+        )
       } catch (e: IOException) {
         Log.e(TAG, "Error getting bookmark list", e)
         Result.failure(e)
