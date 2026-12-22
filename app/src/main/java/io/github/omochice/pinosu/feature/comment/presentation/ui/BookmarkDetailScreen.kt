@@ -33,12 +33,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
@@ -52,6 +53,7 @@ import io.github.omochice.pinosu.core.timestamp.formatTimestamp
 import io.github.omochice.pinosu.feature.comment.domain.model.Comment
 import io.github.omochice.pinosu.feature.comment.presentation.viewmodel.BookmarkDetailUiState
 import io.github.omochice.pinosu.ui.component.ErrorDialog
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 private val sharedJson = Json { prettyPrint = true }
@@ -201,7 +203,8 @@ private fun CommentRow(
     profileImageUrl: String?,
     onCopyNostrLink: (String) -> Unit,
 ) {
-  val clipboardManager = LocalClipboardManager.current
+  val clipboard = LocalClipboard.current
+  val scope = rememberCoroutineScope()
   if (comment.kind == Comment.KIND_TEXT_NOTE) {
     QuoteCard(comment = comment, profileImageUrl = profileImageUrl)
   } else {
@@ -209,14 +212,18 @@ private fun CommentRow(
         comment = comment,
         profileImageUrl = profileImageUrl,
         onCopyContent = { content ->
-          clipboardManager.setClip(ClipEntry(ClipData.newPlainText("content", content)))
+          scope.launch {
+            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("content", content)))
+          }
         },
         onCopyRawJson =
             comment.event?.let { event ->
               {
-                clipboardManager.setClip(
-                    ClipEntry(ClipData.newPlainText("rawJson", sharedJson.encodeToString(event)))
-                )
+                scope.launch {
+                  clipboard.setClipEntry(
+                      ClipEntry(ClipData.newPlainText("rawJson", sharedJson.encodeToString(event)))
+                  )
+                }
               }
             },
         onCopyNostrLink =
@@ -228,7 +235,9 @@ private fun CommentRow(
                         pubkey = event.pubkey,
                         kind = event.kind,
                     )
-                clipboardManager.setClip(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
+                scope.launch {
+                  clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("nostrLink", encoded)))
+                }
                 onCopyNostrLink(encoded)
               }
             },

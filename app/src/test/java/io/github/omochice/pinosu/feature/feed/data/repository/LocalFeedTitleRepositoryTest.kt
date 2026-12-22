@@ -10,10 +10,13 @@ import java.io.OutputStream
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LocalFeedTitleRepositoryTest {
 
   /** Serializer of the app, counting how often the store is written */
@@ -27,7 +30,7 @@ class LocalFeedTitleRepositoryTest {
   }
 
   private val serializer = CountingSerializer()
-  private val storeFile = DataStoreFile(serializer, "feed_titles.json")
+  private val storeFile = DataStoreFile(serializer, "feed_titles.json", UnconfinedTestDispatcher())
 
   @AfterTest
   fun tearDown() {

@@ -12,22 +12,32 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FeedLogoutCleanupTest {
 
   private val server = MockWebServer().apply { start() }
   private val cacheDir: File = Files.createTempDirectory("feed-cache").toFile()
   private val cache = Cache(cacheDir, 1024L * 1024)
-  private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
-  private val readItemFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
-  private val titleFile = DataStoreFile(FeedTitlesSerializer, "feed_titles.json")
+  private val storeFile =
+      DataStoreFile(
+          ArticleImageLookupsSerializer,
+          "feed_article_images.json",
+          UnconfinedTestDispatcher(),
+      )
+  private val readItemFile =
+      DataStoreFile(ReadItemsSerializer, "feed_read_items.json", UnconfinedTestDispatcher())
+  private val titleFile =
+      DataStoreFile(FeedTitlesSerializer, "feed_titles.json", UnconfinedTestDispatcher())
 
   @AfterTest
   fun tearDown() {
@@ -48,7 +58,9 @@ class FeedLogoutCleanupTest {
         server.enqueue(
             MockResponse.Builder().addHeader("Cache-Control", "max-age=3600").body("<rss/>").build()
         )
-        HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build()).fetch(url).getOrThrow()
+        HttpDocumentFetcher(OkHttpClient.Builder().cache(cache).build(), UnconfinedTestDispatcher())
+            .fetch(url)
+            .getOrThrow()
         val store = ArticleImageStore(storeFile.open())
         store.save(LINK, ArticleImageLookup(IMAGE, 1L))
 
@@ -63,6 +75,7 @@ class FeedLogoutCleanupTest {
                 articleImages = store,
                 readItems = readItems,
                 feedTitles = titles,
+                ioDispatcher = UnconfinedTestDispatcher(),
             )
             .cleanUp()
 
@@ -83,6 +96,7 @@ class FeedLogoutCleanupTest {
             articleImages = store,
             readItems = ReadItemStore(readItemFile.open()),
             feedTitles = titleStore(),
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
@@ -100,6 +114,7 @@ class FeedLogoutCleanupTest {
             articleImages = brokenStore,
             readItems = ReadItemStore(readItemFile.open()),
             feedTitles = titleStore(),
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
@@ -120,6 +135,7 @@ class FeedLogoutCleanupTest {
                 articleImages = brokenStore,
                 readItems = readItems,
                 feedTitles = titleStore(),
+                ioDispatcher = UnconfinedTestDispatcher(),
             )
             .cleanUp()
 
@@ -140,6 +156,7 @@ class FeedLogoutCleanupTest {
                 articleImages = store,
                 readItems = brokenReadItems,
                 feedTitles = titleStore(),
+                ioDispatcher = UnconfinedTestDispatcher(),
             )
             .cleanUp()
 
@@ -162,6 +179,7 @@ class FeedLogoutCleanupTest {
             articleImages = brokenStore,
             readItems = brokenReadItems,
             feedTitles = titles,
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 
@@ -182,6 +200,7 @@ class FeedLogoutCleanupTest {
             articleImages = store,
             readItems = readItems,
             feedTitles = brokenTitles,
+            ioDispatcher = UnconfinedTestDispatcher(),
         )
         .cleanUp()
 

@@ -5,8 +5,8 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import java.io.File
 import java.nio.file.Files
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -20,8 +20,13 @@ import kotlinx.coroutines.cancelAndJoin
  * @param T Value the store keeps
  * @param serializer Serializer the app stores the value with
  * @param fileName Name the app gives the file
+ * @param ioDispatcher Dispatcher the DataStore reads and writes the file on
  */
-internal class DataStoreFile<T>(private val serializer: Serializer<T>, fileName: String) {
+internal class DataStoreFile<T>(
+    private val serializer: Serializer<T>,
+    fileName: String,
+    private val ioDispatcher: CoroutineDispatcher,
+) {
 
   private val directory: File = Files.createTempDirectory("datastore").toFile()
 
@@ -37,7 +42,7 @@ internal class DataStoreFile<T>(private val serializer: Serializer<T>, fileName:
     job = newJob
     return DataStoreFactory.create(
         serializer = serializer,
-        scope = CoroutineScope(Dispatchers.IO + newJob),
+        scope = CoroutineScope(ioDispatcher + newJob),
         produceFile = { file },
     )
   }

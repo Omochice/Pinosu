@@ -170,14 +170,14 @@ constructor(
    */
   private fun validateNip55Intent(resultCode: Int, data: Intent?): Result<Intent> {
     if (resultCode == Activity.RESULT_CANCELED) {
-      return Result.failure(Nip55Error.UserRejected)
+      return Result.failure(Nip55Error.UserRejected())
     }
 
     val intent = data ?: return Result.failure(Nip55Error.InvalidResponse("Intent data is null"))
 
     val rejected = intent.getBooleanExtra("rejected", false)
     if (rejected) {
-      return Result.failure(Nip55Error.UserRejected)
+      return Result.failure(Nip55Error.UserRejected())
     }
 
     return Result.success(intent)
@@ -215,13 +215,13 @@ data class Nip55Response(val pubkey: String, val packageName: String)
 /** NIP-55 signer communication errors */
 sealed class Nip55Error : Exception() {
   /** NIP-55 signer app is not installed */
-  data object NotInstalled : Nip55Error()
+  class NotInstalled : Nip55Error()
 
   /** User rejected operation in NIP-55 signer */
-  data object UserRejected : Nip55Error()
+  class UserRejected : Nip55Error()
 
   /** Response from NIP-55 signer timed out */
-  data object Timeout : Nip55Error()
+  class Timeout : Nip55Error()
 
   /**
    * Response from NIP-55 signer was in invalid format

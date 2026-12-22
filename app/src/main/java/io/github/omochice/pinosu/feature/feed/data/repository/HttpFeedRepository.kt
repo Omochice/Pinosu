@@ -1,5 +1,7 @@
 package io.github.omochice.pinosu.feature.feed.data.repository
 
+import io.github.omochice.pinosu.core.di.DefaultDispatcher
+import io.github.omochice.pinosu.core.di.IoDispatcher
 import io.github.omochice.pinosu.core.result.andThen
 import io.github.omochice.pinosu.feature.feed.data.http.FeedHttp
 import io.github.omochice.pinosu.feature.feed.data.http.HttpDocumentFetcher
@@ -11,7 +13,7 @@ import io.github.omochice.pinosu.feature.feed.domain.model.FeedFetchMode
 import io.github.omochice.pinosu.feature.feed.domain.repository.FeedRepository
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient
@@ -21,20 +23,26 @@ import okhttp3.OkHttpClient
  *
  * @param okHttpClient Client the feeds are downloaded with, which keeps them in its cache
  * @param parser Parser of the downloaded feed documents
+ * @param ioDispatcher Dispatcher the blocking downloads run on
+ * @param defaultDispatcher Dispatcher the downloaded feeds are parsed on
  */
 class HttpFeedRepository
 @Inject
 constructor(
     @FeedHttp okHttpClient: OkHttpClient,
     private val parser: FeedParser,
+    @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : FeedRepository {
 
   private val fetcher =
-      HttpsDocumentFetcher(StaleCacheFallbackFetcher(HttpDocumentFetcher(okHttpClient)))
+      HttpsDocumentFetcher(
+          StaleCacheFallbackFetcher(HttpDocumentFetcher(okHttpClient, ioDispatcher))
+      )
 
   override suspend fun fetchFeed(feedUrl: String, mode: FeedFetchMode): Result<Feed> =
       fetcher.fetch(feedUrl, cacheControlOf(mode)).andThen { document ->
-        withContext(Dispatchers.Default) { parser.parseFetched(document, feedUrl) }
+        withContext(defaultDispatcher) { parser.parseFetched(document, feedUrl) }
       }
 
   private fun cacheControlOf(mode: FeedFetchMode): CacheControl? =

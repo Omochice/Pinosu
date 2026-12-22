@@ -12,12 +12,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HttpFeedRepositoryTest {
 
   private val http = OkHttpStub()
-  private val repository = HttpFeedRepository(http.client, JsoupFeedParser())
+  private val repository =
+      HttpFeedRepository(
+          okHttpClient = http.client,
+          parser = JsoupFeedParser(),
+          ioDispatcher = UnconfinedTestDispatcher(),
+          defaultDispatcher = UnconfinedTestDispatcher(),
+      )
 
   @Test
   fun `feed response is parsed`() = runTest {

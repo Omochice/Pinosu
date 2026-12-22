@@ -10,6 +10,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -17,12 +19,13 @@ import okhttp3.Cache
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HttpDocumentFetcherCacheTest {
 
   private val server = MockWebServer().apply { start() }
   private val cacheDir: File = Files.createTempDirectory("feed-cache").toFile()
   private val client = OkHttpClient.Builder().cache(Cache(cacheDir, CACHE_BYTES)).build()
-  private val fetcher = HttpDocumentFetcher(client)
+  private val fetcher = HttpDocumentFetcher(client, UnconfinedTestDispatcher())
   private val url = server.url("/feed.xml").toString()
 
   @AfterTest

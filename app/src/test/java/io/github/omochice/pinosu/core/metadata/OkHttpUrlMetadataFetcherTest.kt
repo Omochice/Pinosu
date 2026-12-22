@@ -9,6 +9,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -22,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Unit tests for [OkHttpUrlMetadataFetcher] metadata fetching including og:image */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class OkHttpUrlMetadataFetcherTest {
@@ -32,7 +35,7 @@ class OkHttpUrlMetadataFetcherTest {
   @BeforeTest
   fun setup() {
     okHttpClient = mockk()
-    fetcher = OkHttpUrlMetadataFetcher(okHttpClient)
+    fetcher = OkHttpUrlMetadataFetcher(okHttpClient, UnconfinedTestDispatcher())
   }
 
   private fun mockHttpResponse(url: String, code: Int, body: String) {

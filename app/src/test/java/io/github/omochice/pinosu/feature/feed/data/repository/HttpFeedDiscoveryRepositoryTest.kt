@@ -14,12 +14,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HttpFeedDiscoveryRepositoryTest {
 
   private val http = OkHttpStub()
-  private val repository = HttpFeedDiscoveryRepository(http.client, JsoupFeedParser())
+  private val repository =
+      HttpFeedDiscoveryRepository(
+          okHttpClient = http.client,
+          parser = JsoupFeedParser(),
+          ioDispatcher = UnconfinedTestDispatcher(),
+          defaultDispatcher = UnconfinedTestDispatcher(),
+      )
 
   @Test
   fun `feed url resolves directly to the parsed feed`() = runTest {

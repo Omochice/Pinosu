@@ -11,13 +11,17 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ReadItemStoreTest {
 
-  private val storeFile = DataStoreFile(ReadItemsSerializer, "feed_read_items.json")
+  private val storeFile =
+      DataStoreFile(ReadItemsSerializer, "feed_read_items.json", UnconfinedTestDispatcher())
 
   @AfterTest
   fun tearDown() {

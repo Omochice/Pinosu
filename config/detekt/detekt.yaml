@@ -109,6 +109,7 @@ coroutines:
     active: true
   InjectDispatcher:
     active: true
+    excludes: ['**/core/di/DispatcherModule.kt']
     dispatcherNames:
       - 'IO'
       - 'Default'

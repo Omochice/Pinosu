@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>InjectDispatcher:DataStoreFile.kt:DataStoreFile$IO</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParserTest.kt:Nip65EventParserTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip65RelayListFetcherTest.kt:Nip65RelayListFetcherTest$10002</ID>
     <ID>UnderscoresInNumericLiterals:PostBookmarkUseCaseTest.kt:PostBookmarkUseCaseTest$39701</ID>

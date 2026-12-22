@@ -24,27 +24,11 @@
     <ID>BooleanPropertyNaming:Theme.kt:val darkTheme = when (themeMode) { ThemeMode.System -&gt; isSystemInDarkTheme() ThemeMode.Light -&gt; false ThemeMode.Dark -&gt; true }</ID>
     <ID>CognitiveComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
-    <ID>Deprecation:AppInfoScreen.kt:LocalClipboardManager</ID>
-    <ID>Deprecation:BookmarkDetailScreen.kt:LocalClipboardManager</ID>
-    <ID>Deprecation:BookmarkScreen.kt:LocalClipboardManager</ID>
     <ID>Deprecation:FeedSubscriptionsDialogs.kt:ListItem</ID>
     <ID>Deprecation:FeedSubscriptionsScreen.kt:ListItem</ID>
-    <ID>Deprecation:LoginScreen.kt:rememberModalBottomSheetState</ID>
-    <ID>InjectDispatcher:FeedLogoutCleanup.kt:FeedLogoutCleanup$IO</ID>
-    <ID>InjectDispatcher:HttpDocumentFetcher.kt:HttpDocumentFetcher$IO</ID>
-    <ID>InjectDispatcher:HttpFeedDiscoveryRepository.kt:HttpFeedDiscoveryRepository$Default</ID>
-    <ID>InjectDispatcher:HttpFeedRepository.kt:HttpFeedRepository$Default</ID>
-    <ID>InjectDispatcher:UrlMetadataFetcher.kt:OkHttpUrlMetadataFetcher$IO</ID>
     <ID>LongMethod:MainActivity.kt:@Composable fun PinosuApp</ID>
     <ID>LongMethod:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
     <ID>LongParameterList:PostBookmarkScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostBookmarkScreen</ID>
-    <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$InvalidPubkey : LoginError</ID>
-    <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Nip55SignerNotInstalled : LoginError</ID>
-    <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$Timeout : LoginError</ID>
-    <ID>ObjectExtendsThrowable:ErrorTypes.kt:LoginError$UserRejected : LoginError</ID>
-    <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$NotInstalled : Nip55Error</ID>
-    <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$Timeout : Nip55Error</ID>
-    <ID>ObjectExtendsThrowable:Nip55SignerClient.kt:Nip55Error$UserRejected : Nip55Error</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreen.kt:39701</ID>
     <ID>UnderscoresInNumericLiterals:Nip65EventParser.kt:Nip65EventParserImpl.Companion$10002</ID>
     <ID>UnderscoresInNumericLiterals:Nip78.kt:Nip78$30078</ID>
