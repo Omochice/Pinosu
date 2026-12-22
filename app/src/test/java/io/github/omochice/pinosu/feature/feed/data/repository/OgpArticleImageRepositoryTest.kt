@@ -18,9 +18,12 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class OgpArticleImageRepositoryTest {
 
   /** Clock the test moves forward to make stored answers older */
@@ -33,7 +36,12 @@ class OgpArticleImageRepositoryTest {
   }
 
   private val fetcher = mockk<UrlMetadataFetcher>()
-  private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
+  private val storeFile =
+      DataStoreFile(
+          ArticleImageLookupsSerializer,
+          "feed_article_images.json",
+          UnconfinedTestDispatcher(),
+      )
   private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
   @AfterTest

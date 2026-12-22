@@ -7,7 +7,6 @@ import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -26,7 +25,7 @@ import kotlinx.coroutines.cancelAndJoin
 internal class DataStoreFile<T>(
     private val serializer: Serializer<T>,
     fileName: String,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val ioDispatcher: CoroutineDispatcher,
 ) {
 
   private val directory: File = Files.createTempDirectory("datastore").toFile()

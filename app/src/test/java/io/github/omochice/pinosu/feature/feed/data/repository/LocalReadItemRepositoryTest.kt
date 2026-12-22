@@ -25,10 +25,13 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LocalReadItemRepositoryTest {
 
   /** Clock the test moves forward to make read items older */
@@ -55,7 +58,8 @@ class LocalReadItemRepositoryTest {
   }
 
   private val serializer = CountingSerializer()
-  private val storeFile = DataStoreFile(serializer, "feed_read_items.json")
+  private val storeFile =
+      DataStoreFile(serializer, "feed_read_items.json", UnconfinedTestDispatcher())
   private val clock = MovableClock(Instant.parse("2026-01-01T00:00:00Z"))
 
   @AfterTest

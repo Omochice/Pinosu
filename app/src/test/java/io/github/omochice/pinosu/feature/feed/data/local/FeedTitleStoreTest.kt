@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -20,11 +21,14 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FeedTitleStoreTest {
 
-  private val storeFile = DataStoreFile(FeedTitlesSerializer, "feed_titles.json")
+  private val storeFile =
+      DataStoreFile(FeedTitlesSerializer, "feed_titles.json", UnconfinedTestDispatcher())
 
   @AfterTest
   fun tearDown() {

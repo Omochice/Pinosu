@@ -12,14 +12,22 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ArticleImageStoreTest {
 
-  private val storeFile = DataStoreFile(ArticleImageLookupsSerializer, "feed_article_images.json")
+  private val storeFile =
+      DataStoreFile(
+          ArticleImageLookupsSerializer,
+          "feed_article_images.json",
+          UnconfinedTestDispatcher(),
+      )
 
   @AfterTest
   fun tearDown() {
