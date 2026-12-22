@@ -14,7 +14,9 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import io.github.omochice.pinosu.R
 import io.github.omochice.pinosu.feature.feed.domain.model.FeedItem
+import io.github.omochice.pinosu.getTestString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -63,6 +65,18 @@ class FeedItemReaderSelectionTest {
         ),
         copiedText?.lines(),
     )
+  }
+
+  @Test
+  fun `the label of the open in browser button is left out of a selection that spans it`() {
+    setReader(
+        item.copy(link = "https://blog.example/hello", contentHtml = "<p>First paragraph</p>")
+    )
+    composeTestRule.onNodeWithText(getTestString(R.string.button_open_in_browser)).assertExists()
+
+    selectAndCopy(from = "Hello feeds", to = "First paragraph")
+
+    assertEquals(listOf("Hello feeds", "Example Blog", "First paragraph"), copiedText?.lines())
   }
 
   /** Long-presses the start of [from], drags to the end of [to], and presses Ctrl+C */
