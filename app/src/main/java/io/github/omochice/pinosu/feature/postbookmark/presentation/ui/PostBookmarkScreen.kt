@@ -123,7 +123,7 @@ private fun PostBookmarkForm(
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    BookmarkDetailFields(uiState = uiState, callbacks = callbacks)
+    TitleCategoriesCommentFields(uiState = uiState, callbacks = callbacks)
 
     Spacer(modifier = Modifier.height(24.dp))
 
@@ -169,7 +169,10 @@ private fun UrlField(url: String, isEditMode: Boolean, onUrlChange: (String) -> 
 }
 
 @Composable
-private fun BookmarkDetailFields(uiState: PostBookmarkUiState, callbacks: PostBookmarkCallbacks) {
+private fun TitleCategoriesCommentFields(
+    uiState: PostBookmarkUiState,
+    callbacks: PostBookmarkCallbacks,
+) {
   OutlinedTextField(
       value = uiState.title,
       onValueChange = callbacks.onTitleChange,
