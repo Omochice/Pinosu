@@ -9,6 +9,7 @@ import com.google.crypto.tink.aead.AeadConfig
 import io.github.omochice.pinosu.core.crypto.TinkKeyManager
 import java.io.File
 import java.time.Clock
+import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,7 +37,7 @@ class LocalAuthDataSourceTest {
     AeadConfig.register()
     context = InstrumentationRegistry.getInstrumentation().targetContext
     tinkKeyManager = TinkKeyManager(context)
-    testFile = File(context.filesDir, "test_init_auth_data_${System.currentTimeMillis()}.pb")
+    testFile = File(context.filesDir, "test_init_auth_data_${UUID.randomUUID()}.pb")
     testDataStore =
         DataStoreFactory.create(
             serializer = AuthDataSerializer(tinkKeyManager.getAead()),
@@ -79,7 +80,7 @@ class LocalAuthDataSourceTest {
 
   @Test
   fun `multiple initializations should succeed`() {
-    val testFile2 = File(context.filesDir, "test_init_auth_data_2_${System.currentTimeMillis()}.pb")
+    val testFile2 = File(context.filesDir, "test_init_auth_data_2_${UUID.randomUUID()}.pb")
     val testDataStore2 =
         DataStoreFactory.create(
             serializer = AuthDataSerializer(tinkKeyManager.getAead()),

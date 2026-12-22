@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>EmptyFunctionBlock:ActivityResultIntegrationTest.kt:ActivityResultIntegrationTest${}</ID>
     <ID>UnderscoresInNumericLiterals:BookmarkScreenSwipeTest.kt:BookmarkScreenSwipeTest$39701</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -13,6 +13,7 @@ import io.github.omochice.pinosu.feature.auth.domain.model.User
 import io.github.omochice.pinosu.feature.auth.domain.model.error.StorageError
 import java.io.File
 import java.time.Clock
+import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -45,7 +46,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
     AeadConfig.register()
     context = ApplicationProvider.getApplicationContext()
     tinkKeyManager = TinkKeyManager(context)
-    testFile = File(context.filesDir, "test_encrypted_auth_data_${System.currentTimeMillis()}.pb")
+    testFile = File(context.filesDir, "test_encrypted_auth_data_${UUID.randomUUID()}.pb")
     testDataStore =
         DataStoreFactory.create(
             serializer = AuthDataSerializer(tinkKeyManager.getAead()),
@@ -127,7 +128,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
         DataStoreFactory.create(
             serializer = TestAuthDataSerializer(),
             produceFile = {
-              File(context.filesDir, "test_no_encrypt_auth_data_${System.currentTimeMillis()}.pb")
+              File(context.filesDir, "test_no_encrypt_auth_data_${UUID.randomUUID()}.pb")
             },
         )
     val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt, Clock.systemUTC())
@@ -166,7 +167,7 @@ class LocalAuthDataSourceEncryptionAndErrorTest {
         DataStoreFactory.create(
             serializer = TestAuthDataSerializer(),
             produceFile = {
-              File(context.filesDir, "test_empty_pubkey_${System.currentTimeMillis()}.pb")
+              File(context.filesDir, "test_empty_pubkey_${UUID.randomUUID()}.pb")
             },
         )
     val dataSourceNoEncrypt = LocalAuthDataSource(testDataStoreNoEncrypt, Clock.systemUTC())
