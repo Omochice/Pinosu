@@ -339,7 +339,6 @@ private fun NavGraphBuilder.loggedInDestinations(
     onOpenDrawer: () -> Unit,
 ) {
   mainDestination(
-      navController = navController,
       uiState = mainUiState,
       onLogout = onLogout,
       onOpenDrawer = onOpenDrawer,
@@ -347,22 +346,17 @@ private fun NavGraphBuilder.loggedInDestinations(
 
   bookmarkDestination(
       navController = navController,
-      userPubkey = { mainUiState().userPubkey },
       isReadOnly = { mainUiState().isReadOnly },
       onOpenDrawer = onOpenDrawer,
   )
 
   feedDestinations(
       navController = navController,
-      isLoggedIn = { mainUiState().userPubkey != null },
       isReadOnly = { mainUiState().isReadOnly },
       onOpenDrawer = onOpenDrawer,
   )
 
-  postBookmarkDestination(
-      navController = navController,
-      userPubkey = { mainUiState().userPubkey },
-  )
+  postBookmarkDestination(navController)
 
   bookmarkDetailDestination(
       navController = navController,

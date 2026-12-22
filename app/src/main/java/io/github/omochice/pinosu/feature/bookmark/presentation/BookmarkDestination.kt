@@ -1,6 +1,5 @@
 package io.github.omochice.pinosu.feature.bookmark.presentation
 
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -9,7 +8,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import io.github.omochice.pinosu.core.navigation.Bookmark
 import io.github.omochice.pinosu.core.navigation.BookmarkDetail
-import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultExitTransition
@@ -23,18 +21,15 @@ import io.github.omochice.pinosu.feature.bookmark.presentation.viewmodel.Bookmar
 /**
  * Add the bookmark list destination
  *
- * The login state is passed as functions because the navigation graph outlives a single
+ * The read-only state is passed as a function because the navigation graph outlives a single
  * composition, so a plain value would go stale.
  *
- * @param navController Controller used to open the screens reached from the list and to return to
- *   login
- * @param userPubkey Public key of the logged-in user, or null once the user logs out
+ * @param navController Controller used to open the screens reached from the list
  * @param isReadOnly Whether the user logged in read-only, which hides every action that publishes
  * @param onOpenDrawer Callback when the hamburger menu is clicked to open the drawer
  */
 fun NavGraphBuilder.bookmarkDestination(
     navController: NavController,
-    userPubkey: () -> String?,
     isReadOnly: () -> Boolean,
     onOpenDrawer: () -> Unit,
 ) {
@@ -46,12 +41,6 @@ fun NavGraphBuilder.bookmarkDestination(
   ) {
     val bookmarkViewModel: BookmarkViewModel = hiltViewModel()
     val bookmarkUiState by bookmarkViewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(userPubkey()) {
-      if (userPubkey() == null) {
-        navController.navigate(Login) { popUpTo<Bookmark> { inclusive = true } }
-      }
-    }
 
     BookmarkScreen(
         uiState = bookmarkUiState,

@@ -19,7 +19,6 @@ import androidx.navigation.toRoute
 import io.github.omochice.pinosu.core.navigation.Feed
 import io.github.omochice.pinosu.core.navigation.FeedItemReader
 import io.github.omochice.pinosu.core.navigation.FeedSubscriptions
-import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.SingleFeedTimeline
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
@@ -46,17 +45,15 @@ private const val KEY_READ_ITEMS_OUTDATED = "feed_read_items_outdated"
  * Add the feed timeline destination and the subscribed feeds, single feed timeline, and item reader
  * destinations opened from it
  *
- * The login state is passed as functions because the navigation graph outlives a single
+ * The read-only state is passed as a function because the navigation graph outlives a single
  * composition, so a plain value would go stale.
  *
  * @param navController Controller used to move between and leave the feed screens
- * @param isLoggedIn Whether a user is logged in; the screens return to login when this turns false
  * @param isReadOnly Whether the user logged in read-only, which hides every action that publishes
  * @param onOpenDrawer Callback when the hamburger menu is clicked to open the drawer
  */
 fun NavGraphBuilder.feedDestinations(
     navController: NavController,
-    isLoggedIn: () -> Boolean,
     isReadOnly: () -> Boolean,
     onOpenDrawer: () -> Unit,
 ) {
@@ -69,7 +66,6 @@ fun NavGraphBuilder.feedDestinations(
     FeedTimelineDestination(
         navController = navController,
         backStackEntry = backStackEntry,
-        isLoggedIn = isLoggedIn(),
         isReadOnly = isReadOnly(),
         onOpenDrawer = onOpenDrawer,
     )
@@ -83,7 +79,6 @@ fun NavGraphBuilder.feedDestinations(
   ) {
     FeedSubscriptionsDestination(
         navController = navController,
-        isLoggedIn = isLoggedIn(),
         isReadOnly = isReadOnly(),
     )
   }
@@ -98,7 +93,6 @@ fun NavGraphBuilder.feedDestinations(
         navController = navController,
         backStackEntry = backStackEntry,
         route = backStackEntry.toRoute<SingleFeedTimeline>(),
-        isLoggedIn = isLoggedIn(),
         isReadOnly = isReadOnly(),
     )
   }
@@ -113,7 +107,6 @@ fun NavGraphBuilder.feedDestinations(
         navController = navController,
         backStackEntry = backStackEntry,
         route = backStackEntry.toRoute<FeedItemReader>(),
-        isLoggedIn = isLoggedIn(),
         isReadOnly = isReadOnly(),
     )
   }
@@ -123,7 +116,6 @@ fun NavGraphBuilder.feedDestinations(
 private fun FeedTimelineDestination(
     navController: NavController,
     backStackEntry: NavBackStackEntry,
-    isLoggedIn: Boolean,
     isReadOnly: Boolean,
     onOpenDrawer: () -> Unit,
 ) {
@@ -139,12 +131,6 @@ private fun FeedTimelineDestination(
       backStackEntry.savedStateHandle
           .getStateFlow(KEY_READ_ITEMS_OUTDATED, false)
           .collectAsStateWithLifecycle()
-
-  LaunchedEffect(isLoggedIn) {
-    if (!isLoggedIn) {
-      navController.navigate(Login) { popUpTo<Feed> { inclusive = true } }
-    }
-  }
 
   LaunchedEffect(isTimelineOutdated, areReadItemsOutdated) {
     val handle = backStackEntry.savedStateHandle
@@ -182,19 +168,12 @@ private fun FeedItemReaderDestination(
     navController: NavController,
     backStackEntry: NavBackStackEntry,
     route: FeedItemReader,
-    isLoggedIn: Boolean,
     isReadOnly: Boolean,
 ) {
   val viewModel =
       hiltViewModel<FeedItemReaderViewModel, FeedItemReaderViewModel.Factory> { factory ->
         factory.create(route)
       }
-
-  LaunchedEffect(isLoggedIn) {
-    if (!isLoggedIn) {
-      navController.navigate(Login) { popUpTo<FeedItemReader> { inclusive = true } }
-    }
-  }
 
   val item = viewModel.item
   val articleImageViewModel = timelineArticleImages(navController, backStackEntry)
@@ -247,7 +226,6 @@ private fun SingleFeedTimelineDestination(
     navController: NavController,
     backStackEntry: NavBackStackEntry,
     route: SingleFeedTimeline,
-    isLoggedIn: Boolean,
     isReadOnly: Boolean,
 ) {
   val viewModel =
@@ -259,12 +237,6 @@ private fun SingleFeedTimelineDestination(
   val hasChangedReadItems by viewModel.hasChangedReadItems.collectAsStateWithLifecycle()
   val articleImageViewModel = timelineArticleImages(navController, backStackEntry)
   val articleImages by articleImageViewModel.images.collectAsStateWithLifecycle()
-
-  LaunchedEffect(isLoggedIn) {
-    if (!isLoggedIn) {
-      navController.navigate(Login) { popUpTo<SingleFeedTimeline> { inclusive = true } }
-    }
-  }
 
   LaunchedEffect(hasChangedReadItems) {
     if (hasChangedReadItems) navController.markTimelineOutdated(KEY_READ_ITEMS_OUTDATED)
@@ -289,7 +261,6 @@ private fun SingleFeedTimelineDestination(
 @Composable
 private fun FeedSubscriptionsDestination(
     navController: NavController,
-    isLoggedIn: Boolean,
     isReadOnly: Boolean,
 ) {
   val viewModel: FeedSubscriptionsViewModel = hiltViewModel()
@@ -322,12 +293,6 @@ private fun FeedSubscriptionsDestination(
             },
         )
       }
-
-  LaunchedEffect(isLoggedIn) {
-    if (!isLoggedIn) {
-      navController.navigate(Login) { popUpTo<FeedSubscriptions> { inclusive = true } }
-    }
-  }
 
   LaunchedEffect(viewModel, lifecycleOwner) {
     lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

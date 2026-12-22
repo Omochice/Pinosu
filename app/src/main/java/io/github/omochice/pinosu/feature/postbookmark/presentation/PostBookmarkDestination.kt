@@ -12,7 +12,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import io.github.omochice.pinosu.core.navigation.Login
 import io.github.omochice.pinosu.core.navigation.PostBookmark
 import io.github.omochice.pinosu.core.navigation.defaultEnterTransition
 import io.github.omochice.pinosu.core.navigation.defaultExitTransition
@@ -25,15 +24,10 @@ import io.github.omochice.pinosu.feature.postbookmark.presentation.viewmodel.Pos
 /**
  * Add the destination that posts a new bookmark or edits an existing one
  *
- * The login state is passed as a function because the navigation graph outlives a single
- * composition, so a plain value would go stale.
- *
- * @param navController Controller used to leave the screen and to return to login
- * @param userPubkey Public key of the logged-in user, or null once the user logs out
+ * @param navController Controller used to leave the screen
  */
 fun NavGraphBuilder.postBookmarkDestination(
     navController: NavController,
-    userPubkey: () -> String?,
 ) {
   composable<PostBookmark>(
       enterTransition = { defaultEnterTransition },
@@ -44,7 +38,6 @@ fun NavGraphBuilder.postBookmarkDestination(
     PostBookmarkDestination(
         navController = navController,
         route = backStackEntry.toRoute<PostBookmark>(),
-        userPubkey = userPubkey(),
     )
   }
 }
@@ -53,7 +46,6 @@ fun NavGraphBuilder.postBookmarkDestination(
 private fun PostBookmarkDestination(
     navController: NavController,
     route: PostBookmark,
-    userPubkey: String?,
 ) {
   val postBookmarkViewModel: PostBookmarkViewModel = hiltViewModel()
   val postBookmarkUiState by postBookmarkViewModel.uiState.collectAsStateWithLifecycle()
@@ -64,12 +56,6 @@ private fun PostBookmarkDestination(
       ) { result ->
         postBookmarkViewModel.processSignedEvent(result.resultCode, result.data)
       }
-
-  LaunchedEffect(userPubkey) {
-    if (userPubkey == null) {
-      navController.navigate(Login) { popUpTo<PostBookmark> { inclusive = true } }
-    }
-  }
 
   LaunchedEffect(postBookmarkUiState.isPosted) {
     if (postBookmarkUiState.isPosted) {
