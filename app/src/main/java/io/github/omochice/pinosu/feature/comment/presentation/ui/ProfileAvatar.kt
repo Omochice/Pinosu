@@ -20,19 +20,21 @@ import coil3.compose.AsyncImage
  *
  * @param imageUrl Profile image URL, or null for default icon
  * @param contentDescription Accessibility description
+ * @param modifier Modifier for layout customization
  * @param size Avatar diameter
  */
 @Composable
 internal fun ProfileAvatar(
     imageUrl: String?,
     contentDescription: String?,
+    modifier: Modifier = Modifier,
     size: Dp = 32.dp,
 ) {
   if (imageUrl != null) {
     AsyncImage(
         model = imageUrl,
         contentDescription = contentDescription,
-        modifier = Modifier.size(size).clip(CircleShape),
+        modifier = modifier.size(size).clip(CircleShape),
         contentScale = ContentScale.Crop,
     )
   } else {
@@ -40,7 +42,8 @@ internal fun ProfileAvatar(
         imageVector = Icons.Default.Person,
         contentDescription = contentDescription,
         modifier =
-            Modifier.size(size)
+            modifier
+                .size(size)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,

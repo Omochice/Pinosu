@@ -25,14 +25,19 @@ import io.github.omochice.pinosu.feature.comment.domain.model.Comment
  * comments.
  *
  * @param comment The kind 1 comment to display
+ * @param modifier Modifier for layout customization
  * @param profileImageUrl Profile image URL for the text note author, or null for fallback icon
  */
 @Composable
-internal fun QuoteCard(comment: Comment, profileImageUrl: String? = null) {
+internal fun QuoteCard(
+    comment: Comment,
+    modifier: Modifier = Modifier,
+    profileImageUrl: String? = null,
+) {
   val primaryColor = MaterialTheme.colorScheme.primary
   Surface(
       modifier =
-          Modifier.fillMaxWidth().drawWithContent {
+          modifier.fillMaxWidth().drawWithContent {
             drawContent()
             val barWidth = 4.dp.toPx()
             drawRect(
@@ -52,7 +57,7 @@ internal fun QuoteCard(comment: Comment, profileImageUrl: String? = null) {
             size = 24.dp,
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Column(modifier = Modifier.weight(1f)) { CommentBody(comment = comment) }
+        CommentBody(comment = comment, modifier = Modifier.weight(1f))
       }
     }
   }

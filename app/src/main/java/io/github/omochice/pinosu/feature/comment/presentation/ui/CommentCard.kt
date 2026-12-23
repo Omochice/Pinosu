@@ -38,6 +38,7 @@ import io.github.omochice.pinosu.feature.comment.domain.model.Comment
  *
  * @param comment The comment to display
  * @param onCopyContent Called when the user selects "Copy content"
+ * @param modifier Modifier for layout customization
  * @param profileImageUrl Profile image URL for the comment author, or null for fallback icon
  * @param onCopyRawJson Called when the user selects "Copy raw JSON", or null to hide the option
  * @param onCopyNostrLink Called when the user selects "Copy nostr link", or null to hide the option
@@ -46,6 +47,7 @@ import io.github.omochice.pinosu.feature.comment.domain.model.Comment
 internal fun CommentCard(
     comment: Comment,
     onCopyContent: (String) -> Unit,
+    modifier: Modifier = Modifier,
     profileImageUrl: String? = null,
     onCopyRawJson: (() -> Unit)? = null,
     onCopyNostrLink: (() -> Unit)? = null,
@@ -53,7 +55,7 @@ internal fun CommentCard(
   var isMenuExpanded by remember { mutableStateOf(false) }
   var pressOffset by remember { mutableStateOf(Offset.Zero) }
 
-  Box {
+  Box(modifier = modifier) {
     Card(
         modifier =
             Modifier.fillMaxWidth().pointerInput(Unit) {
@@ -112,7 +114,7 @@ private fun CommentCardBody(comment: Comment, profileImageUrl: String?) {
           size = 24.dp,
       )
       Spacer(modifier = Modifier.width(8.dp))
-      Column(modifier = Modifier.weight(1f)) { CommentBody(comment = comment) }
+      CommentBody(comment = comment, modifier = Modifier.weight(1f))
     }
   }
 }
