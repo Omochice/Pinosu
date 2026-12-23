@@ -16,7 +16,6 @@
       ],
       depNameTemplate: "zapstore/zsp",
       datasourceTemplate: "github-release-attachments",
-      extractVersionTemplate: "^v(?<version>.+)$",
     },
   ],
 }
