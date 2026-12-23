@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/Omochice/Pinosu/compare/v1.4.1...v1.5.0) (2026-12-23)
+
+
+### Features
+
+* allow selecting and copying text in the feed reader ([#1057](https://github.com/Omochice/Pinosu/issues/1057)) ([ad1262e](https://github.com/Omochice/Pinosu/commit/ad1262e9cacda49fae26819f8d414812f2382067))
+
+
+### Bug Fixes
+
+* **deps:** update dependency io.coil-kt.coil3:coil-compose to v3.7.0 ([#1026](https://github.com/Omochice/Pinosu/issues/1026)) ([0bcda05](https://github.com/Omochice/Pinosu/commit/0bcda05dcb3184cbfdf744e92fba4c55ce4cab81))
+* leave the app with one back press from login after logging out ([#1056](https://github.com/Omochice/Pinosu/issues/1056)) ([4e552ab](https://github.com/Omochice/Pinosu/commit/4e552abea3a22642849154bbcdd0008a0db6185f))
+* stop work that was cancelled while reading or saving the login state ([#1050](https://github.com/Omochice/Pinosu/issues/1050)) ([4ae239d](https://github.com/Omochice/Pinosu/commit/4ae239d9a3187e31b8f1e4f22b4b47f63fe47fdf))
+
 ## [1.4.1](https://github.com/Omochice/Pinosu/compare/v1.4.0...v1.4.1) (2026-12-06)
 
 
