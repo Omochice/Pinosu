@@ -102,8 +102,8 @@ jobs:
           persist-credentials: false
       - name: Install zsp
         env:
-          ZSP_VERSION: v0.4.10
-          ZSP_SHA256: a1f73e3f89935e53c0be2fb210fbe9a0da13f693a77627053a208332d8351394
+          ZSP_VERSION: v0.4.17
+          ZSP_SHA256: 3f241da6a5dc7a85fe851d3b42b77790b651bd36c7029382a701262bda832d20
         run: |
           mkdir -p "${RUNNER_TEMP}/zsp-bin"
           curl -fsSL -o "${RUNNER_TEMP}/zsp-bin/zsp" \
