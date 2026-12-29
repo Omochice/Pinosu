@@ -69,8 +69,9 @@ internal class FeedReadActions(
   }
 
   /**
-   * Mark every unread item the selected tab shows read, which takes them out of a timeline hiding
-   * read items at once, and offer to undo it
+   * Mark every unread item the selected tab shows read, and offer to undo it
+   *
+   * The items stay where they are until the timeline next loads, as for [markRead].
    *
    * The items are those the tab shows when this is called, not the ones the screen last drew, as
    * for [toggleReadItems]. Only the items this marks are on offer, so an item read earlier stays
@@ -83,12 +84,11 @@ internal class FeedReadActions(
     uiState.update { state ->
       state.copy(
           readItems = state.readItems + items,
-          hiddenItems = state.hiddenItems + items,
           undoableRead = items,
       )
     }
     markingOnOffer =
-        readItemWrites.markRead(items) { found -> uiState.update { it.foundReadHidden(found) } }
+        readItemWrites.markRead(items) { found -> uiState.update { it.foundRead(found) } }
     onChanged()
   }
 
