@@ -401,7 +401,7 @@ class FeedViewModelReadTimingTest {
   }
 
   @Test
-  fun `a tab marked read leaves the timeline at the tap, before the device has stored it`() =
+  fun `a tab marked read shows its items as read at the tap, before the device has stored it`() =
       runTest {
         val timeline = loadedTimeline()
         val stored = CompletableDeferred<Unit>()
@@ -410,7 +410,11 @@ class FeedViewModelReadTimingTest {
         timeline.readActions.markTabRead()
         runCurrent()
 
-        assertEquals(ALL_READ, timeline.uiState.value.contentIn(null))
+        assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
+        assertEquals(
+            setOf(ITEM.key, OTHER_ITEM.key, THIRD_ITEM.key),
+            timeline.uiState.value.readItems,
+        )
         assertEquals(emptySet(), readItems.readItems(), "nothing is stored yet")
 
         stored.complete(Unit)
@@ -420,7 +424,7 @@ class FeedViewModelReadTimingTest {
       }
 
   @Test
-  fun `a tab marked read while a refresh reads the store stays hidden`() = runTest {
+  fun `a refresh reading the store when a tab is marked read hides its items`() = runTest {
     val timeline = loadedTimeline()
     val answered = CompletableDeferred<Unit>()
     readItems.beforeAnswering = answered
@@ -437,7 +441,7 @@ class FeedViewModelReadTimingTest {
   }
 
   @Test
-  fun `a refresh that ends while a tab marking is being stored keeps its items hidden`() = runTest {
+  fun `a refresh that ends while a tab marking is being stored hides its items`() = runTest {
     val timeline = loadedTimeline()
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored

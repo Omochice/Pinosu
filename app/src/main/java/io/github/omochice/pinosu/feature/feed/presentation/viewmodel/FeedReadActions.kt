@@ -56,21 +56,12 @@ internal class FeedReadActions(
    *
    * @param item Item the user marked
    */
-  fun markRead(item: FeedItem) {
-    uiState.update { state ->
-      state.copy(
-          readItems = state.readItems + item.key,
-          undoableRead = setOf(item.key),
-      )
-    }
-    markingOnOffer =
-        readItemWrites.markRead(setOf(item.key)) { found -> uiState.update { it.foundRead(found) } }
-    onChanged()
-  }
+  fun markRead(item: FeedItem) = markUndoably(setOf(item.key))
 
   /**
-   * Mark every unread item the selected tab shows read, which takes them out of a timeline hiding
-   * read items at once, and offer to undo it
+   * Mark every unread item the selected tab shows read, and offer to undo it
+   *
+   * The items stay where they are until the timeline next loads, as for [markRead].
    *
    * The items are those the tab shows when this is called, not the ones the screen last drew, as
    * for [toggleReadItems]. Only the items this marks are on offer, so an item read earlier stays
@@ -79,16 +70,18 @@ internal class FeedReadActions(
    */
   fun markTabRead() {
     val items = uiState.value.let { it.unreadIn(it.selectedCategory) }
-    if (items.isEmpty()) return
+    if (items.isNotEmpty()) markUndoably(items)
+  }
+
+  private fun markUndoably(items: Set<FeedItemKey>) {
     uiState.update { state ->
       state.copy(
           readItems = state.readItems + items,
-          hiddenItems = state.hiddenItems + items,
           undoableRead = items,
       )
     }
     markingOnOffer =
-        readItemWrites.markRead(items) { found -> uiState.update { it.foundReadHidden(found) } }
+        readItemWrites.markRead(items) { found -> uiState.update { it.foundRead(found) } }
     onChanged()
   }
 

@@ -217,7 +217,7 @@ class SingleFeedTimelineViewModelTest {
   }
 
   @Test
-  fun `marking every unread item read marks each item shown`() = runTest {
+  fun `marking every unread item read keeps each item in place as read`() = runTest {
     feedCarries(ITEM, OTHER_ITEM)
     val viewModel = createViewModel()
     advanceUntilIdle()
@@ -227,7 +227,8 @@ class SingleFeedTimelineViewModelTest {
 
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems())
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.timeline.uiState.value.undoableRead)
-    assertIs<FeedUiState.Content.AllRead>(viewModel.timeline.uiState.value.contentIn(null))
+    assertEquals(setOf(ITEM.key, OTHER_ITEM.key), viewModel.timeline.uiState.value.readItems)
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(viewModel), "stays until the next load")
   }
 
   @Test

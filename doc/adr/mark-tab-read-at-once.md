@@ -8,6 +8,8 @@ Accepted
 
 Amends [Marking a Feed's Items Read at Once](mark-feed-items-read-at-once.md)
 
+Amended by [Keeping a Tab Marked Read in Place](keep-tab-marked-read-in-place.md)
+
 ## Context
 
 [Marking a Feed's Items Read at Once](mark-feed-items-read-at-once.md) let the user mark every item of one feed read from the list of subscribed feeds.
