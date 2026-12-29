@@ -263,12 +263,14 @@ class SingleFeedTimelineNavigationTest {
   }
 
   @Test
-  fun `articles marked read on the timeline of one feed leave the feed timeline`() {
+  fun `articles marked read on the timeline of one feed stay there and leave the feed timeline`() {
     openTimelineOf(TITLE_A)
     composeTestRule
         .onNodeWithContentDescription(getTestString(R.string.cd_mark_feed_tab_read))
         .performClick()
-    waitUntilGone(hasText(A_FIRST))
+    waitUntilShown(hasText(getTestQuantityString(R.plurals.message_feed_marked_read, 2)))
+    composeTestRule.onNodeWithText(A_FIRST).assertIsDisplayed()
+    composeTestRule.onNodeWithText(A_SECOND).assertIsDisplayed()
 
     backToTheFeedTimeline()
 

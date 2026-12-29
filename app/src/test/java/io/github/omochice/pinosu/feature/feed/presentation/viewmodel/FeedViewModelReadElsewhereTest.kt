@@ -76,7 +76,7 @@ class FeedViewModelReadElsewhereTest {
   }
 
   @Test
-  fun `undoing a tab marking leaves the item read and hidden`() = runTest {
+  fun `undoing a tab marking leaves the item read in place`() = runTest {
     val timeline = timelineUnawareOfItemRead(this)
 
     timeline.readActions.markTabRead()
@@ -85,7 +85,7 @@ class FeedViewModelReadElsewhereTest {
     advanceUntilIdle()
 
     assertItemStaysRead(timeline)
-    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test
@@ -102,7 +102,7 @@ class FeedViewModelReadElsewhereTest {
   }
 
   @Test
-  fun `an undo tapped before a tab marking is stored leaves the item read and hidden`() = runTest {
+  fun `an undo tapped before a tab marking is stored leaves the item read in place`() = runTest {
     val timeline = timelineUnawareOfItemRead(this)
     val stored = CompletableDeferred<Unit>()
     readItems.beforeStoring = stored
@@ -114,7 +114,7 @@ class FeedViewModelReadElsewhereTest {
     advanceUntilIdle()
 
     assertItemStaysRead(timeline)
-    assertEquals(listOf(OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
+    assertEquals(listOf(ITEM, OTHER_ITEM, THIRD_ITEM), shownIn(timeline))
   }
 
   @Test

@@ -687,7 +687,7 @@ class FeedViewModelReadItemsTest {
   }
 
   @Test
-  fun `marking the tab of every feed read hides all its items and keeps them read`() = runTest {
+  fun `marking the tab of every feed read keeps all its items in place as read`() = runTest {
     coEvery { loadFeedTimeline(any()) } returns
         Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
     val timeline = createTimeline()
@@ -697,27 +697,31 @@ class FeedViewModelReadItemsTest {
     advanceUntilIdle()
 
     val state = timeline.uiState.value
-    assertEquals(FeedUiState.Content.AllRead(emptyList()), state.contentIn(null))
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.readItems)
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), state.undoableRead)
     assertEquals(setOf(ITEM.key, OTHER_ITEM.key), readItems.readItems(), "kept after a restart")
   }
 
   @Test
-  fun `marking a category tab read leaves the items of the other tabs unread`() = runTest {
-    coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
-    val timeline = createTimeline()
-    advanceUntilIdle()
-    timeline.selectCategory("Tech")
+  fun `marking a category tab read keeps its items in place and leaves the other tabs unread`() =
+      runTest {
+        coEvery { loadFeedTimeline(any()) } returns Result.success(CATEGORIZED)
+        val timeline = createTimeline()
+        advanceUntilIdle()
+        timeline.selectCategory("Tech")
 
-    timeline.readActions.markTabRead()
-    advanceUntilIdle()
+        timeline.readActions.markTabRead()
+        advanceUntilIdle()
 
-    val state = timeline.uiState.value
-    assertEquals(FeedUiState.Content.AllRead(listOf(TECH_FAILURE)), state.contentIn("Tech"))
-    assertEquals(listOf(NEWS_ITEM, ITEM), shownIn(timeline))
-    assertEquals(setOf(TECH_ITEM.key), readItems.readItems())
-  }
+        val state = timeline.uiState.value
+        assertEquals(
+            FeedUiState.Content.Loaded(listOf(TECH_ITEM), listOf(TECH_FAILURE)),
+            state.contentIn("Tech"),
+        )
+        assertEquals(setOf(TECH_ITEM.key), state.readItems)
+        assertEquals(setOf(TECH_ITEM.key), readItems.readItems())
+      }
 
   @Test
   fun `a tab marked read while read items are shown keeps its items in the timeline`() = runTest {
@@ -751,6 +755,24 @@ class FeedViewModelReadItemsTest {
     assertEquals(setOf(ITEM.key), timeline.uiState.value.readItems)
     assertEquals(setOf(ITEM.key), readItems.readItems(), "the opened item stays read")
     assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+  }
+
+  @Test
+  fun `undoing a tab marking brings back the items hidden since`() = runTest {
+    coEvery { loadFeedTimeline(any()) } returns
+        Result.success(FeedTimeline(listOf(ITEM, OTHER_ITEM), emptyList()))
+    val timeline = createTimeline()
+    advanceUntilIdle()
+    timeline.readActions.markTabRead()
+    timeline.readActions.showReadItems(true)
+    timeline.readActions.showReadItems(false)
+    advanceUntilIdle()
+
+    timeline.readActions.undoMarkRead(setOf(ITEM.key, OTHER_ITEM.key))
+    advanceUntilIdle()
+
+    assertEquals(listOf(ITEM, OTHER_ITEM), shownIn(timeline))
+    assertEquals(emptySet(), readItems.readItems())
   }
 
   @Test
