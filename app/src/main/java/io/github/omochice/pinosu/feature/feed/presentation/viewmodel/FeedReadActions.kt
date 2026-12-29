@@ -56,17 +56,7 @@ internal class FeedReadActions(
    *
    * @param item Item the user marked
    */
-  fun markRead(item: FeedItem) {
-    uiState.update { state ->
-      state.copy(
-          readItems = state.readItems + item.key,
-          undoableRead = setOf(item.key),
-      )
-    }
-    markingOnOffer =
-        readItemWrites.markRead(setOf(item.key)) { found -> uiState.update { it.foundRead(found) } }
-    onChanged()
-  }
+  fun markRead(item: FeedItem) = markUndoably(setOf(item.key))
 
   /**
    * Mark every unread item the selected tab shows read, and offer to undo it
@@ -80,7 +70,10 @@ internal class FeedReadActions(
    */
   fun markTabRead() {
     val items = uiState.value.let { it.unreadIn(it.selectedCategory) }
-    if (items.isEmpty()) return
+    if (items.isNotEmpty()) markUndoably(items)
+  }
+
+  private fun markUndoably(items: Set<FeedItemKey>) {
     uiState.update { state ->
       state.copy(
           readItems = state.readItems + items,
