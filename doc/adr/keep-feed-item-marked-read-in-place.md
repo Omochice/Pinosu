@@ -8,6 +8,8 @@ Accepted
 
 Amends [Hiding Read Feed Items](hide-read-feed-items.md)
 
+Amended by [Keeping a Tab Marked Read in Place](keep-tab-marked-read-in-place.md)
+
 ## Context
 
 [Hiding Read Feed Items](hide-read-feed-items.md) hides read items from the timeline unless the user asks to see them.
