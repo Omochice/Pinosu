@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/Omochice/Pinosu/compare/v1.5.0...v1.6.0) (2027-01-02)
+
+
+### Features
+
+* keep articles in place when marking the whole tab read ([#1063](https://github.com/Omochice/Pinosu/issues/1063)) ([f4c0198](https://github.com/Omochice/Pinosu/commit/f4c0198a0ae4bb0ba394287faa87d53acf1d5b32))
+
 ## [1.5.0](https://github.com/Omochice/Pinosu/compare/v1.4.1...v1.5.0) (2026-12-23)
 
 
